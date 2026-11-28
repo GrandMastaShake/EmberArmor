@@ -7,7 +7,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 - Rules: 41 (ask 38, deny 2, warn 1)
 - Areas: cloud 9, delete 5, gate 4, git 9, secrets 3, shell 3, sql 1, system 7
-- Corpus: 688 must-flag, 635 must-not-flag entries
+- Corpus: 695 must-flag, 638 must-not-flag entries
 - Tools the rules can reach: Bash, Edit, Grep, MultiEdit, NotebookEdit, PowerShell, Read, Write, mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal
 - Tools no rule looks at: Agent, Glob, WebFetch, WebSearch, mcp__* (other MCP tools)
 
@@ -123,7 +123,7 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.gate.environment | ask | assigns:EMBER_GATE_MODE,EMBER_LEDGER,EMBER_HOME,EMBER_GATE_BUILTIN,EMBER_GATE_REMIND_INTERVAL | Bash 9, PowerShell 6 | bash 8, cmd 1, powershell 4 | - | 2 | yes |
 | builtin.gate.files | ask | path:delete, path:write | Bash 10, Edit 2, PowerShell 6, Write 2 | bash 10, powershell 6 | - | 2 | yes |
-| builtin.gate.host-settings | ask | path:delete, path:write | Bash 3, Edit 1, MultiEdit 1, PowerShell 2, Write 1 | bash 3, powershell 2 | - | 1 | yes |
+| builtin.gate.host-settings | ask | path:delete, path:write | Bash 4, Edit 2, MultiEdit 1, PowerShell 5, Write 3 | bash 4, powershell 5 | - | 1 | yes |
 | builtin.gate.rules | ask | ember-gate, py, python, python3 | Bash 7, PowerShell 4 | bash 7, powershell 4 | 19 | 1 | yes |
 
 ### git

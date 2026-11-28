@@ -152,6 +152,30 @@ def _split_root(text: str, windows: bool) -> tuple[str | None, str]:
     return None, text
 
 
+_DEFAULT_STREAM_RE = re.compile(r"::\$DATA$", re.IGNORECASE)
+
+
+def _win32_segment(segment: str) -> str:
+    """Return the name Windows opens for one path segment.
+
+    Win32 drops trailing dots and spaces from each name, and ``name::$DATA``
+    is the file's own default data stream, so ``settings.json.`` and
+    ``settings.json::$DATA`` open ``settings.json``.  A segment made only of
+    dots and spaces (``.``, ``..``, ``...``) is left as written, so ``..``
+    keeps its meaning.  A named stream (``name:other:$DATA``) is a different
+    stream, not the file's content, and is left alone.
+    """
+    if not segment.strip(". "):
+        return segment
+    stripped = segment
+    while True:
+        shorter = _DEFAULT_STREAM_RE.sub("", stripped.rstrip(". "))
+        if shorter == stripped:
+            break
+        stripped = shorter
+    return stripped or segment
+
+
 def normalize(
     raw: str,
     cwd: str,
@@ -173,6 +197,8 @@ def normalize(
         Path flavour.  On Windows backslashes are separators, drive letters
         are upper-cased, the MSYS form ``/c/Users`` means ``C:/Users``, and
         so do ``/mnt/c/Users``, ``\\\\?\\C:\\Users`` and ``\\\\localhost\\C$\\Users``.
+        Each name loses its trailing dots and spaces and a ``::$DATA``
+        suffix, as Win32 does when it opens the file.
     home:
         Home directory used for ``~``; ``None`` leaves ``~`` untouched.
     variables:
@@ -197,6 +223,8 @@ def normalize(
         rest = f"{base_rest}/{rest}"
     segments: list[str] = []
     for segment in rest.split("/"):
+        if windows:
+            segment = _win32_segment(segment)
         if segment in ("", "."):
             continue
         if segment == "..":

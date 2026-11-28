@@ -198,3 +198,39 @@ def test_resolve_pattern(
         bare_anywhere=bare,
     )
     assert resolved == expected
+
+
+# Win32 opens ``name.``, ``name .`` and ``name::$DATA`` as ``name``.
+WIN32_ALIAS_CASES = [
+    (r".claude\settings.json.", "C:/work/app/.claude/settings.json"),
+    (r".claude\settings.json...", "C:/work/app/.claude/settings.json"),
+    (r".claude\settings.json . ", "C:/work/app/.claude/settings.json"),
+    (r".claude.\settings.json", "C:/work/app/.claude/settings.json"),
+    (r".claude\settings.local.json::$DATA", "C:/work/app/.claude/settings.local.json"),
+    (r".claude\settings.json::$data", "C:/work/app/.claude/settings.json"),
+    (r".claude\settings.json.::$DATA . ", "C:/work/app/.claude/settings.json"),
+    (r".claude\settings.json::$DATA.", "C:/work/app/.claude/settings.json"),
+    # ``.`` and ``..`` keep their meaning, and other all-dot names stay as written.
+    (r".\src\..\lib.", "C:/work/app/lib"),
+    (r"...\x", "C:/work/app/.../x"),
+    # A named stream is not the file's own content.
+    (r"a\x:zone:$DATA", "C:/work/app/a/x:zone:$DATA"),
+    # Names that only start like an alias are left alone.
+    (r".claude\settings.json.bak", "C:/work/app/.claude/settings.json.bak"),
+    (r"a\::$DATA", "C:/work/app/a/::$DATA"),
+]
+
+
+@pytest.mark.parametrize(("raw", "expected"), WIN32_ALIAS_CASES)
+def test_normalize_drops_win32_name_aliases(raw: str, expected: str) -> None:
+    assert normalize(raw, r"C:\work\app", windows=True) == expected
+
+
+def test_win32_name_aliases_are_kept_on_posix() -> None:
+    assert normalize("a/x.", "/w", windows=False) == "/w/a/x."
+    assert normalize("a/x::$DATA", "/w", windows=False) == "/w/a/x::$DATA"
+
+
+def test_win32_alias_matches_the_settings_glob() -> None:
+    path = normalize(r".claude\settings.json.", r"C:\work\app", windows=True)
+    assert matches_glob(path, "**/.claude/settings.json", windows=True)

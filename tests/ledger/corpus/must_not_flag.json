@@ -2726,5 +2726,24 @@
   "tool": "PowerShell",
   "command": "npm publish",
   "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": ".claude\\settings.json.bak",
+   "content": "{}"
+  }
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Content .claude\\settings.json.example '{}'",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "notes\\todo.txt::$DATA",
+   "content": "x"
+  }
  }
 ]

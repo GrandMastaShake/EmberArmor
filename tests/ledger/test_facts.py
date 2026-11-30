@@ -365,3 +365,35 @@ def test_path_variables_are_a_small_allow_list() -> None:
     env = {"Home": "/h", "temp": "/t", "SECRET_TOKEN": "x", "PATH": "/bin", "TMP": ""}
     assert path_variables(env) == {"HOME": "/h", "TEMP": "/t"}
     assert path_variables({"USERPROFILE": r"C:\Users\x"})["HOME"] == r"C:\Users\x"
+
+
+# A rename writes its new name next to the source, and moves the source.
+_RENAMED = [
+    ("C:/work/app/docs/a.md", "write", False),
+    ("C:/work/app/docs/a.md", "read", False),
+    ("C:/work/app/docs/b.md", "write", False),
+]
+RENAME_PATHS = [
+    (r"Rename-Item docs\a.md b.md", _RENAMED),
+    (r"ren docs\a.md b.md", _RENAMED),
+    (r"rni -Path docs\a.md -NewName b.md", _RENAMED),
+    (r"Rename-Item -LiteralPath docs\a.md -NewName C:\work\app\docs\b.md", _RENAMED),
+    (r"cmd /c ren docs\a.md b.md", _RENAMED),
+    (r"cmd /c rename docs\a.md b.md", _RENAMED),
+    (
+        "Rename-Item a.md b.md",
+        [
+            ("C:/work/app/a.md", "write", False),
+            ("C:/work/app/a.md", "read", False),
+            ("C:/work/app/b.md", "write", False),
+        ],
+    ),
+    # A script block names no path of its own.
+    ("Get-ChildItem *.log | Rename-Item -NewName { $_.Name + '.old' }", []),
+    (r"Rename-Item docs\a.md b.md -WhatIf", []),
+]
+
+
+@pytest.mark.parametrize(("command", "expected"), RENAME_PATHS)
+def test_rename_paths(command: str, expected: list[tuple[str, str, bool]]) -> None:
+    assert paths("PowerShell", command, "windows") == expected

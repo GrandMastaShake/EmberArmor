@@ -2745,5 +2745,33 @@
    "file_path": "notes\\todo.txt::$DATA",
    "content": "x"
   }
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Rename-Item src\\a.txt b.txt",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Rename-Item .claude\\x.json settings.json.bak",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-ChildItem *.log | Rename-Item -NewName { $_.Name + '.old' }",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c ren notes.md readme.md",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "docs::$INDEX_ALLOCATION\\notes.md",
+   "content": "x"
+  },
+  "platform": "windows"
  }
 ]

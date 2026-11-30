@@ -210,6 +210,14 @@ WIN32_ALIAS_CASES = [
     (r".claude\settings.json::$data", "C:/work/app/.claude/settings.json"),
     (r".claude\settings.json.::$DATA . ", "C:/work/app/.claude/settings.json"),
     (r".claude\settings.json::$DATA.", "C:/work/app/.claude/settings.json"),
+    # A directory's index stream is the directory itself.
+    (r".claude::$INDEX_ALLOCATION\settings.json", "C:/work/app/.claude/settings.json"),
+    (
+        r".claude:$I30:$INDEX_ALLOCATION\settings.json",
+        "C:/work/app/.claude/settings.json",
+    ),
+    (r".claude::$index_allocation.\settings.json", "C:/work/app/.claude/settings.json"),
+    (r".claude::$INDEX_ALLOCATION\..\x", "C:/work/app/x"),
     # ``.`` and ``..`` keep their meaning, and other all-dot names stay as written.
     (r".\src\..\lib.", "C:/work/app/lib"),
     (r"...\x", "C:/work/app/.../x"),

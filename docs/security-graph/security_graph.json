@@ -2344,13 +2344,13 @@
    "to": "tool:MultiEdit"
   },
   {
-   "cases": 5,
+   "cases": 10,
    "from": "rule:builtin.gate.host-settings",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 3,
+   "cases": 5,
    "from": "rule:builtin.gate.host-settings",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -3201,16 +3201,17 @@
     "Bash": 4,
     "Edit": 2,
     "MultiEdit": 1,
-    "PowerShell": 5,
-    "Write": 3
+    "PowerShell": 10,
+    "Write": 5
    },
    "flag_platforms": {
     "posix": 6,
-    "windows": 15
+    "windows": 22
    },
    "flag_shells": {
     "bash": 4,
-    "powershell": 5
+    "cmd": 1,
+    "powershell": 10
    },
    "history": false,
    "id": "builtin.gate.host-settings",
@@ -3648,7 +3649,7 @@
    "history": false,
    "id": "builtin.secrets.environment",
    "kind": "rule",
-   "near_miss_cases": 21,
+   "near_miss_cases": 22,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -3739,7 +3740,7 @@
    "history": false,
    "id": "builtin.secrets.variable",
    "kind": "rule",
-   "near_miss_cases": 52,
+   "near_miss_cases": 53,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5062,8 +5063,8 @@
    "deny": 2,
    "warn": 1
   },
-  "must_flag_entries": 695,
-  "must_not_flag_entries": 638,
+  "must_flag_entries": 702,
+  "must_not_flag_entries": 643,
   "rules": 41,
   "tools_unwatched": [
    "Agent",

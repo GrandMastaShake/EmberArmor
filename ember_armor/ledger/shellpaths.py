@@ -79,6 +79,10 @@ class _Cmdlet:
 #: Operation of a moved source.  The file leaves its place (a write) and its
 #: content arrives somewhere else (a read), so a move yields both path facts.
 _MOVE = "move"
+#: Operation of a rename's new name.  ``Rename-Item a\x.json y.json`` and
+#: ``ren a\x.json y.json`` write ``a\y.json``: a bare new name lands next to
+#: the source, so it is joined to the source's directory.
+_RENAME = "rename"
 _READERS = ("cat", "tac", "nl", "less", "more", "bat", "strings", "xxd", "od",
             "hexdump", "base64", "source", ".", "diff")  # fmt: skip
 _GREP_VALUES = frozenset({"-e", "-f", "-m", "-A", "-B", "-C", "-g", "-t",
@@ -130,6 +134,8 @@ _CMD: dict[str, _Native] = {
     "type": _Native("read"),
     "copy": _Native("read", last="write"),
     "move": _Native(_MOVE, last="write"),
+    "ren": _Native(_MOVE, last=_RENAME),
+    "rename": _Native(_MOVE, last=_RENAME),
 }
 
 _COMMON_VALUES: dict[str, None] = dict.fromkeys(
@@ -188,7 +194,9 @@ _POWERSHELL: dict[str, _Cmdlet] = {
     "move-item": _cmdlet(
         {**_path_params(_MOVE), "destination": "write"}, rest=_MOVE, last="write"
     ),
-    "rename-item": _cmdlet(_path_params("write"), ("newname",), ("write", None)),
+    "rename-item": _cmdlet(
+        {**_path_params(_MOVE), "newname": _RENAME}, positional=(_MOVE, _RENAME)
+    ),
     "select-string": _cmdlet(
         _path_params("read"), ("pattern", "context"), (None,), rest="read"
     ),
@@ -651,10 +659,33 @@ def _find_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
     return []
 
 
+def _renamed(found: list[tuple[str, str, bool]]) -> list[tuple[str, str, bool]]:
+    """Turn a rename's new name into a write of the path it lands on."""
+    sources = [path for path, op, _ in found if op == _MOVE]
+    result = []
+    for path, op, recursive in found:
+        if op != _RENAME:
+            result.append((path, op, recursive))
+        elif not path.startswith("{"):
+            # A script block (``-NewName { $_.Name + '.bak' }``) names no path.
+            result += [(_beside(source, path), "write", False) for source in sources]
+            if not sources:
+                result.append((path, "write", False))
+    return result
+
+
+def _beside(source: str, name: str) -> str:
+    """*name* in the directory of *source*, unless *name* is itself a path."""
+    if "/" in name or "\\" in name:
+        return name
+    cut = max(source.rstrip("/\\").rfind("/"), source.rstrip("/\\").rfind("\\"))
+    return source[: cut + 1] + name if cut >= 0 else name
+
+
 def _command_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
     return [
         (path, op, recursive)
-        for path, kind, recursive in _recognised_paths(command)
+        for path, kind, recursive in _renamed(_recognised_paths(command))
         for op in (("write", "read") if kind == _MOVE else (kind,))
     ]
 

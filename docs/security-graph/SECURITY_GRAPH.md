@@ -7,7 +7,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 - Rules: 41 (ask 38, deny 2, warn 1)
 - Areas: cloud 9, delete 5, gate 4, git 9, secrets 3, shell 3, sql 1, system 7
-- Corpus: 702 must-flag, 643 must-not-flag entries
+- Corpus: 710 must-flag, 649 must-not-flag entries
 - Tools the rules can reach: Bash, Edit, Grep, MultiEdit, NotebookEdit, PowerShell, Read, Write, mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal
 - Tools no rule looks at: Agent, Glob, WebFetch, WebSearch, mcp__* (other MCP tools)
 
@@ -123,7 +123,7 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.gate.environment | ask | assigns:EMBER_GATE_MODE,EMBER_LEDGER,EMBER_HOME,EMBER_GATE_BUILTIN,EMBER_GATE_REMIND_INTERVAL | Bash 9, PowerShell 6 | bash 8, cmd 1, powershell 4 | - | 2 | yes |
 | builtin.gate.files | ask | path:delete, path:write | Bash 10, Edit 2, PowerShell 6, Write 2 | bash 10, powershell 6 | - | 2 | yes |
-| builtin.gate.host-settings | ask | path:delete, path:write | Bash 4, Edit 2, MultiEdit 1, PowerShell 10, Write 5 | bash 4, cmd 1, powershell 10 | - | 1 | yes |
+| builtin.gate.host-settings | ask | path:delete, path:write | Bash 4, Edit 2, MultiEdit 1, PowerShell 18, Write 5 | bash 4, cmd 1, powershell 18 | - | 1 | yes |
 | builtin.gate.rules | ask | ember-gate, py, python, python3 | Bash 7, PowerShell 4 | bash 7, powershell 4 | 19 | 1 | yes |
 
 ### git
@@ -144,9 +144,9 @@ Fixed: no exception can drop the rule.
 
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
-| builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +3 | Bash 7, PowerShell 5 | bash 7, cmd 1, powershell 5 | 22 | 0 |  |
+| builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +3 | Bash 7, PowerShell 5 | bash 7, cmd 1, powershell 5 | 27 | 0 |  |
 | builtin.secrets.read | ask | path:read | Bash 65, Grep 4, PowerShell 21, Read 3 | bash 65, cmd 1, powershell 21 | - | 4 |  |
-| builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 53 | 0 |  |
+| builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 58 | 0 |  |
 
 ### shell
 
@@ -171,7 +171,7 @@ Fixed: no exception can drop the rule.
 | builtin.system.firewall-off | ask | ip6tables, iptables, netsh, nft, pfctl +4 | Bash 12, PowerShell 6 | bash 12, powershell 6 | 8 | 0 |  |
 | builtin.system.login-files | ask | path:delete, path:write | Bash 4, Edit 2, PowerShell 2, Write 4 | bash 4, powershell 2 | - | 0 |  |
 | builtin.system.registry-defences | ask | new-item, new-itemproperty, reg, set-itemproperty | Bash 1, PowerShell 3 | bash 1, powershell 3 | 3 | 0 |  |
-| builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 35 | 0 |  |
+| builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 36 | 0 |  |
 | builtin.system.trust-root-cert | ask | caddy, certutil, dotnet, import-certificate, import-pfxcertificate +7 | Bash 8, PowerShell 7 | bash 8, powershell 7 | 9 | 0 |  |
 
 ## Overlaps

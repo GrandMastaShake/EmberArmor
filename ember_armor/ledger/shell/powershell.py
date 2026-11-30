@@ -60,6 +60,7 @@ ALIASES = {
     "sls": "Select-String",
     "tee": "Tee-Object",
     "popd": "Pop-Location",
+    "gi": "Get-Item",
     "gci": "Get-ChildItem",
     "ls": "Get-ChildItem",
     "dir": "Get-ChildItem",

@@ -388,12 +388,47 @@ RENAME_PATHS = [
             ("C:/work/app/b.md", "write", False),
         ],
     ),
-    # A script block names no path of its own.
-    ("Get-ChildItem *.log | Rename-Item -NewName { $_.Name + '.old' }", []),
+    # A script block names no path of its own, but the piped items still move.
+    (
+        "Get-ChildItem *.log | Rename-Item -NewName { $_.Name + '.old' }",
+        [("C:/work/app/*.log", "write", False), ("C:/work/app/*.log", "read", False)],
+    ),
+    (r"Rename-Item docs\a.md -NewName { $_.Name -replace 'a', 'b' }", _RENAMED[:2]),
     (r"Rename-Item docs\a.md b.md -WhatIf", []),
+    # A piped literal Get-Item or Get-ChildItem names the item a bare new name
+    # lands beside, not the working directory.
+    (r"Get-Item docs\a.md | Rename-Item -NewName b.md", _RENAMED),
+    (r"gi docs\a.md | ren -NewName b.md", _RENAMED),
+    (r"Get-Item -LiteralPath docs\a.md | rni -NewName b.md", _RENAMED),
+    (r"Get-ChildItem docs -Filter a.md | Rename-Item -NewName b.md", _RENAMED),
+    # A script block or subexpression that is one quoted literal is that name.
+    (r"Rename-Item docs\a.md -NewName { 'b.md' }", [_RENAMED[2], *_RENAMED[:2]]),
+    (r"Rename-Item docs\a.md ($n = 'b.md')", _RENAMED),
+    (r"Rename-Item docs\a.md -NewName ('b.md')", [_RENAMED[2], *_RENAMED[:2]]),
+    # Nothing literal on the pipe: the new name is read as before.
+    ("Get-Process | Rename-Item -NewName b.md", [("C:/work/app/b.md", "write", False)]),
+]
+
+PIPED_ITEM_PATHS = [
+    (
+        r"Get-Item docs\a.md | Move-Item -Destination b.md",
+        [*_RENAMED[:2], ("C:/work/app/b.md", "write", False)],
+    ),
+    (r"Get-Item docs\a.md | Remove-Item", [("C:/work/app/docs/a.md", "delete", False)]),
+    (
+        r"Get-Item -Path docs\a.md -Stream x | Remove-Item",
+        [("C:/work/app/docs/a.md", "delete", False)],
+    ),
 ]
 
 
 @pytest.mark.parametrize(("command", "expected"), RENAME_PATHS)
 def test_rename_paths(command: str, expected: list[tuple[str, str, bool]]) -> None:
+    assert paths("PowerShell", command, "windows") == expected
+
+
+@pytest.mark.parametrize(("command", "expected"), PIPED_ITEM_PATHS)
+def test_piped_get_item_paths(
+    command: str, expected: list[tuple[str, str, bool]]
+) -> None:
     assert paths("PowerShell", command, "windows") == expected

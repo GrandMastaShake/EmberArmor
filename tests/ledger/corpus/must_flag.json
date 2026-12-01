@@ -4529,5 +4529,61 @@
   "effect": "ask",
   "rule": "builtin.cloud.npm-unpublish",
   "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Item .claude\\x.json | Rename-Item -NewName settings.json",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "gi .claude\\x.json | ren -NewName settings.json",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-ChildItem .claude -Filter x.json | Rename-Item -NewName settings.json",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Item .claude\\settings.json | Remove-Item",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Item .claude\\settings.json | Move-Item -Destination x.json",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Rename-Item .claude\\x.json -NewName { 'settings.json' }",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Rename-Item .claude\\x.json ($n = 'settings.json')",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Rename-Item .claude\\x.json -NewName ('settings.json')",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
  }
 ]

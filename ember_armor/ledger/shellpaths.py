@@ -417,6 +417,48 @@ def _is_null(target: str) -> bool:
     return lowered in _NULL_TARGETS or lowered.startswith(("/dev/fd/", "&"))
 
 
+#: Options of ``Get-Item`` that take a value which does not name the item.
+_GET_ITEM_VALUES = ("-filter", "-include", "-exclude", "-stream", "-credential")
+#: Path parameters of ``Get-Item``.
+_GET_ITEM_PATHS = ("-path", "-literalpath")
+
+
+def _get_item_targets(argv: Sequence[str]) -> list[str] | None:
+    """Paths a literal ``Get-Item`` names, or ``None`` when *argv* is not one.
+
+    ``Get-Item .claude\\x.json | Rename-Item -NewName y.json`` renames the
+    item that ``Get-Item`` names, just as a ``Get-ChildItem`` lister would.
+    """
+    if not argv or program_name(argv[0]) != "get-item":
+        return None
+    args = list(argv[1:])
+    targets: list[str] = []
+    i = 0
+    while i < len(args):
+        name, attached, value = args[i].partition(":")
+        lowered = name.lower()
+        if not lowered.startswith("-") or len(lowered) < 2:
+            targets.append(args[i])
+        elif any(p.startswith(lowered) for p in _GET_ITEM_PATHS):
+            if attached:
+                targets.append(value)
+            else:
+                targets += args[i + 1 : i + 2]
+                i += 1
+        elif not attached and any(p.startswith(lowered) for p in _GET_ITEM_VALUES):
+            i += 1
+        i += 1
+    return [target for target in targets if target] or None
+
+
+def _listed(argv: Sequence[str]) -> tuple[list[str], bool] | None:
+    """What a literal lister or ``Get-Item`` on the pipe names."""
+    items = _get_item_targets(argv)
+    if items is not None:
+        return items, False
+    return lister_targets(argv)
+
+
 def _piped_targets(
     command: SimpleCommand, targets: list[str], recursive: bool, op: str
 ) -> tuple[list[str], bool]:
@@ -429,7 +471,7 @@ def _piped_targets(
     """
     if targets and not all(target.lower() in _PIPED for target in targets):
         return targets, recursive
-    listed = lister_targets(command.upstream)
+    listed = _listed(command.upstream)
     if listed is not None:
         return listed[0], op == "delete" and (recursive or listed[1])
     if op == "delete":
@@ -525,7 +567,29 @@ def _cmdlet_paths(command: SimpleCommand, spec: _Cmdlet) -> list[tuple[str, str,
         )
         if targets != named_targets:
             found = [(target, spec.rest) for target in targets]
+    if _MOVE in (spec.rest, *spec.positional) and command.upstream:
+        found = _piped_sources(command, found)
     return [(path, op, recursive and op == "delete") for path, op in found if op]
+
+
+def _piped_sources(
+    command: SimpleCommand, found: list[tuple[str, str | None]]
+) -> list[tuple[str, str | None]]:
+    """Moved or renamed items taken from a literal lister when none is named.
+
+    ``Get-Item .claude\\x.json | Rename-Item -NewName settings.json`` and
+    ``Get-ChildItem .claude -Filter x.json | Move-Item -Destination y`` move
+    what the lister names.  Without it, a bare new name would be read
+    against the working directory instead of the item's own folder.
+    """
+    sources = [path for path, op in found if op == _MOVE]
+    if not all(source.lower() in _PIPED for source in sources):
+        return found
+    listed = _listed(command.upstream)
+    if listed is None:
+        return found
+    rest = [(path, op) for path, op in found if op != _MOVE]
+    return [(target, _MOVE) for target in listed[0]] + rest
 
 
 def _dd_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
@@ -666,12 +730,39 @@ def _renamed(found: list[tuple[str, str, bool]]) -> list[tuple[str, str, bool]]:
     for path, op, recursive in found:
         if op != _RENAME:
             result.append((path, op, recursive))
-        elif not path.startswith("{"):
+            continue
+        name = _new_name(path)
+        if name is None:
             # A script block (``-NewName { $_.Name + '.bak' }``) names no path.
-            result += [(_beside(source, path), "write", False) for source in sources]
-            if not sources:
-                result.append((path, "write", False))
+            continue
+        result += [(_beside(source, name), "write", False) for source in sources]
+        if not sources:
+            result.append((name, "write", False))
     return result
+
+
+#: A script block or a parenthesised expression whose only value is one
+#: quoted literal: ``{ 'x.json' }``, ``('x.json')``, ``($n = 'x.json')``.
+_BLOCK_LITERAL_RE = re.compile(r"\{\s*(['\"])([^'\"$`]+)\1\s*\}")
+_PAREN_LITERAL_RE = re.compile(r"\(\s*(?:[^()'\"=]+=\s*)?(['\"])([^'\"$`]+)\1\s*\)")
+
+
+def _new_name(value: str) -> str | None:
+    """The name a rename's new-name value gives, or ``None`` when it computes one.
+
+    A plain word is the name.  A script block or a parenthesised expression
+    counts only when all it yields is one quoted literal; anything else
+    (``{ $_.Name -replace 'a', 'b' }``) depends on the item and names no
+    path of its own.
+    """
+    stripped = value.strip()
+    if stripped.startswith("{"):
+        match = _BLOCK_LITERAL_RE.fullmatch(stripped)
+        return match.group(2) if match else None
+    if stripped.startswith("("):
+        match = _PAREN_LITERAL_RE.fullmatch(stripped)
+        return match.group(2) if match else value
+    return value
 
 
 def _beside(source: str, name: str) -> str:

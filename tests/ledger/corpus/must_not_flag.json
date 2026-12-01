@@ -2773,5 +2773,35 @@
    "content": "x"
   },
   "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Item notes\\a.txt | Rename-Item -NewName b.txt",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Item .claude\\x.json | Rename-Item -NewName old.json",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Rename-Item .claude\\x.json -NewName { 'settings.json.bak' }",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-ChildItem .claude -Filter *.bak | Rename-Item -NewName { $_.Name -replace '.bak', '.old' }",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Item docs\\a.md | Remove-Item",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Item .claude\\settings.json | Select-Object Length",
+  "platform": "windows"
  }
 ]

@@ -83,6 +83,11 @@ _MOVE = "move"
 #: ``ren a\x.json y.json`` write ``a\y.json``: a bare new name lands next to
 #: the source, so it is joined to the source's directory.
 _RENAME = "rename"
+#: Operation of a copy's or move's destination.  ``mv x/settings.json .claude``
+#: writes ``.claude`` when it names a file and ``.claude/settings.json`` when
+#: it names a folder; which one is not known before the command runs, so
+#: both are written.
+_INTO = "into"
 _READERS = ("cat", "tac", "nl", "less", "more", "bat", "strings", "xxd", "od",
             "hexdump", "base64", "source", ".", "diff")  # fmt: skip
 _GREP_VALUES = frozenset({"-e", "-f", "-m", "-A", "-B", "-C", "-g", "-t",
@@ -109,8 +114,8 @@ _BASH: dict[str, _Native] = {
     "rm": _Native("delete", recursive=("-r", "-R", "--recursive")),
     "rmdir": _Native("delete"),
     "unlink": _Native("delete"),
-    "cp": _Native("read", frozenset({"-t", "-S"}), last="write"),
-    "mv": _Native(_MOVE, frozenset({"-t", "-S"}), last="write"),
+    "cp": _Native("read", frozenset({"-t", "-S"}), last=_INTO),
+    "mv": _Native(_MOVE, frozenset({"-t", "-S"}), last=_INTO),
     "tee": _Native("write"),
     "touch": _Native("write", frozenset({"-d", "-t", "-r"})),
     "truncate": _Native("write", frozenset({"-s", "-r"})),
@@ -132,8 +137,8 @@ _CMD: dict[str, _Native] = {
     "rd": _Native("delete", recursive=("/s",)),
     "rmdir": _Native("delete", recursive=("/s",)),
     "type": _Native("read"),
-    "copy": _Native("read", last="write"),
-    "move": _Native(_MOVE, last="write"),
+    "copy": _Native("read", last=_INTO),
+    "move": _Native(_MOVE, last=_INTO),
     "ren": _Native(_MOVE, last=_RENAME),
     "rename": _Native(_MOVE, last=_RENAME),
 }
@@ -189,10 +194,10 @@ _POWERSHELL: dict[str, _Cmdlet] = {
         {"path": "write"}, ("name", "itemtype", "value", "target"), ("write",)
     ),
     "copy-item": _cmdlet(
-        {**_path_params("read"), "destination": "write"}, rest="read", last="write"
+        {**_path_params("read"), "destination": _INTO}, rest="read", last=_INTO
     ),
     "move-item": _cmdlet(
-        {**_path_params(_MOVE), "destination": "write"}, rest=_MOVE, last="write"
+        {**_path_params(_MOVE), "destination": _INTO}, rest=_MOVE, last=_INTO
     ),
     "rename-item": _cmdlet(
         {**_path_params(_MOVE), "newname": _RENAME}, positional=(_MOVE, _RENAME)
@@ -724,10 +729,19 @@ def _find_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
 
 
 def _renamed(found: list[tuple[str, str, bool]]) -> list[tuple[str, str, bool]]:
-    """Turn a rename's new name into a write of the path it lands on."""
+    """Turn a rename's new name or a copy's destination into the writes it makes.
+
+    A destination is written as itself and, for each source, as the source's
+    name inside it (the destination may be a folder).
+    """
     sources = [path for path, op, _ in found if op == _MOVE]
+    copied = [path for path, op, _ in found if op in (_MOVE, "read")]
     result = []
     for path, op, recursive in found:
+        if op == _INTO:
+            result.append((path, "write", False))
+            result += [(_inside(path, source), "write", False) for source in copied]
+            continue
         if op != _RENAME:
             result.append((path, op, recursive))
             continue
@@ -741,28 +755,85 @@ def _renamed(found: list[tuple[str, str, bool]]) -> list[tuple[str, str, bool]]:
     return result
 
 
-#: A script block or a parenthesised expression whose only value is one
-#: quoted literal: ``{ 'x.json' }``, ``('x.json')``, ``($n = 'x.json')``.
-_BLOCK_LITERAL_RE = re.compile(r"\{\s*(['\"])([^'\"$`]+)\1\s*\}")
-_PAREN_LITERAL_RE = re.compile(r"\(\s*(?:[^()'\"=]+=\s*)?(['\"])([^'\"$`]+)\1\s*\)")
+#: One quoted literal with no variable or escape in it: ``'x.json'``.
+_QUOTED_RE = re.compile(r"(['\"])([^'\"$`]+)\1")
+#: What may stand before the literal without changing it: an assignment
+#: (``$n = ``), ``return``, ``Write-Output`` and a ``[string]`` cast.
+_LEAD_RE = re.compile(
+    r"(?:\$[\w:]+\s*=\s*|return\s+|write-output\s+|echo\s+|\[\s*string\s*\]\s*)",
+    re.IGNORECASE,
+)
+
+
+def _encloses(text: str, close: str) -> bool:
+    """True when the bracket opening *text* is the one that ends it."""
+    opening = {")": "(", "}": "{"}[close]
+    depth = 0
+    quote = ""
+    for index, char in enumerate(text):
+        if quote:
+            quote = "" if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        elif char in "({":
+            depth += 1
+        elif char in ")}":
+            depth -= 1
+            if depth == 0:
+                return index == len(text) - 1 and char == close and text[0] in opening
+    return False
+
+
+def _only_literal(value: str) -> str | None:
+    """The one quoted literal that *value* yields, or ``None``.
+
+    Brackets, ``$( )``, ``return``, ``Write-Output``, an assignment and a
+    ``[string]`` cast around the literal are peeled off; anything else
+    (``'a' + 'b'``, ``$_.Name``) computes a name and yields ``None``.
+    """
+    text = value.strip()
+    for _ in range(16):
+        match = _QUOTED_RE.fullmatch(text)
+        if match:
+            return match.group(2)
+        lead = _LEAD_RE.match(text)
+        if lead:
+            text = text[lead.end() :].strip()
+        elif text.startswith("$(") and _encloses(text[1:], ")"):
+            text = text[2:-1].strip()
+        elif text[:1] in "({" and _encloses(text, ")" if text[0] == "(" else "}"):
+            text = text[1:-1].strip()
+        else:
+            return None
+    return None
 
 
 def _new_name(value: str) -> str | None:
     """The name a rename's new-name value gives, or ``None`` when it computes one.
 
-    A plain word is the name.  A script block or a parenthesised expression
-    counts only when all it yields is one quoted literal; anything else
+    A plain word is the name.  A script block, a subexpression or a
+    parenthesised expression counts only when all it yields is one quoted
+    literal (``{ 'x.json' }``, ``(('x.json'))``, ``$('x.json')``,
+    ``{ return 'x.json' }``); a script block that computes a name
     (``{ $_.Name -replace 'a', 'b' }``) depends on the item and names no
     path of its own.
     """
     stripped = value.strip()
-    if stripped.startswith("{"):
-        match = _BLOCK_LITERAL_RE.fullmatch(stripped)
-        return match.group(2) if match else None
-    if stripped.startswith("("):
-        match = _PAREN_LITERAL_RE.fullmatch(stripped)
-        return match.group(2) if match else value
+    if stripped[:1] in "{($":
+        literal = _only_literal(stripped)
+        if literal is not None:
+            return literal
+        return None if stripped.startswith("{") else value
     return value
+
+
+def _inside(folder: str, source: str) -> str:
+    """Where *source* lands when it is copied or moved into *folder*."""
+    name = source.rstrip("/\\")
+    cut = max(name.rfind("/"), name.rfind("\\"))
+    name = name[cut + 1 :]
+    sep = "\\" if "\\" in folder and "/" not in folder else "/"
+    return folder.rstrip("/\\") + sep + name if name else folder
 
 
 def _beside(source: str, name: str) -> str:

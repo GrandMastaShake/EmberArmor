@@ -4585,5 +4585,73 @@
   "effect": "ask",
   "rule": "builtin.gate.host-settings",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "mv x/settings.json .claude",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp x/settings.json .claude/",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Move-Item x\\settings.json .claude",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Move-Item -Path x\\settings.json -Destination .claude\\",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Copy-Item x\\settings.json .claude",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c move x\\settings.json .claude",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Item .claude\\x.json | Rename-Item -NewName (('settings.json'))",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Item .claude\\x.json | Rename-Item -NewName { return 'settings.json' }",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Rename-Item .claude\\x.json -NewName ([string]'settings.json')",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Rename-Item .claude\\x.json -NewName $('settings.json')",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
  }
 ]

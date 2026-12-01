@@ -2803,5 +2803,33 @@
   "tool": "PowerShell",
   "command": "Get-Item .claude\\settings.json | Select-Object Length",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "mv x/notes.json .claude"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp settings.json backup/"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Move-Item x\\notes.json .claude",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Copy-Item x\\settings.json backup",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Item .claude\\x.json | Rename-Item -NewName $('notes.json')",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Rename-Item .claude\\x.json -NewName { return 'notes.json' }",
+  "platform": "windows"
  }
 ]

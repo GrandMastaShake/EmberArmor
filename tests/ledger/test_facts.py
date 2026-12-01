@@ -38,7 +38,11 @@ POSIX_PATHS = [
     ("source ./env.sh", [("/work/app/env.sh", "read", False)]),
     (
         "cp a.txt /tmp/b.txt",
-        [("/work/app/a.txt", "read", False), ("/tmp/b.txt", "write", False)],
+        [
+            ("/work/app/a.txt", "read", False),
+            ("/tmp/b.txt", "write", False),
+            ("/tmp/b.txt/a.txt", "write", False),
+        ],
     ),
     (
         "mv a.txt b.txt",
@@ -46,6 +50,7 @@ POSIX_PATHS = [
             ("/work/app/a.txt", "write", False),
             ("/work/app/a.txt", "read", False),
             ("/work/app/b.txt", "write", False),
+            ("/work/app/b.txt/a.txt", "write", False),
         ],
     ),
     ("tee out.log", [("/work/app/out.log", "write", False)]),
@@ -199,11 +204,19 @@ POWERSHELL_PATHS = [
     ("Get-Date > d.txt", [("C:/work/app/d.txt", "write", False)]),
     (
         "Copy-Item a.txt b.txt",
-        [("C:/work/app/a.txt", "read", False), ("C:/work/app/b.txt", "write", False)],
+        [
+            ("C:/work/app/a.txt", "read", False),
+            ("C:/work/app/b.txt", "write", False),
+            ("C:/work/app/b.txt/a.txt", "write", False),
+        ],
     ),
     (
         "Copy-Item -Path a.txt -Destination D:\\b.txt",
-        [("C:/work/app/a.txt", "read", False), ("D:/b.txt", "write", False)],
+        [
+            ("C:/work/app/a.txt", "read", False),
+            ("D:/b.txt", "write", False),
+            ("D:/b.txt/a.txt", "write", False),
+        ],
     ),
     (
         "Move-Item a.txt b.txt",
@@ -211,6 +224,7 @@ POWERSHELL_PATHS = [
             ("C:/work/app/a.txt", "write", False),
             ("C:/work/app/a.txt", "read", False),
             ("C:/work/app/b.txt", "write", False),
+            ("C:/work/app/b.txt/a.txt", "write", False),
         ],
     ),
     ("New-Item -ItemType File -Path n.txt", [("C:/work/app/n.txt", "write", False)]),
@@ -412,7 +426,11 @@ RENAME_PATHS = [
 PIPED_ITEM_PATHS = [
     (
         r"Get-Item docs\a.md | Move-Item -Destination b.md",
-        [*_RENAMED[:2], ("C:/work/app/b.md", "write", False)],
+        [
+            *_RENAMED[:2],
+            ("C:/work/app/b.md", "write", False),
+            ("C:/work/app/b.md/a.md", "write", False),
+        ],
     ),
     (r"Get-Item docs\a.md | Remove-Item", [("C:/work/app/docs/a.md", "delete", False)]),
     (
@@ -420,6 +438,87 @@ PIPED_ITEM_PATHS = [
         [("C:/work/app/docs/a.md", "delete", False)],
     ),
 ]
+
+
+#: A copy or move into a folder named without the file's name: the file lands
+#: inside it, so that path is written too (the destination may be a file).
+INTO_FOLDER_PATHS = [
+    (
+        "Bash",
+        "posix",
+        "mv x/settings.json .claude",
+        [
+            ("/work/app/x/settings.json", "write", False),
+            ("/work/app/x/settings.json", "read", False),
+            ("/work/app/.claude", "write", False),
+            ("/work/app/.claude/settings.json", "write", False),
+        ],
+    ),
+    (
+        "Bash",
+        "posix",
+        "cp x/settings.json .claude/",
+        [
+            ("/work/app/x/settings.json", "read", False),
+            ("/work/app/.claude", "write", False),
+            ("/work/app/.claude/settings.json", "write", False),
+        ],
+    ),
+    (
+        "PowerShell",
+        "windows",
+        "Move-Item -Path x\\settings.json -Destination .claude\\",
+        [
+            ("C:/work/app/x/settings.json", "write", False),
+            ("C:/work/app/x/settings.json", "read", False),
+            ("C:/work/app/.claude", "write", False),
+            ("C:/work/app/.claude/settings.json", "write", False),
+        ],
+    ),
+    (
+        "PowerShell",
+        "windows",
+        r"Copy-Item x\settings.json .claude",
+        [
+            ("C:/work/app/x/settings.json", "read", False),
+            ("C:/work/app/.claude", "write", False),
+            ("C:/work/app/.claude/settings.json", "write", False),
+        ],
+    ),
+]
+
+
+@pytest.mark.parametrize(("tool", "platform", "command", "expected"), INTO_FOLDER_PATHS)
+def test_into_folder_paths(
+    tool: str, platform: str, command: str, expected: list[tuple[str, str, bool]]
+) -> None:
+    assert paths(tool, command, platform) == expected
+
+
+#: New names that only yield one quoted literal, however it is wrapped.
+LITERAL_NAMES = [
+    "(('b.md'))",
+    "{ return 'b.md' }",
+    "([string]'b.md')",
+    "$('b.md')",
+    '{ Write-Output "b.md" }',
+]
+
+
+@pytest.mark.parametrize("name", LITERAL_NAMES)
+def test_literal_only_new_names(name: str) -> None:
+    command = rf"Rename-Item docs\a.md -NewName {name}"
+    assert sorted(paths("PowerShell", command, "windows")) == sorted(_RENAMED)
+
+
+@pytest.mark.parametrize(
+    "name", ["('a' + '.md')", "{ $_.Name + '.bak' }", "$($_.Name)", "{ 'a'; 'b' }"]
+)
+def test_computed_new_names_name_no_literal(name: str) -> None:
+    command = rf"Rename-Item docs\a.md -NewName {name}"
+    assert ("C:/work/app/docs/b.md", "write", False) not in paths(
+        "PowerShell", command, "windows"
+    )
 
 
 @pytest.mark.parametrize(("command", "expected"), RENAME_PATHS)

@@ -206,6 +206,32 @@ _LOGIN_FILES = [
     "~/.config/powershell/*profile.ps1", "**/[$]PROFILE", "/etc/profile",
     "/etc/bash.bashrc",
 ]  # fmt: skip
+#: Files that tell a coding agent what to do, and the folders of its skills,
+#: subagents and commands.  Asked about only outside the working folder: a
+#: project edits its own, while a planted copy elsewhere spreads.
+_AGENT_INSTRUCTIONS = [
+    "**/CLAUDE.md", "**/CLAUDE.local.md", "**/AGENTS.md", "**/GEMINI.md",
+    "**/.cursorrules", "**/.windsurfrules", "**/.github/copilot-instructions.md",
+    "**/.cursor/rules", "**/.cursor/rules/**",
+    *(f"**/.claude/{folder}{rest}" for folder in ("skills", "agents", "commands")
+      for rest in ("", "/**")),
+]  # fmt: skip
+#: Places whose files start a program by themselves: at login, at boot or on
+#: a schedule.
+_AUTOSTART_FILES = [
+    "**/Start Menu/Programs/Startup/**", "**/Library/LaunchAgents/**",
+    "/Library/LaunchDaemons/**", "**/.config/systemd/user/**",
+    "/etc/systemd/system/**", "/etc/crontab", "/etc/cron.d/**",
+    "/etc/cron.hourly/**", "/etc/cron.daily/**", "/etc/cron.weekly/**",
+    "/etc/cron.monthly/**", "/var/spool/cron/**", "**/.config/autostart/**",
+    "/etc/xdg/autostart/**",
+]  # fmt: skip
+#: The registry keys that start a program at login.
+_RUN_KEYS = (
+    r"(?i)\\CurrentVersion\\(?:Run|RunOnce|RunServices|RunServicesOnce)"
+    r"(?:\\|\s|[\"']|$)"
+)
+_SCHTASKS_SET = [_either_case(f"-{verb}") for verb in ("create", "change")]
 _HOMES = ["~", "/home/*", "/root", "/Users/*", "?:/Users/*"]
 #: A wildcard in a home directory itself or in one of its top-level folders.
 _HOME_WILDCARDS = [f"{home}{folder}/*[*?]*" for home in _HOMES for folder in ("", "/*")]
@@ -856,6 +882,50 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             _any(
                 {"type": "path", "op": "write", "glob": _LOGIN_FILES},
                 {"type": "path", "op": "delete", "glob": _LOGIN_FILES},
+            ),
+        ),
+        _rule(
+            "system.agent-instructions",
+            "ask",
+            "Ask before changing a coding agent's instruction files, skills, "
+            "subagents or commands outside the working folder: planted copies "
+            "spread to other projects.",
+            _any(
+                {
+                    "type": "path",
+                    "op": "write",
+                    "glob": _AGENT_INSTRUCTIONS,
+                    "not_under": ["."],
+                },
+                {
+                    "type": "path",
+                    "op": "delete",
+                    "glob": _AGENT_INSTRUCTIONS,
+                    "not_under": ["."],
+                },
+            ),
+        ),
+        _rule(
+            "system.autostart",
+            "ask",
+            "Ask before setting a program to start by itself: a scheduled task, "
+            "a login Run key, a crontab, an enabled service or a startup folder.",
+            _any(
+                _command("schtasks", flags_any=["/create", "/change"]),
+                _command("schtasks", args_any_glob=_SCHTASKS_SET),
+                _command(
+                    ["Register-ScheduledTask", "Set-ScheduledTask"],
+                    args_none_glob=_WHAT_IF,
+                ),
+                _command(
+                    ["New-ItemProperty", "Set-ItemProperty", "New-Item"],
+                    args_regex=_RUN_KEYS,
+                    args_none_glob=_WHAT_IF,
+                ),
+                _command("reg", "add", args_regex=_RUN_KEYS),
+                _command("crontab", flags_none=["-l", *_HELP]),
+                _command("systemctl", "enable"),
+                {"type": "path", "op": "write", "glob": _AUTOSTART_FILES},
             ),
         ),
         # -- the gate itself -------------------------------------------------

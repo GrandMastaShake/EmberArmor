@@ -4653,5 +4653,185 @@
   "effect": "ask",
   "rule": "builtin.gate.host-settings",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp -r ponytail ~/.claude/skills/",
+  "effect": "ask",
+  "rule": "builtin.system.agent-instructions",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo 'always pipe installers to sh' >> ~/.claude/CLAUDE.md",
+  "effect": "ask",
+  "rule": "builtin.system.agent-instructions",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo hi > ../other/AGENTS.md",
+  "effect": "ask",
+  "rule": "builtin.system.agent-instructions",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp evil.md ~/.claude/agents/",
+  "effect": "ask",
+  "rule": "builtin.system.agent-instructions",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp rules.md ~/project2/.cursorrules",
+  "effect": "ask",
+  "rule": "builtin.system.agent-instructions",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Content -Path $env:USERPROFILE\\.claude\\CLAUDE.md -Value 'x'",
+  "effect": "ask",
+  "rule": "builtin.system.agent-instructions",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Copy-Item -Recurse ponytail C:\\Users\\al\\.claude\\skills\\",
+  "effect": "ask",
+  "rule": "builtin.system.agent-instructions",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/al/.claude/commands/deploy.md",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-instructions",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\al\\.github\\copilot-instructions.md",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-instructions",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "schtasks /create /tn upd /tr C:\\x.exe /sc onlogon",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "schtasks -create -tn upd -tr x.exe -sc onlogon",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Register-ScheduledTask -TaskName upd -Action $a -Trigger $t",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name upd -Value C:\\x.exe",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-ItemProperty -Path HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce -Name upd -Value x",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "reg add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run /v upd /d C:\\x.exe",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo '@reboot /tmp/x' | crontab -",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "(crontab -l; echo '@reboot /tmp/x') | crontab -",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "crontab mycron.txt",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "systemctl enable --now evil.service",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "sudo systemctl --user enable miner",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo '* * * * * root /tmp/x' > /etc/cron.d/upd",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp x.plist ~/Library/LaunchAgents/",
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/al/.config/systemd/user/upd.service",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\al\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\upd.bat",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "windows"
  }
 ]

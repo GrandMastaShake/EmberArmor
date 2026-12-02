@@ -2093,6 +2093,192 @@
    "to": "tool:Write"
   },
   {
+   "from": "area:system",
+   "kind": "contains",
+   "to": "rule:builtin.system.agent-instructions"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "watches",
+   "to": "path:delete"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "watches",
+   "to": "path:write"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "reaches",
+   "to": "tool:Edit"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "reaches",
+   "to": "tool:MultiEdit"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "reaches",
+   "to": "tool:NotebookEdit"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "reaches",
+   "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 5,
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 2,
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
+   "cases": 2,
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "proven_on",
+   "to": "tool:Write"
+  },
+  {
+   "from": "area:system",
+   "kind": "contains",
+   "to": "rule:builtin.system.autostart"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "watches",
+   "to": "program:crontab"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "watches",
+   "to": "program:new-item"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "watches",
+   "to": "program:new-itemproperty"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "watches",
+   "to": "program:reg"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "watches",
+   "to": "program:register-scheduledtask"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "watches",
+   "to": "program:schtasks"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "watches",
+   "to": "program:set-itemproperty"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "watches",
+   "to": "program:set-scheduledtask"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "watches",
+   "to": "program:systemctl"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "watches",
+   "to": "path:write"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "reaches",
+   "to": "tool:Edit"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "reaches",
+   "to": "tool:MultiEdit"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "reaches",
+   "to": "tool:NotebookEdit"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "reaches",
+   "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 7,
+   "from": "rule:builtin.system.autostart",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 6,
+   "from": "rule:builtin.system.autostart",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
+   "cases": 2,
+   "from": "rule:builtin.system.autostart",
+   "kind": "proven_on",
+   "to": "tool:Write"
+  },
+  {
    "from": "area:gate",
    "kind": "contains",
    "to": "rule:builtin.gate.files"
@@ -2553,7 +2739,7 @@
   {
    "id": "area:system",
    "kind": "area",
-   "rules": 7
+   "rules": 9
   },
   {
    "area": "cloud",
@@ -3740,7 +3926,7 @@
    "history": false,
    "id": "builtin.secrets.variable",
    "kind": "rule",
-   "near_miss_cases": 59,
+   "near_miss_cases": 60,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -3947,6 +4133,48 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
+    "Bash": 5,
+    "PowerShell": 2,
+    "Write": 2
+   },
+   "flag_platforms": {
+    "posix": 6,
+    "windows": 3
+   },
+   "flag_shells": {
+    "bash": 5,
+    "powershell": 2
+   },
+   "history": false,
+   "id": "builtin.system.agent-instructions",
+   "kind": "rule",
+   "near_miss_cases": 0,
+   "origin": "builtin",
+   "path_ops": [
+    "delete",
+    "write"
+   ],
+   "programs": [],
+   "reaches": [
+    "Bash",
+    "Edit",
+    "MultiEdit",
+    "NotebookEdit",
+    "PowerShell",
+    "Write",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [],
+   "test_files": [],
+   "text": "Ask before changing a coding agent's instruction files, skills, subagents or commands outside the working folder: planted copies spread to other projects."
+  },
+  {
+   "area": "system",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
     "Bash": 7,
     "PowerShell": 11
    },
@@ -3986,6 +4214,57 @@
    "signals": [],
    "test_files": [],
    "text": "Ask before turning off antivirus protection or another security control, or adding exclusions."
+  },
+  {
+   "area": "system",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
+    "Bash": 7,
+    "PowerShell": 6,
+    "Write": 2
+   },
+   "flag_platforms": {
+    "posix": 8,
+    "windows": 7
+   },
+   "flag_shells": {
+    "bash": 7,
+    "powershell": 6
+   },
+   "history": false,
+   "id": "builtin.system.autostart",
+   "kind": "rule",
+   "near_miss_cases": 7,
+   "origin": "builtin",
+   "path_ops": [
+    "write"
+   ],
+   "programs": [
+    "crontab",
+    "new-item",
+    "new-itemproperty",
+    "reg",
+    "register-scheduledtask",
+    "schtasks",
+    "set-itemproperty",
+    "set-scheduledtask",
+    "systemctl"
+   ],
+   "reaches": [
+    "Bash",
+    "Edit",
+    "MultiEdit",
+    "NotebookEdit",
+    "PowerShell",
+    "Write",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [],
+   "test_files": [],
+   "text": "Ask before setting a program to start by itself: a scheduled task, a login Run key, a crontab, an enabled service or a startup folder."
   },
   {
    "area": "system",
@@ -4159,7 +4438,7 @@
    "history": false,
    "id": "builtin.system.registry-defences",
    "kind": "rule",
-   "near_miss_cases": 3,
+   "near_miss_cases": 4,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -4359,6 +4638,11 @@
    "id": "program:cockroach",
    "kind": "program",
    "name": "cockroach"
+  },
+  {
+   "id": "program:crontab",
+   "kind": "program",
+   "name": "crontab"
   },
   {
    "id": "program:csrutil",
@@ -4716,6 +5000,11 @@
    "name": "reg"
   },
   {
+   "id": "program:register-scheduledtask",
+   "kind": "program",
+   "name": "register-scheduledtask"
+  },
+  {
    "id": "program:remove-item",
    "kind": "program",
    "name": "remove-item"
@@ -4746,6 +5035,11 @@
    "name": "sc"
   },
   {
+   "id": "program:schtasks",
+   "kind": "program",
+   "name": "schtasks"
+  },
+  {
    "id": "program:security",
    "kind": "program",
    "name": "security"
@@ -4769,6 +5063,11 @@
    "id": "program:set-netfirewallprofile",
    "kind": "program",
    "name": "set-netfirewallprofile"
+  },
+  {
+   "id": "program:set-scheduledtask",
+   "kind": "program",
+   "name": "set-scheduledtask"
   },
   {
    "id": "program:set-service",
@@ -5055,17 +5354,17 @@
    "secrets": 3,
    "shell": 3,
    "sql": 1,
-   "system": 7
+   "system": 9
   },
   "corpus_problems": [],
   "effects": {
-   "ask": 38,
+   "ask": 40,
    "deny": 2,
    "warn": 1
   },
-  "must_flag_entries": 720,
-  "must_not_flag_entries": 655,
-  "rules": 41,
+  "must_flag_entries": 744,
+  "must_not_flag_entries": 674,
+  "rules": 43,
   "tools_unwatched": [
    "Agent",
    "Glob",

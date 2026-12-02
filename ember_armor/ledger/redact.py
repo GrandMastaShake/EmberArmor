@@ -4,8 +4,10 @@ Redaction is a best effort on text the gate did not write.  It knows common
 names (``password``, ``token``, ``api_key``, ``cookie``), common shapes
 (bearer tokens, key prefixes, long mixed or hexadecimal strings) and the
 flags a few programs take their secrets on (``docker login -p``,
-``curl -u``).  A secret with an unremarkable name and shape, passed where
-nothing marks it, is not recognised.
+``curl -u``) and the places a few commands take a plaintext password
+(``ConvertTo-SecureString -AsPlainText``, ``net use``, ``net user``).  A
+secret with an unremarkable name and shape, passed where nothing marks it, is
+not recognised.
 """
 
 from __future__ import annotations
@@ -67,6 +69,86 @@ _SECRET_FLAGS: dict[str, tuple[str | None, frozenset[str]]] = {
 }
 #: Programs that take the password glued to ``-p`` (``mysql -pSECRET``).
 _ATTACHED_PASSWORD = frozenset({"mysql", "mariadb", "mysqldump"})
+#: One shell word: quoted parts and bare characters glued together (a quote
+#: left open counts as a bare character).
+_WORD_RE = re.compile(r"(?:\"[^\"]*\"|'[^']*'|[^\s\"']|[\"'])+")
+#: The rest of a statement: up to a separator, a pipe or a closing bracket
+#: that is not inside quotes (a quote left open does not hide the rest).
+_STATEMENT = r"(?:\"[^\"]*\"|'[^']*'|[^;|&)}\n\"']|[\"'])*"
+#: Commands that take a plaintext password, found inside a longer string
+#: such as a script block or ``cmd /c "..."``.
+_PLAINTEXT_RE = re.compile(
+    r"(?i)(?<![\w.-])(?:convertto-securestring|net(?:\.exe)?\s+(?:use|user))"
+    rf"(?![\w-]){_STATEMENT}"
+)
+_DEVICE_RE = re.compile(r"[A-Za-z0-9]+:")
+_FALSE = frozenset({"$false", "false", "0"})
+
+
+def _as_plain_text(word: str) -> bool:
+    """True for ``-AsPlainText`` (or a prefix of it) that is switched on."""
+    flag, _, value = word.lower().partition(":")
+    on = value.strip() not in _FALSE
+    return len(flag) >= 2 and "-asplaintext".startswith(flag) and on
+
+
+def _plaintext_secrets(words: Sequence[str]) -> dict[int, str]:
+    """Positions in *words* that hold a plaintext password, with what to log.
+
+    ``ConvertTo-SecureString ... -AsPlainText`` takes its password as the
+    ``-String`` value or the first plain argument: with ``-AsPlainText``
+    every plain argument is redacted, and a ``-String:value`` keeps only its
+    flag.  ``net use`` takes one after the device and the share, ``net user``
+    one after the account name; ``*`` there means "prompt" and is kept.
+    """
+    if not words:
+        return {}
+    program = program_name(words[0])
+    found: dict[int, str] = {}
+    if program == "convertto-securestring":
+        if any(_as_plain_text(word) for word in words[1:]):
+            for index, word in enumerate(words[1:], 1):
+                flag, colon, _ = word.partition(":")
+                if not word.startswith("-"):
+                    found[index] = REDACTED
+                elif colon and not _as_plain_text(word):
+                    found[index] = f"{flag}:{REDACTED}"
+        return found
+    if program != "net" or len(words) < 3:
+        return found
+    verb = words[1].lower()
+    plain = [
+        index
+        for index, word in enumerate(words[2:], 2)
+        if word.strip("\"'") and not word.strip("\"'").startswith("/")
+    ]
+    if verb == "use":
+        for index in plain:
+            bare = words[index].strip("\"'")
+            share = bare.startswith(("\\\\", "//"))
+            if bare != "*" and not share and not _DEVICE_RE.fullmatch(bare):
+                found[index] = REDACTED
+    elif verb == "user":
+        for index in plain[1:]:
+            if words[index].strip("\"'") != "*":
+                found[index] = REDACTED
+    return found
+
+
+def _embedded_passwords(text: str) -> str:
+    """Redact the plaintext passwords of commands written inside *text*."""
+
+    def statement(match: re.Match[str]) -> str:
+        spans = [word.span() for word in _WORD_RE.finditer(match.group())]
+        words = [match.group()[start:end] for start, end in spans]
+        secrets = _plaintext_secrets(words)
+        piece = match.group()
+        for index in sorted(secrets, reverse=True):
+            start, end = spans[index]
+            piece = piece[:start] + secrets[index] + piece[end:]
+        return piece
+
+    return _PLAINTEXT_RE.sub(statement, text)
 
 
 def _secret_shaped(match: re.Match[str]) -> str:
@@ -134,7 +216,8 @@ def redact_text(text: str, limit: int = MAX_TEXT) -> str:
     Only the first ``8 * limit`` characters are examined, so a huge argument
     cannot make the patterns slow; everything past *limit* is cut anyway.
     """
-    text = _ASSIGNMENT_RE.sub(rf"\1{REDACTED}", text[: 8 * limit])
+    text = _embedded_passwords(text[: 8 * limit])
+    text = _ASSIGNMENT_RE.sub(rf"\1{REDACTED}", text)
     text = _flag_values(text)
     for pattern, replacement in _SHAPES:
         text = pattern.sub(replacement, text)
@@ -150,10 +233,13 @@ def redact_argv(argv: Sequence[str]) -> list[str]:
     needed, secret_flags = _SECRET_FLAGS.get(program, (None, frozenset()))
     if needed is not None and needed not in argv:
         secret_flags = frozenset()
+    plaintext = _plaintext_secrets(argv[:MAX_ITEMS])
     out: list[str] = []
     secret_next = False
-    for arg in argv[:MAX_ITEMS]:
-        if secret_next:
+    for index, arg in enumerate(argv[:MAX_ITEMS]):
+        if index in plaintext:
+            out.append(plaintext[index])
+        elif secret_next:
             out.append(REDACTED)
         elif program in _ATTACHED_PASSWORD and arg.startswith("-p") and len(arg) > 2:
             out.append(f"-p{REDACTED}")

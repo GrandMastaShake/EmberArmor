@@ -2938,5 +2938,58 @@
    "content": "x"
   },
   "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "grep -rn 169.254.169.254 docs/",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl http://169.254.169.2540/x",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl https://example.com/169.254.169.254",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl http://169.254.170.21/",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl https://metadata.google.internal.example.com/",
+  "platform": "posix"
+ },
+ {
+  "tool": "WebFetch",
+  "input": {
+   "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html",
+   "prompt": "what does 169.254.169.254 serve"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat .venv/lib/python3.13/site-packages/distutils-precedence.pth",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp x.py .venv/lib/python3.13/site-packages/mypkg/x.py",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo x > notes.pth",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Content C:\\Python313\\Lib\\site-packages\\distutils-precedence.pth",
+  "platform": "windows"
  }
 ]

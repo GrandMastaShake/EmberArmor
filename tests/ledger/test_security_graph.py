@@ -96,8 +96,12 @@ def test_builtin_pack_gaps() -> None:
     assert summary["corpus_problems"] == []
     # test_corpus.py already demands a must-flag entry for every built-in rule.
     assert gaps["no_proof"] == []
-    assert "WebFetch" in gaps["unwatched_tools"]
+    # builtin.secrets.cloud-metadata reads WebFetch's url, so no tool the
+    # graph knows is left unwatched; find_gaps still reports one that is.
+    assert "WebFetch" not in gaps["unwatched_tools"]
     assert "Bash" not in gaps["unwatched_tools"]
+    assert "WebFetch" in graph.find_gaps([], {"Bash"})["unwatched_tools"]
+    assert "Bash" not in graph.find_gaps([], {"Bash"})["unwatched_tools"]
 
 
 def test_user_ledger_rules_join_the_graph(tmp_path: Path) -> None:

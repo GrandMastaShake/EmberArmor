@@ -2831,5 +2831,112 @@
   "tool": "PowerShell",
   "command": "Rename-Item .claude\\x.json -NewName { return 'notes.json' }",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo hi >> CLAUDE.md",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat ~/.claude/skills/x/SKILL.md",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "ls ~/.claude/skills",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "mkdir -p .claude/skills/demo && cp skill.md .claude/skills/demo/SKILL.md",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/sub/AGENTS.md",
+   "content": "x"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.claude/commands/x.md",
+   "content": "x"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Content -Path .\\AGENTS.md -Value 'x'",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/al/notes/CLAUDE-notes.md",
+   "content": "x"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "crontab -l",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "systemctl status nginx",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "systemctl is-enabled nginx",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "schtasks /query /fo list",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-ScheduledTask",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Register-ScheduledTask -TaskName upd -Action $a -WhatIf",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-ItemProperty -Path HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer -Name x -Value 1",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "reg query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat /etc/crontab",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/deploy/systemd/app.service",
+   "content": "x"
+  },
+  "platform": "posix"
  }
 ]

@@ -115,13 +115,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 118,
+   "cases": 125,
    "from": "rule:builtin.delete.recursive",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 62,
+   "cases": 65,
    "from": "rule:builtin.delete.recursive",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -512,6 +512,126 @@
   {
    "from": "area:git",
    "kind": "contains",
+   "to": "rule:builtin.git.config-program"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "watches",
+   "to": "program:git"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "watches",
+   "to": "path:write"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "watches",
+   "to": "signal:text:command"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "reaches",
+   "to": "tool:Edit"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "reaches",
+   "to": "tool:MultiEdit"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "reaches",
+   "to": "tool:NotebookEdit"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "reaches",
+   "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 15,
+   "from": "rule:builtin.git.config-program",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.git.config-program",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
+   "cases": 2,
+   "from": "rule:builtin.git.config-program",
+   "kind": "proven_on",
+   "to": "tool:Write"
+  },
+  {
+   "from": "area:shell",
+   "kind": "contains",
+   "to": "rule:builtin.shell.rsync-remote-shell"
+  },
+  {
+   "from": "rule:builtin.shell.rsync-remote-shell",
+   "kind": "watches",
+   "to": "program:rsync"
+  },
+  {
+   "from": "rule:builtin.shell.rsync-remote-shell",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.shell.rsync-remote-shell",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.shell.rsync-remote-shell",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.shell.rsync-remote-shell",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 5,
+   "from": "rule:builtin.shell.rsync-remote-shell",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.shell.rsync-remote-shell",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "area:git",
+   "kind": "contains",
    "to": "rule:builtin.git.history-prune"
   },
   {
@@ -712,6 +832,128 @@
   {
    "cases": 3,
    "from": "rule:builtin.sql.destructive",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "area:sql",
+   "kind": "contains",
+   "to": "rule:builtin.sql.file-export"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:bq"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:clickhouse-client"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:cockroach"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:duckdb"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:invoke-sqlcmd"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:mariadb"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:mycli"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:mysql"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:pgcli"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:psql"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:snowsql"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:sqlcmd"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:sqlite3"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:sqlplus"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:turso"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:usql"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "watches",
+   "to": "program:wrangler"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.sql.file-export",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 7,
+   "from": "rule:builtin.sql.file-export",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.sql.file-export",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
@@ -2904,7 +3146,7 @@
   {
    "id": "area:git",
    "kind": "area",
-   "rules": 9
+   "rules": 10
   },
   {
    "id": "area:secrets",
@@ -2914,12 +3156,12 @@
   {
    "id": "area:shell",
    "kind": "area",
-   "rules": 3
+   "rules": 4
   },
   {
    "id": "area:sql",
    "kind": "area",
-   "rules": 1
+   "rules": 2
   },
   {
    "id": "area:system",
@@ -3366,7 +3608,7 @@
    "history": false,
    "id": "builtin.delete.mirror",
    "kind": "rule",
-   "near_miss_cases": 5,
+   "near_miss_cases": 8,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -3439,17 +3681,17 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 118,
-    "PowerShell": 62
+    "Bash": 125,
+    "PowerShell": 65
    },
    "flag_platforms": {
-    "posix": 113,
-    "windows": 169
+    "posix": 120,
+    "windows": 172
    },
    "flag_shells": {
-    "bash": 121,
+    "bash": 128,
     "cmd": 9,
-    "powershell": 62
+    "powershell": 65
    },
    "history": false,
    "id": "builtin.delete.recursive",
@@ -3725,6 +3967,51 @@
     "tests/ledger/test_http_scopes.py"
    ],
    "text": "Ask before git clean -f: it deletes untracked files."
+  },
+  {
+   "area": "git",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
+    "Bash": 15,
+    "PowerShell": 1,
+    "Write": 2
+   },
+   "flag_platforms": {
+    "posix": 16,
+    "windows": 2
+   },
+   "flag_shells": {
+    "bash": 15,
+    "powershell": 1
+   },
+   "history": false,
+   "id": "builtin.git.config-program",
+   "kind": "rule",
+   "near_miss_cases": 108,
+   "origin": "builtin",
+   "path_ops": [
+    "write"
+   ],
+   "programs": [
+    "git"
+   ],
+   "reaches": [
+    "Bash",
+    "Edit",
+    "MultiEdit",
+    "NotebookEdit",
+    "PowerShell",
+    "Write",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [
+    "text:command"
+   ],
+   "test_files": [],
+   "text": "Ask before setting a git config key that names a program to run (hooksPath, sshCommand, fsmonitor, filters, credential helpers, shell aliases) or writing git's config, hooks or .lfsconfig: a later, harmless-looking git command would run it."
   },
   {
    "area": "git",
@@ -4239,6 +4526,42 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
+    "Bash": 5,
+    "PowerShell": 1
+   },
+   "flag_platforms": {
+    "posix": 5,
+    "windows": 1
+   },
+   "flag_shells": {
+    "bash": 5,
+    "powershell": 1
+   },
+   "history": false,
+   "id": "builtin.shell.rsync-remote-shell",
+   "kind": "rule",
+   "near_miss_cases": 6,
+   "origin": "builtin",
+   "path_ops": [],
+   "programs": [
+    "rsync"
+   ],
+   "reaches": [
+    "Bash",
+    "PowerShell",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [],
+   "test_files": [],
+   "text": "Ask before rsync runs a remote shell other than ssh, sets --rsync-path, or passes ssh an option that runs a command."
+  },
+  {
+   "area": "shell",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
     "Bash": 1,
     "PowerShell": 1
    },
@@ -4333,7 +4656,7 @@
    "history": false,
    "id": "builtin.sql.destructive",
    "kind": "rule",
-   "near_miss_cases": 24,
+   "near_miss_cases": 28,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -4364,6 +4687,58 @@
    "signals": [],
    "test_files": [],
    "text": "Ask before DROP, TRUNCATE, or DELETE without WHERE through a database client."
+  },
+  {
+   "area": "sql",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
+    "Bash": 7,
+    "PowerShell": 1
+   },
+   "flag_platforms": {
+    "posix": 7,
+    "windows": 1
+   },
+   "flag_shells": {
+    "bash": 7,
+    "powershell": 1
+   },
+   "history": false,
+   "id": "builtin.sql.file-export",
+   "kind": "rule",
+   "near_miss_cases": 29,
+   "origin": "builtin",
+   "path_ops": [],
+   "programs": [
+    "bq",
+    "clickhouse-client",
+    "cockroach",
+    "duckdb",
+    "invoke-sqlcmd",
+    "mariadb",
+    "mycli",
+    "mysql",
+    "pgcli",
+    "psql",
+    "snowsql",
+    "sqlcmd",
+    "sqlite3",
+    "sqlplus",
+    "turso",
+    "usql",
+    "wrangler"
+   ],
+   "reaches": [
+    "Bash",
+    "PowerShell",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [],
+   "test_files": [],
+   "text": "Ask before SQL that writes a file or runs a program on the database server: COPY to a file or program, INTO OUTFILE, lo_export."
   },
   {
    "area": "system",
@@ -4756,7 +5131,7 @@
    "history": false,
    "id": "builtin.system.registry-delete",
    "kind": "rule",
-   "near_miss_cases": 36,
+   "near_miss_cases": 37,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5679,21 +6054,21 @@
    "cloud": 9,
    "delete": 5,
    "gate": 4,
-   "git": 9,
+   "git": 10,
    "secrets": 4,
-   "shell": 3,
-   "sql": 1,
+   "shell": 4,
+   "sql": 2,
    "system": 10
   },
   "corpus_problems": [],
   "effects": {
-   "ask": 42,
+   "ask": 45,
    "deny": 2,
    "warn": 1
   },
-  "must_flag_entries": 763,
-  "must_not_flag_entries": 684,
-  "rules": 45,
+  "must_flag_entries": 805,
+  "must_not_flag_entries": 702,
+  "rules": 48,
   "tools_unwatched": [],
   "tools_watched": [
    "Agent",

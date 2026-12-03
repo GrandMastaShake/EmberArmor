@@ -256,6 +256,55 @@ _DOWNLOADERS = [
     "curl", "wget", "Invoke-WebRequest", "Invoke-RestMethod", "iwr", "irm",
     "http", "https", "xh",
 ]  # fmt: skip
+#: A git config key that names a program git will run, by its shape rather
+#: than a fixed list, which goes stale: ``core.sshCommand``,
+#: ``filter.x.process``, ``lfs.customtransfer.x.path``, ``include.path``
+#: (another config file), ``pager.<command>`` and the like.
+_GIT_PROGRAM_KEY = (
+    r"(?:[\w-]+\.(?:[^\s=]*\.)?(?:\w*command|\w*cmd|path|hookspath|process|clean|"
+    r"smudge|textconv|helper|program|driver|editor|pager|fsmonitor|gitproxy|"
+    r"askpass|\w*hook|uploadpack|receivepack|browser|smtpserver)"
+    r"|pager\.[\w-]+)"
+)
+#: ``git config KEY VALUE`` (or ``git config set KEY VALUE``) for such a key,
+#: or for an alias that runs a shell command (``!...``).
+_GIT_CONFIG_SET = rf"(?i)(?:^|\s)(?:{_GIT_PROGRAM_KEY}\s+\S|alias\.[\w-]+\s+['\"]?!)"
+#: ``git -c KEY=VALUE`` and ``git --config-env=KEY=VAR`` for such a key.
+_GIT_CONFIG_ONCE = (
+    rf"(?i)(?:^|\s)(?:-c\s*|--config-env[=\s])(?:{_GIT_PROGRAM_KEY}=|alias\.[\w-]+=!)"
+)
+#: Settings passed to every git command through the environment.
+_GIT_CONFIG_ENV = r"(?i)(?:^|[\s;&|(]|\$env:)GIT_CONFIG_(?:PARAMETERS|COUNT)\s*="
+_GIT_CONFIG_READ = [
+    "--get", "--get-all", "--get-regexp", "--get-urlmatch", "--get-color",
+    "--get-colorbool", "-l", "--list", "--unset", "--unset-all",
+    "--remove-section", "--rename-section", "-e", "--edit", *_HELP,
+]  # fmt: skip
+#: Files whose settings or scripts git runs: repository and user config,
+#: hooks and the Git LFS settings file.
+_GIT_RUNS = [
+    "**/.git/config", "**/.git/modules/**/config", "**/.git/hooks/**",
+    "**/.git/modules/**/hooks/**", "**/.lfsconfig", "~/.gitconfig",
+    "~/.config/git/config",
+]  # fmt: skip
+#: SQL that writes a file or runs a program on the database server: COPY to a
+#: file or a program (or from a program), SELECT INTO OUTFILE or DUMPFILE,
+#: large-object export and the admin file-writing functions.  ``\copy`` (the
+#: psql client's own copy) and COPY TO STDOUT are left alone.
+FILE_EXPORT_SQL = (
+    r"(?is)(?<![\\\w])copy\b[^;]*?\b(?:to\s+(?!stdout\b)(?:program\b|e?'|\"|"
+    r"[\w./\\~-])|from\s+program\b)"
+    r"|\binto\s+(?:outfile|dumpfile)\b|\blo_export\b|\bpg_(?:write|file_write)"
+    r"\w*\s*\("
+)
+#: rsync's remote shell when it is not plain ssh (``-e 'sh -c ...'``,
+#: ``--rsh=bash``), also glued to a cluster of short flags (``-avze``).
+_RSYNC_SHELL = (
+    r"(?:^|\s)(?:-[a-zA-Z0-9]*?e|--rsh)(?:=|\s+)?"
+    r"(?!(?:\S*[/\\])?ssh(?:\.exe)?(?:\s|$))\S"
+)
+#: ssh options that run a local command, given through rsync's -e.
+_SSH_RUNS = r"(?i)\b(?:ProxyCommand|LocalCommand|KnownHostsCommand)\b"
 _HOMES = ["~", "/home/*", "/root", "/Users/*", "?:/Users/*"]
 #: A wildcard in a home directory itself or in one of its top-level folders.
 _HOME_WILDCARDS = [f"{home}{folder}/*[*?]*" for home in _HOMES for folder in ("", "/*")]
@@ -471,6 +520,31 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             _any(_git("stash", "drop"), _git("stash", "clear")),
         ),
         _rule(
+            "git.config-program",
+            "ask",
+            "Ask before setting a git config key that names a program to run "
+            "(hooksPath, sshCommand, fsmonitor, filters, credential helpers, "
+            "shell aliases) or writing git's config, hooks or .lfsconfig: a "
+            "later, harmless-looking git command would run it.",
+            _any(
+                _git("config", args_regex=_GIT_CONFIG_SET, flags_none=_GIT_CONFIG_READ),
+                _command("git", args_regex=_GIT_CONFIG_ONCE),
+                {"type": "text_regex", "field": "command", "pattern": _GIT_CONFIG_ENV},
+                {"type": "path", "op": "write", "glob": _GIT_RUNS},
+            ),
+        ),
+        _rule(
+            "shell.rsync-remote-shell",
+            "ask",
+            "Ask before rsync runs a remote shell other than ssh, sets "
+            "--rsync-path, or passes ssh an option that runs a command.",
+            _any(
+                _command("rsync", flags_any=["--rsync-path"]),
+                _command("rsync", args_regex=_RSYNC_SHELL),
+                _command("rsync", flags_any=["-e", "--rsh"], args_regex=_SSH_RUNS),
+            ),
+        ),
+        _rule(
             "git.history-prune",
             "ask",
             "Ask before making commits unrecoverable: expiring the reflog, "
@@ -506,6 +580,16 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                 _sql("wrangler", "d1", "execute"),
                 _sql("turso", "db", "shell"),
                 _sql("bq", "query"),
+            ),
+        ),
+        _rule(
+            "sql.file-export",
+            "ask",
+            "Ask before SQL that writes a file or runs a program on the database "
+            "server: COPY to a file or program, INTO OUTFILE, lo_export.",
+            _any(
+                _command(SQL_CLIENTS, args_regex=FILE_EXPORT_SQL),
+                _command(["wrangler", "turso", "bq"], args_regex=FILE_EXPORT_SQL),
             ),
         ),
         # -- cloud and platform deletion -------------------------------------

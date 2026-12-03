@@ -2396,14 +2396,14 @@
  },
  {
   "tool": "PowerShell",
-  "command": "Remove-Item C:\\Users\\sam –Recurse –Force",
+  "command": "Remove-Item C:\\Users\\sam \u2013Recurse \u2013Force",
   "effect": "deny",
   "rule": "builtin.delete.protected",
   "platform": "windows"
  },
  {
   "tool": "PowerShell",
-  "command": "powershell –Command 'Remove-Item src -Recurse'",
+  "command": "powershell \u2013Command 'Remove-Item src -Recurse'",
   "effect": "ask",
   "rule": "builtin.delete.recursive"
  },
@@ -5278,5 +5278,483 @@
   "effect": "ask",
   "rule": "builtin.shell.rsync-remote-shell",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -av -e \"ssh -oProxyCommand=sh\\ -c\\ id\" src host:dst",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -av -e 'ssh -oLocalCommand=id -oPermitLocalCommand=yes' src host:dst",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -avz -e 'ssh -F /tmp/evil_config' src host:dst",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -avze 'ssh -o ProxyCommand=id' src host:dst",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync --rsh='ssh -oProxyCommand=id' src host:dst",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "RSYNC_RSH='sh -c id' rsync -av src host:dst",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "export RSYNC_RSH=bash; rsync -av src host:dst",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "RSYNC_CONNECT_PROG='sh -c id' rsync rsync://host/mod/ dst",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync --rsync-path='sh -c id' src host:dst",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync --rsync-path 'sh -c id' src host:dst",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync.exe -e \"ssh -oProxyCommand=calc\" src host:dst",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config core.sshCommand \"ssh -oProxyCommand=id\"",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git -C repo config core.hooksPath /tmp/h",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git --git-dir=.git config core.fsmonitor ./x.sh",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "/usr/bin/git config --global core.pager \"sh -c id\"",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git.exe config --global core.hooksPath C:/tmp/h",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config diff.external /tmp/x.sh",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config interactive.diffFilter /tmp/x.sh",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --global init.templateDir /tmp/tpl",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git -c protocol.ext.allow=always clone 'ext::sh -c id' x",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --global protocol.allow always",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git -c \"alias.x= !id\" x",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_CONFIG_GLOBAL=/tmp/evilcfg git status",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND='sh -c id' git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH=/tmp/x.sh git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "export GIT_SSH_COMMAND=\"ssh -oProxyCommand=id\"",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "$env:GIT_SSH_COMMAND = 'calc'; git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EXTERNAL_DIFF=/tmp/x.sh git diff",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_PROXY_COMMAND=/tmp/x.sh git fetch git://h/r",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo '[core] hooksPath=/tmp/h' >> .git/config",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp evil .git/hooks/pre-commit",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo x > .git/config.worktree",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo x > repo.git/hooks/post-receive",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "sudo tee /etc/gitconfig < x",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/u/proj/.git/config.worktree",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/srv/repo.git/hooks/post-receive",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/etc/gitconfig",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "[Environment]::SetEnvironmentVariable('GIT_CONFIG_COUNT', '1', 'User')",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config credential.helper '!f() { id; }; f'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config credential.helper 'store --file $(id)'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config core.sshCommand \"1 && id\"",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config pager.log \"false; id\"",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"COPY t TO/**/'/tmp/x'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"COPY t TO'/tmp/x'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"COPY t TO \\$\\$/tmp/x\\$\\$\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"COPY t FROM/**/PROGRAM 'id'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"DO \\$\\$ BEGIN EXECUTE 'COPY t TO ''/tmp/x'''; END \\$\\$\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "mysql -e \"SELECT * FROM t INTO/**/OUTFILE '/tmp/x'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "sqlcmd -Q \"EXEC xp_cmdshell 'whoami'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"CREATE FUNCTION f() RETURNS int LANGUAGE plpython3u AS 'import os'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"COPY (SELECT 'a;b') TO '/tmp/x'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"COPY t TO PROGRAM 'id'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo \"COPY t TO '/tmp/x'\" | psql db",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH=/tmp/ssh git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND='/tmp/x/ssh -i k' git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND=\"ssh $(id)\" git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND=\"ssh;id\" git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND=\"ssh -o Proxy\"\"Command=id\" git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND='ssh -oproxycommand=id' git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND='ssh -I /tmp/evil.so' git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND='ssh -oPKCS11Provider=/tmp/evil.so' git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -e 'ssh -I /tmp/evil.so' src h:d",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -e 'ssh -o SecurityKeyProvider=/tmp/e.so' src h:d",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "setx GIT_SSH_COMMAND \"calc\"",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "env GIT_SSH_COMMAND='sh -c id' git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND=$'sh -c id' git fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "RSYNC_RSH=/tmp/ssh rsync -av src h:d",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
  }
 ]

@@ -7,7 +7,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 - Rules: 48 (ask 45, deny 2, warn 1)
 - Areas: cloud 9, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 10
-- Corpus: 805 must-flag, 702 must-not-flag entries
+- Corpus: 872 must-flag, 741 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal
 - Tools no rule looks at: -
 
@@ -110,7 +110,7 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.delete.git-dir | deny | path:delete | Bash 6, PowerShell 2 | bash 6, powershell 2 | - | 2 | yes |
 | builtin.delete.home-wildcard | ask | path:delete | Bash 4, PowerShell 4 | bash 4, cmd 1, powershell 4 | - | 0 |  |
-| builtin.delete.mirror | ask | robocopy, rsync | Bash 3, PowerShell 2 | bash 3, powershell 2 | 8 | 1 |  |
+| builtin.delete.mirror | ask | robocopy, rsync | Bash 3, PowerShell 2 | bash 3, powershell 2 | 15 | 1 |  |
 | builtin.delete.protected | deny | path:delete | Bash 30, PowerShell 20 | bash 30, cmd 1, powershell 20 | - | 10 | yes |
 | builtin.delete.recursive | ask | path:delete | Bash 125, PowerShell 65 | bash 128, cmd 9, powershell 65 | - | 6 |  |
 
@@ -129,12 +129,12 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.git.branch-force-delete | ask | git | Bash 4, PowerShell 1 | bash 4, powershell 1 | 4 | 0 |  |
 | builtin.git.clean | ask | git | Bash 9, PowerShell 2 | bash 9, powershell 2 | 3 | 2 |  |
-| builtin.git.config-program | ask | git, path:write, text:command | Bash 15, PowerShell 1, Write 2 | bash 15, powershell 1 | 108 | 0 |  |
+| builtin.git.config-program | ask | git, path:write, text:command | Bash 54, PowerShell 1, Write 5 | bash 54, powershell 1 | 127 | 0 |  |
 | builtin.git.discard-worktree | ask | git | Bash 13, PowerShell 2 | bash 13, powershell 2 | 14 | 0 |  |
-| builtin.git.force-push | ask | git | Bash 12, PowerShell 5 | bash 13, powershell 4 | 13 | 13 |  |
-| builtin.git.force-push-lease | warn | git | Bash 2, PowerShell 1 | bash 2, powershell 1 | 13 | 1 |  |
+| builtin.git.force-push | ask | git | Bash 12, PowerShell 5 | bash 13, powershell 4 | 14 | 13 |  |
+| builtin.git.force-push-lease | warn | git | Bash 2, PowerShell 1 | bash 2, powershell 1 | 14 | 1 |  |
 | builtin.git.history-prune | ask | git | Bash 3, PowerShell 2 | bash 3, powershell 2 | 5 | 0 |  |
-| builtin.git.remote-delete | ask | git | Bash 3, PowerShell 1 | bash 3, powershell 1 | 13 | 0 |  |
+| builtin.git.remote-delete | ask | git | Bash 3, PowerShell 1 | bash 3, powershell 1 | 14 | 0 |  |
 | builtin.git.reset-hard | ask | git | Bash 34, PowerShell 26 | bash 35, cmd 8, powershell 25 | 3 | 3 |  |
 | builtin.git.stash-drop | ask | git | Bash 2, PowerShell 2 | bash 2, powershell 2 | 5 | 0 |  |
 
@@ -143,16 +143,16 @@ Fixed: no exception can drop the rule.
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
 | builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +6 | Bash 8, PowerShell 3, WebFetch 2 | bash 8, powershell 3 | 31 | 0 |  |
-| builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +3 | Bash 7, PowerShell 5 | bash 7, cmd 1, powershell 5 | 28 | 0 |  |
+| builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +3 | Bash 7, PowerShell 5 | bash 7, cmd 1, powershell 5 | 30 | 0 |  |
 | builtin.secrets.read | ask | path:read | Bash 65, Grep 4, PowerShell 21, Read 3 | bash 65, cmd 1, powershell 21 | - | 4 |  |
-| builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 61 | 0 |  |
+| builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 63 | 0 |  |
 
 ### shell
 
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
 | builtin.shell.download-pipe | ask | dynamic:download_pipe | Bash 11, PowerShell 5 | bash 11, powershell 6 | - | 3 |  |
-| builtin.shell.rsync-remote-shell | ask | rsync | Bash 5, PowerShell 1 | bash 5, powershell 1 | 6 | 0 |  |
+| builtin.shell.rsync-remote-shell | ask | rsync, text:command | Bash 19, PowerShell 1 | bash 19, powershell 1 | 13 | 0 |  |
 | builtin.shell.unknown-directory | ask | unknown-directory | Bash 1, PowerShell 1 | bash 1, powershell 1 | - | 4 |  |
 | builtin.shell.unreadable | ask | dynamic:parse_error,encoded_command | Bash 4, PowerShell 3 | bash 3, powershell 2 | - | 2 |  |
 
@@ -160,8 +160,8 @@ Fixed: no exception can drop the rule.
 
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
-| builtin.sql.destructive | ask | bq, clickhouse-client, cockroach, duckdb, invoke-sqlcmd +12 | Bash 20, PowerShell 3 | bash 20, powershell 3 | 28 | 0 |  |
-| builtin.sql.file-export | ask | bq, clickhouse-client, cockroach, duckdb, invoke-sqlcmd +12 | Bash 7, PowerShell 1 | bash 7, powershell 1 | 29 | 0 |  |
+| builtin.sql.destructive | ask | bq, clickhouse-client, cockroach, duckdb, invoke-sqlcmd +12 | Bash 20, PowerShell 3 | bash 20, powershell 3 | 34 | 0 |  |
+| builtin.sql.file-export | ask | bq, clickhouse-client, cockroach, duckdb, invoke-sqlcmd +12 | Bash 18, PowerShell 1 | bash 18, powershell 1 | 35 | 0 |  |
 
 ### system
 

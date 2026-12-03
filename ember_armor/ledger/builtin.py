@@ -263,18 +263,75 @@ _DOWNLOADERS = [
 _GIT_PROGRAM_KEY = (
     r"(?:[\w-]+\.(?:[^\s=]*\.)?(?:\w*command|\w*cmd|path|hookspath|process|clean|"
     r"smudge|textconv|helper|program|driver|editor|pager|fsmonitor|gitproxy|"
-    r"askpass|\w*hook|uploadpack|receivepack|browser|smtpserver)"
-    r"|pager\.[\w-]+)"
+    r"askpass|\w*hook|uploadpack|receivepack|browser|smtpserver|external|"
+    r"difffilter|templatedir)"
+    r"|pager\.[\w-]+|protocol\.(?:[\w-]+\.)?allow)"
 )
 #: ``git config KEY VALUE`` (or ``git config set KEY VALUE``) for such a key,
 #: or for an alias that runs a shell command (``!...``).
-_GIT_CONFIG_SET = rf"(?i)(?:^|\s)(?:{_GIT_PROGRAM_KEY}\s+\S|alias\.[\w-]+\s+['\"]?!)"
+_GIT_CONFIG_SET = rf"(?i)(?:^|\s)(?:{_GIT_PROGRAM_KEY}\s+\S|alias\.[\w-]+\s+['\"]?\s*!)"
 #: ``git -c KEY=VALUE`` and ``git --config-env=KEY=VAR`` for such a key.
 _GIT_CONFIG_ONCE = (
-    rf"(?i)(?:^|\s)(?:-c\s*|--config-env[=\s])(?:{_GIT_PROGRAM_KEY}=|alias\.[\w-]+=!)"
+    rf"(?i)(?:^|\s)(?:-c\s*|--config-env[=\s])"
+    rf"(?:{_GIT_PROGRAM_KEY}=|alias\.[\w-]+=\s*['\"]?\s*!)"
 )
-#: Settings passed to every git command through the environment.
-_GIT_CONFIG_ENV = r"(?i)(?:^|[\s;&|(]|\$env:)GIT_CONFIG_(?:PARAMETERS|COUNT)\s*="
+
+
+def _env_set(names: str, plain: str = r"(?!)") -> str:
+    """Setting an environment variable in ``names`` to a value that ``plain``
+    does not match: ``NAME=``, ``export NAME=``, ``$env:NAME =``, ``setx
+    NAME`` and ``SetEnvironmentVariable('NAME', ...)``.  No ``(?i)``, so the
+    pieces can be joined; the caller adds it."""
+    return (
+        rf"(?:(?:^|[\s;&|(]|\$env:)(?:{names})\s*=|['\"](?:{names})['\"]\s*,"
+        rf"|\bsetx\s+['\"]?(?:{names})['\"]?\s)(?!\s*(?:{plain}))"
+    )
+
+
+#: Where ssh and plink are installed, so a plain name does not hide a program
+#: of the same name in a temporary folder.
+_SSH_HOMES = (
+    r"(?:/usr(?:/local)?/bin/|/bin/|/opt/homebrew/bin/|"
+    r"[a-z]:[/\\](?:Program Files(?: \(x86\))?|Windows[/\\]System32[/\\]OpenSSH)"
+    r"(?:[/\\][^'\"\n;|&$`/\\]+)*[/\\])?"
+)
+#: ssh options that run a command or load a library.
+_SSH_RUNS = (
+    r"(?i)(?:ProxyCommand|LocalCommand|KnownHostsCommand|PKCS11Provider|"
+    r"SecurityKeyProvider)"
+)
+
+
+def _plain_ssh(quote: str) -> str:
+    """Plain ssh, quoted or not, with options that run nothing: ``ssh -i key
+    -p 22``.  ``quote`` names the group that holds the opening quote."""
+    return (
+        rf"(?P<{quote}>['\"]?){_SSH_HOMES}ssh(?:\.exe)?"
+        rf"(?:\s+(?:(?!{_SSH_RUNS[4:]}|(?-i:-[FI]))"
+        rf"[^'\";|&`\n$]|\$\{{?\w)*)?(?P={quote})(?=[\s;&|)]|\Z)"
+    )
+
+
+#: A program GIT_SSH may name and still be plain ssh or PuTTY's plink.
+_PLAIN_GIT_SSH = (
+    rf"(?P<gq>['\"]?){_SSH_HOMES}"
+    r"(?:ssh|plink|tortoiseplink)(?:\.exe)?(?P=gq)"
+    r"(?=[\s;&|)]|\Z)"
+)
+_DEV_NULL = r"['\"]?(?:/dev/null|nul)['\"]?(?=[\s;&|)]|\Z)"
+#: Settings passed to every git command through the environment, another
+#: config file, and the programs git runs for ssh, proxies, diffs and
+#: passwords.
+_GIT_CONFIG_ENV = "(?i)" + "|".join(
+    (
+        r"(?:^|[\s;&|(]|\$env:)GIT_CONFIG_(?:PARAMETERS|COUNT)\s*=",
+        _env_set(r"GIT_CONFIG_(?:PARAMETERS|COUNT)"),
+        _env_set(r"GIT_CONFIG_(?:GLOBAL|SYSTEM)", _DEV_NULL),
+        _env_set(r"GIT_SSH_COMMAND", _plain_ssh("sq")),
+        _env_set(r"GIT_SSH", _PLAIN_GIT_SSH),
+        _env_set(r"GIT_(?:PROXY_COMMAND|EXTERNAL_DIFF|ASKPASS|TEMPLATE_DIR|EXEC_PATH)"),
+    )
+)
 _GIT_CONFIG_READ = [
     "--get", "--get-all", "--get-regexp", "--get-urlmatch", "--get-color",
     "--get-colorbool", "-l", "--list", "--unset", "--unset-all",
@@ -285,7 +342,10 @@ _GIT_CONFIG_READ = [
 _GIT_RUNS = [
     "**/.git/config", "**/.git/modules/**/config", "**/.git/hooks/**",
     "**/.git/modules/**/hooks/**", "**/.lfsconfig", "~/.gitconfig",
-    "~/.config/git/config",
+    "~/.config/git/config", "**/.git/config.worktree",
+    "**/.git/worktrees/*/config.worktree", "**/*.git/config", "**/*.git/hooks/**",
+    "/etc/gitconfig", "?:/Program Files/Git/etc/gitconfig",
+    "?:/ProgramData/Git/config",
 ]  # fmt: skip
 #: SQL that writes a file or runs a program on the database server: COPY to a
 #: file or a program (or from a program), SELECT INTO OUTFILE or DUMPFILE,
@@ -296,6 +356,14 @@ FILE_EXPORT_SQL = (
     r"[\w./\\~-])|from\s+program\b)"
     r"|\binto\s+(?:outfile|dumpfile)\b|\blo_export\b|\bpg_(?:write|file_write)"
     r"\w*\s*\("
+    # The same with comments for spaces (``TO/**/'f'``), no space before a
+    # quote, a dollar-quoted name, a semicolon inside a literal, and two ways
+    # to run a program: xp_cmdshell and an untrusted procedural language.
+    r"|(?<![\\\w])copy\b(?:[^;']|'[^']*')*?\bto(?:\s|/\*.*?\*/)*"
+    r"(?:program\b|(?:e|u&)?'|\$\w*\$)"
+    r"|(?<![\\\w])copy\b(?:[^;']|'[^']*')*?\bfrom(?:\s|/\*.*?\*/)+program\b"
+    r"|\binto(?:\s|/\*.*?\*/)+(?:outfile|dumpfile)\b|\bxp_cmdshell\b"
+    r"|\blanguage(?:\s|/\*.*?\*/)+['\"]?(?:plpython[23]?u|plperlu|pltclu)\b"
 )
 #: rsync's remote shell when it is not plain ssh (``-e 'sh -c ...'``,
 #: ``--rsh=bash``), also glued to a cluster of short flags (``-avze``).
@@ -303,8 +371,14 @@ _RSYNC_SHELL = (
     r"(?:^|\s)(?:-[a-zA-Z0-9]*?e|--rsh)(?:=|\s+)?"
     r"(?!(?:\S*[/\\])?ssh(?:\.exe)?(?:\s|$))\S"
 )
-#: ssh options that run a local command, given through rsync's -e.
-_SSH_RUNS = r"(?i)\b(?:ProxyCommand|LocalCommand|KnownHostsCommand)\b"
+#: rsync's remote shell named through the environment, when not plain ssh,
+#: and the program it runs to reach a daemon.
+_RSYNC_ENV = "(?i)" + "|".join(
+    (_env_set("RSYNC_RSH", _plain_ssh("rq")), _env_set("RSYNC_CONNECT_PROG"))
+)
+#: ``-e 'ssh -F file'`` (an ssh config file can hold a ProxyCommand) and
+#: ``-e 'ssh -I lib.so'`` (a PKCS#11 library).
+_RSYNC_SSH_CONFIG = ["*ssh* -F*", "*ssh* -I*"]
 _HOMES = ["~", "/home/*", "/root", "/Users/*", "?:/Users/*"]
 #: A wildcard in a home directory itself or in one of its top-level folders.
 _HOME_WILDCARDS = [f"{home}{folder}/*[*?]*" for home in _HOMES for folder in ("", "/*")]
@@ -537,11 +611,14 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "shell.rsync-remote-shell",
             "ask",
             "Ask before rsync runs a remote shell other than ssh, sets "
-            "--rsync-path, or passes ssh an option that runs a command.",
+            "--rsync-path, or passes ssh an option or config file that runs a "
+            "command (also through RSYNC_RSH).",
             _any(
                 _command("rsync", flags_any=["--rsync-path"]),
                 _command("rsync", args_regex=_RSYNC_SHELL),
                 _command("rsync", flags_any=["-e", "--rsh"], args_regex=_SSH_RUNS),
+                _command("rsync", args_any_glob=_RSYNC_SSH_CONFIG),
+                {"type": "text_regex", "field": "command", "pattern": _RSYNC_ENV},
             ),
         ),
         _rule(
@@ -586,7 +663,8 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "sql.file-export",
             "ask",
             "Ask before SQL that writes a file or runs a program on the database "
-            "server: COPY to a file or program, INTO OUTFILE, lo_export.",
+            "server: COPY to a file or program, INTO OUTFILE, lo_export, "
+            "xp_cmdshell, untrusted procedural languages.",
             _any(
                 _command(SQL_CLIENTS, args_regex=FILE_EXPORT_SQL),
                 _command(["wrangler", "turso", "bq"], args_regex=FILE_EXPORT_SQL),

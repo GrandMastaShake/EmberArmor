@@ -570,7 +570,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 15,
+   "cases": 54,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -582,7 +582,7 @@
    "to": "tool:PowerShell"
   },
   {
-   "cases": 2,
+   "cases": 5,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -596,6 +596,11 @@
    "from": "rule:builtin.shell.rsync-remote-shell",
    "kind": "watches",
    "to": "program:rsync"
+  },
+  {
+   "from": "rule:builtin.shell.rsync-remote-shell",
+   "kind": "watches",
+   "to": "signal:text:command"
   },
   {
    "from": "rule:builtin.shell.rsync-remote-shell",
@@ -618,7 +623,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 5,
+   "cases": 19,
    "from": "rule:builtin.shell.rsync-remote-shell",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -946,7 +951,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 7,
+   "cases": 18,
    "from": "rule:builtin.sql.file-export",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -3608,7 +3613,7 @@
    "history": false,
    "id": "builtin.delete.mirror",
    "kind": "rule",
-   "near_miss_cases": 8,
+   "near_miss_cases": 15,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -3974,22 +3979,22 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 15,
+    "Bash": 54,
     "PowerShell": 1,
-    "Write": 2
+    "Write": 5
    },
    "flag_platforms": {
-    "posix": 16,
-    "windows": 2
+    "posix": 54,
+    "windows": 6
    },
    "flag_shells": {
-    "bash": 15,
+    "bash": 54,
     "powershell": 1
    },
    "history": false,
    "id": "builtin.git.config-program",
    "kind": "rule",
-   "near_miss_cases": 108,
+   "near_miss_cases": 127,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -4069,7 +4074,7 @@
    "history": false,
    "id": "builtin.git.force-push",
    "kind": "rule",
-   "near_miss_cases": 13,
+   "near_miss_cases": 14,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -4119,7 +4124,7 @@
    "history": false,
    "id": "builtin.git.force-push-lease",
    "kind": "rule",
-   "near_miss_cases": 13,
+   "near_miss_cases": 14,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -4193,7 +4198,7 @@
    "history": false,
    "id": "builtin.git.remote-delete",
    "kind": "rule",
-   "near_miss_cases": 13,
+   "near_miss_cases": 14,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -4360,7 +4365,7 @@
    "history": false,
    "id": "builtin.secrets.environment",
    "kind": "rule",
-   "near_miss_cases": 28,
+   "near_miss_cases": 30,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -4451,7 +4456,7 @@
    "history": false,
    "id": "builtin.secrets.variable",
    "kind": "rule",
-   "near_miss_cases": 61,
+   "near_miss_cases": 63,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -4526,21 +4531,21 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 5,
+    "Bash": 19,
     "PowerShell": 1
    },
    "flag_platforms": {
-    "posix": 5,
-    "windows": 1
+    "posix": 18,
+    "windows": 2
    },
    "flag_shells": {
-    "bash": 5,
+    "bash": 19,
     "powershell": 1
    },
    "history": false,
    "id": "builtin.shell.rsync-remote-shell",
    "kind": "rule",
-   "near_miss_cases": 6,
+   "near_miss_cases": 13,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -4552,9 +4557,11 @@
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
-   "signals": [],
+   "signals": [
+    "text:command"
+   ],
    "test_files": [],
-   "text": "Ask before rsync runs a remote shell other than ssh, sets --rsync-path, or passes ssh an option that runs a command."
+   "text": "Ask before rsync runs a remote shell other than ssh, sets --rsync-path, or passes ssh an option or config file that runs a command (also through RSYNC_RSH)."
   },
   {
    "area": "shell",
@@ -4656,7 +4663,7 @@
    "history": false,
    "id": "builtin.sql.destructive",
    "kind": "rule",
-   "near_miss_cases": 28,
+   "near_miss_cases": 34,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -4694,21 +4701,21 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 7,
+    "Bash": 18,
     "PowerShell": 1
    },
    "flag_platforms": {
-    "posix": 7,
-    "windows": 1
+    "posix": 17,
+    "windows": 2
    },
    "flag_shells": {
-    "bash": 7,
+    "bash": 18,
     "powershell": 1
    },
    "history": false,
    "id": "builtin.sql.file-export",
    "kind": "rule",
-   "near_miss_cases": 29,
+   "near_miss_cases": 35,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -4738,7 +4745,7 @@
    ],
    "signals": [],
    "test_files": [],
-   "text": "Ask before SQL that writes a file or runs a program on the database server: COPY to a file or program, INTO OUTFILE, lo_export."
+   "text": "Ask before SQL that writes a file or runs a program on the database server: COPY to a file or program, INTO OUTFILE, lo_export, xp_cmdshell, untrusted procedural languages."
   },
   {
    "area": "system",
@@ -6066,8 +6073,8 @@
    "deny": 2,
    "warn": 1
   },
-  "must_flag_entries": 805,
-  "must_not_flag_entries": 702,
+  "must_flag_entries": 872,
+  "must_not_flag_entries": 741,
   "rules": 48,
   "tools_unwatched": [],
   "tools_watched": [

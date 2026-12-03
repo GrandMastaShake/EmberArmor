@@ -3081,5 +3081,206 @@
   "tool": "Bash",
   "command": "rsync -avz -e 'ssh -p 2222 -i ~/.ssh/key' src/ host:dst/",
   "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -av -e ssh src host:dst",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -av -e 'ssh -p 2222 -i ~/.ssh/k' src host:dst",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -av --exclude=.git src/ dst/",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --get core.sshCommand",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config get core.hooksPath",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config user.email a@b.c",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_PAGER=cat git log -5",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git --no-pager log",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"COPY t TO STDOUT\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"\\copy t to 'out.csv' csv header\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"SELECT lo_import('x')\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND='ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes' git fetch",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND=\"ssh -i $HOME/.ssh/k -o StrictHostKeyChecking=no\" git clone git@h:r",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "export GIT_SSH_COMMAND=\"ssh -v\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND=ssh git fetch",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH_COMMAND=\"/usr/bin/ssh -p 2222\" git push",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "$env:GIT_SSH_COMMAND = 'ssh -i C:/keys/k'; git fetch",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "$env:GIT_SSH = 'C:\\Program Files\\PuTTY\\plink.exe'; git fetch",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "set GIT_SSH=plink.exe&& git fetch",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SSH=/usr/bin/ssh git fetch",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_CONFIG_GLOBAL=/dev/null git status",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "$env:GIT_CONFIG_GLOBAL = 'NUL'; git status",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "RSYNC_RSH=ssh rsync -av src host:dst",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "RSYNC_RSH=\"ssh -p 2222\" rsync -av src host:dst",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "grep -rn GIT_SSH_COMMAND .",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo $GIT_SSH_COMMAND",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "unset GIT_SSH_COMMAND",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"SELECT * FROM t WHERE note = 'x'\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"CREATE FUNCTION f() RETURNS int LANGUAGE plpgsql AS \\$\\$ BEGIN RETURN 1; END \\$\\$\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "mysql -e \"SELECT * FROM t\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -avF src/ dst/",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -av -e \"ssh -i ~/.ssh/Foo\" src host:dst",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config core.autocrlf true",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --global init.defaultBranch main",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --global protocol.version 2",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git diff --ext-diff",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "ls .git/hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/u/proj/src/my.git.txt",
+   "content": "x"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/u/proj/docs/gitconfig.md",
+   "content": "x"
+  },
+  "platform": "posix"
  }
 ]

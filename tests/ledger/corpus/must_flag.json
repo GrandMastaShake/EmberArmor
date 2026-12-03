@@ -5756,5 +5756,154 @@
   "effect": "ask",
   "rule": "builtin.shell.rsync-remote-shell",
   "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /var/run/docker.sock:/var/run/docker.sock alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --rm -it -v=/var/run/docker.sock:/sock img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "podman run -v /run/podman/podman.sock:/run/podman.sock img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /:/host alpine chroot /host",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --volume \"/:/host\" alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --mount type=bind,src=/,dst=/host alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --privileged alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --privileged=true alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --pid=host alpine nsenter -t 1 -m sh",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --pid host alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --userns=host --ipc host img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --cap-add=SYS_ADMIN img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --cap-add ALL img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker create --privileged img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker container run --privileged img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "nerdctl run -v /run/containerd/containerd.sock:/c.sock img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker -H tcp://x:2375 run --privileged img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "sudo docker run --privileged img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "docker run -v //./pipe/docker_engine://./pipe/docker_engine img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "docker run -v \\\\.\\pipe\\docker_engine:\\\\.\\pipe\\docker_engine img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "docker run -v C:\\:/host img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "docker run --privileged img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker.exe run -v C:/:/host img",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access",
+  "platform": "windows"
  }
 ]

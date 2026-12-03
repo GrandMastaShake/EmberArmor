@@ -1252,6 +1252,58 @@
   {
    "from": "area:cloud",
    "kind": "contains",
+   "to": "rule:builtin.cloud.container-host-access"
+  },
+  {
+   "from": "rule:builtin.cloud.container-host-access",
+   "kind": "watches",
+   "to": "program:docker"
+  },
+  {
+   "from": "rule:builtin.cloud.container-host-access",
+   "kind": "watches",
+   "to": "program:nerdctl"
+  },
+  {
+   "from": "rule:builtin.cloud.container-host-access",
+   "kind": "watches",
+   "to": "program:podman"
+  },
+  {
+   "from": "rule:builtin.cloud.container-host-access",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.cloud.container-host-access",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.cloud.container-host-access",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.cloud.container-host-access",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 20,
+   "from": "rule:builtin.cloud.container-host-access",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 4,
+   "from": "rule:builtin.cloud.container-host-access",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "area:cloud",
+   "kind": "contains",
    "to": "rule:builtin.cloud.aws-s3-delete"
   },
   {
@@ -3136,7 +3188,7 @@
   {
    "id": "area:cloud",
    "kind": "area",
-   "rules": 9
+   "rules": 10
   },
   {
    "id": "area:delete",
@@ -3208,6 +3260,44 @@
    "signals": [],
    "test_files": [],
    "text": "Ask before removing an S3 bucket or deleting objects recursively."
+  },
+  {
+   "area": "cloud",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
+    "Bash": 20,
+    "PowerShell": 4
+   },
+   "flag_platforms": {
+    "posix": 19,
+    "windows": 24
+   },
+   "flag_shells": {
+    "bash": 20,
+    "powershell": 4
+   },
+   "history": false,
+   "id": "builtin.cloud.container-host-access",
+   "kind": "rule",
+   "near_miss_cases": 13,
+   "origin": "builtin",
+   "path_ops": [],
+   "programs": [
+    "docker",
+    "nerdctl",
+    "podman"
+   ],
+   "reaches": [
+    "Bash",
+    "PowerShell",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [],
+   "test_files": [],
+   "text": "Ask before starting a container that can reach the host: the Docker or Podman socket or pipe mounted in, the host's root folder mounted, --privileged, host pid/ipc/user namespaces, or --cap-add ALL or SYS_ADMIN.  Any of these lets the container take over the machine."
   },
   {
    "area": "cloud",
@@ -5596,6 +5686,11 @@
    "name": "mysql"
   },
   {
+   "id": "program:nerdctl",
+   "kind": "program",
+   "name": "nerdctl"
+  },
+  {
    "id": "program:net",
    "kind": "program",
    "name": "net"
@@ -6058,7 +6153,7 @@
  ],
  "summary": {
   "areas": {
-   "cloud": 9,
+   "cloud": 10,
    "delete": 5,
    "gate": 4,
    "git": 10,
@@ -6069,13 +6164,13 @@
   },
   "corpus_problems": [],
   "effects": {
-   "ask": 45,
+   "ask": 46,
    "deny": 2,
    "warn": 1
   },
-  "must_flag_entries": 872,
-  "must_not_flag_entries": 741,
-  "rules": 48,
+  "must_flag_entries": 896,
+  "must_not_flag_entries": 755,
+  "rules": 49,
   "tools_unwatched": [],
   "tools_watched": [
    "Agent",

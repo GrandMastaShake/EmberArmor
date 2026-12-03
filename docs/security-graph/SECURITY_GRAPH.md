@@ -5,9 +5,9 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 ## At a glance
 
-- Rules: 48 (ask 45, deny 2, warn 1)
-- Areas: cloud 9, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 10
-- Corpus: 872 must-flag, 741 must-not-flag entries
+- Rules: 49 (ask 46, deny 2, warn 1)
+- Areas: cloud 10, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 10
+- Corpus: 896 must-flag, 755 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal
 - Tools no rule looks at: -
 
@@ -17,7 +17,7 @@ Edge labels count rules. The dashed box is what no rule looks at.
 
 ```mermaid
 flowchart LR
-  A_cloud["cloud (9)"]
+  A_cloud["cloud (10)"]
   A_delete["delete (5)"]
   A_gate["gate (4)"]
   A_git["git (10)"]
@@ -29,7 +29,7 @@ flowchart LR
   G_write["file write tools: Edit, MultiEdit, NotebookEdit, Write"]
   G_read["file read tools: Grep, Read"]
   G_none["not watched: -"]
-  A_cloud -- 9 --> G_shell
+  A_cloud -- 10 --> G_shell
   A_delete -- 5 --> G_shell
   A_gate -- 4 --> G_shell
   A_gate -- 2 --> G_write
@@ -95,6 +95,7 @@ Fixed: no exception can drop the rule.
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
 | builtin.cloud.aws-s3-delete | ask | aws | Bash 4, PowerShell 1 | bash 4, powershell 1 | 7 | 0 |  |
+| builtin.cloud.container-host-access | ask | docker, nerdctl, podman | Bash 20, PowerShell 4 | bash 20, powershell 4 | 13 | 0 |  |
 | builtin.cloud.docker-prune | ask | docker, podman | Bash 3, PowerShell 1 | bash 3, powershell 1 | 4 | 0 |  |
 | builtin.cloud.docker-volume-rm | ask | docker, docker-compose, podman | Bash 5, PowerShell 1 | bash 5, powershell 1 | 5 | 0 |  |
 | builtin.cloud.gh-repo-delete | ask | gh | Bash 1, PowerShell 1 | bash 1, powershell 1 | 4 | 0 |  |

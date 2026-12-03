@@ -442,6 +442,26 @@ def _sql(program: str | list[str], *subcommand: str) -> Pred:
     return _command(program, *subcommand, args_regex=DESTRUCTIVE_SQL)
 
 
+#: Container tools whose ``run`` takes Docker's options.
+_CONTAINER_TOOLS = ["docker", "podman", "nerdctl"]
+#: ``--privileged`` (not ``--privileged=false``).
+_PRIVILEGED = r"(?:^|\s)--privileged(?![=\w-])|(?:^|\s)--privileged=['\"]?true\b"
+#: The host's root folder as a mount source: ``/``, ``C:\`` or ``C:/``.
+_HOST_ROOT = r"(?:/+|[a-z]:[\\/]*)"
+#: Options of ``docker run`` that hand the container the host.
+_HOST_ACCESS = "(?i)" + "|".join(
+    (
+        _PRIVILEGED,
+        r"\b(?:docker|podman|containerd|cri-dockerd|crio)\.sock\b",
+        r"[\\/]{2}\.[\\/]pipe[\\/](?:docker_engine|podman)",
+        rf"(?:^|\s)(?:-v|--volume)(?:=|\s*)['\"]?{_HOST_ROOT}['\"]?:",
+        rf"(?:^|\s)--mount(?:=|\s+)\S*?\b(?:source|src)=['\"]?{_HOST_ROOT}['\"]?(?=[,\s]|$)",
+        r"(?:^|\s)--(?:pid|ipc|userns|uts|cgroupns)(?:=|\s+)['\"]?host\b",
+        r"(?:^|\s)--cap-add(?:=|\s+)['\"]?(?:cap_)?(?:all|sys_admin)\b",
+    )
+)
+
+
 def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
     recursive_delete = {
         "type": "path",
@@ -748,6 +768,25 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                     flags_any=["-v", "--volumes"],
                 ),
                 _command("docker-compose", "down", flags_any=["-v", "--volumes"]),
+            ),
+        ),
+        _rule(
+            "cloud.container-host-access",
+            "ask",
+            "Ask before starting a container that can reach the host: the Docker or"
+            " Podman socket or pipe mounted in, the host's root folder mounted,"
+            " --privileged, host pid/ipc/user namespaces, or --cap-add ALL or"
+            " SYS_ADMIN.  Any of these lets the container take over the machine.",
+            _any(
+                *(
+                    _command(_CONTAINER_TOOLS, *sub, args_regex=_HOST_ACCESS)
+                    for sub in (
+                        ("run",),
+                        ("create",),
+                        ("container", "run"),
+                        ("container", "create"),
+                    )
+                )
             ),
         ),
         _rule(

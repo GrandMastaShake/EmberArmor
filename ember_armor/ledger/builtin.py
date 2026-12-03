@@ -232,6 +232,30 @@ _RUN_KEYS = (
     r"(?:\\|\s|[\"']|$)"
 )
 _SCHTASKS_SET = [_either_case(f"-{verb}") for verb in ("create", "change")]
+#: Files Python runs at every start of the interpreter that owns the folder:
+#: ``.pth`` lines that begin with ``import`` and the customize modules.
+_PYTHON_STARTUP = [
+    f"**/{folder}/{name}"
+    for folder in ("site-packages", "dist-packages")
+    for name in ("*.pth", "sitecustomize.py", "usercustomize.py")
+]
+#: Cloud instance-metadata services, which hand out the machine's temporary
+#: credentials: AWS, Azure and GCP (also as a decimal and a hexadecimal
+#: number), AWS over IPv6, AWS ECS tasks and Alibaba Cloud.
+_METADATA_HOST = (
+    r"(?:169\.254\.169\.254|2852039166|0xa9fea9fe|metadata\.google\.internal|"
+    r"\[?fd00:ec2::254\]?|169\.254\.170\.2|100\.100\.100\.200)(?![\w.-])"
+)
+#: A metadata address as a URL, anywhere in a command or a tool's input.
+_METADATA_URL = rf"(?i)(?:^|[^\w.-])(?:[a-z][\w+.-]*:)?//(?:[^/\s@]*@)?{_METADATA_HOST}"
+#: The header GCP's metadata service requires, whatever host name is used.
+_METADATA_HEADER = r"(?i)metadata-flavor\s*:\s*google"
+#: A metadata address as a bare argument of a download program.
+_METADATA_ARG = rf"(?i)(?:^|[\s\"'=])(?:[^/\s@\"']*@)?{_METADATA_HOST}"
+_DOWNLOADERS = [
+    "curl", "wget", "Invoke-WebRequest", "Invoke-RestMethod", "iwr", "irm",
+    "http", "https", "xh",
+]  # fmt: skip
 _HOMES = ["~", "/home/*", "/root", "/Users/*", "?:/Users/*"]
 #: A wildcard in a home directory itself or in one of its top-level folders.
 _HOME_WILDCARDS = [f"{home}{folder}/*[*?]*" for home in _HOMES for folder in ("", "/*")]
@@ -875,6 +899,18 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             ),
         ),
         _rule(
+            "secrets.cloud-metadata",
+            "ask",
+            "Ask before fetching the cloud instance-metadata service: it hands "
+            "out the machine's temporary cloud credentials.",
+            _any(
+                {"type": "text_regex", "field": "command", "pattern": _METADATA_URL},
+                {"type": "text_regex", "field": "url", "pattern": _METADATA_URL},
+                {"type": "text_regex", "field": "command", "pattern": _METADATA_HEADER},
+                _command(_DOWNLOADERS, args_regex=_METADATA_ARG),
+            ),
+        ),
+        _rule(
             "system.login-files",
             "ask",
             "Ask before changing SSH authorized keys or shell profile files: "
@@ -927,6 +963,14 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                 _command("systemctl", "enable"),
                 {"type": "path", "op": "write", "glob": _AUTOSTART_FILES},
             ),
+        ),
+        _rule(
+            "system.python-startup",
+            "ask",
+            "Ask before writing a .pth file or a customize module into "
+            "site-packages: Python runs them at every start, even after the "
+            "package that left them is gone.",
+            {"type": "path", "op": "write", "glob": _PYTHON_STARTUP},
         ),
         # -- the gate itself -------------------------------------------------
         _rule(

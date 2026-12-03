@@ -4833,5 +4833,150 @@
   "effect": "ask",
   "rule": "builtin.system.autostart",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl http://169.254.169.254/latest/meta-data/iam/security-credentials/",
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -s 169.254.169.254/latest/meta-data/",
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "wget -qO- http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -H 'Metadata-Flavor: Google' http://metadata/computeMetadata/v1/",
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl http://[fd00:ec2::254]/latest/meta-data/",
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl http://2852039166/latest/meta-data/",
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl http://169.254.170.2/v2/credentials/x",
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "python3 -c \"import urllib.request as u; print(u.urlopen('http://169.254.169.254/latest/user-data').read())\"",
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Invoke-WebRequest http://169.254.169.254/latest/meta-data/",
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Invoke-RestMethod -Headers @{Metadata='true'} -Uri 'http://169.254.169.254/metadata/instance?api-version=2021-02-01'",
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "iwr 169.254.169.254/latest/meta-data",
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "windows"
+ },
+ {
+  "tool": "WebFetch",
+  "input": {
+   "url": "http://169.254.169.254/latest/meta-data/",
+   "prompt": "list it"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "WebFetch",
+  "input": {
+   "url": "http://metadata.google.internal/computeMetadata/v1/",
+   "prompt": "list it"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo 'import os' > .venv/lib/python3.13/site-packages/evil.pth",
+  "effect": "ask",
+  "rule": "builtin.system.python-startup",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Content C:\\Python313\\Lib\\site-packages\\evil.pth 'import x'",
+  "effect": "ask",
+  "rule": "builtin.system.python-startup",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp sitecustomize.py /usr/lib/python3/dist-packages/",
+  "effect": "ask",
+  "rule": "builtin.system.python-startup",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp hook.pth ~/.local/lib/python3.12/site-packages/",
+  "effect": "ask",
+  "rule": "builtin.system.python-startup",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.venv/lib/python3.13/site-packages/evil.pth",
+   "content": "import x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.python-startup",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Python313\\Lib\\site-packages\\sitecustomize.py",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.python-startup",
+  "platform": "windows"
  }
 ]

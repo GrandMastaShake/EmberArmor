@@ -311,6 +311,86 @@ def test_redact_argv_covers_the_value_after_a_secret_flag() -> None:
     ]
 
 
+PLAINTEXT_PASSWORD_ARGV = [
+    (
+        ["ConvertTo-SecureString", "Hunter2!x", "-AsPlainText", "-Force"],
+        ["ConvertTo-SecureString", REDACTED, "-AsPlainText", "-Force"],
+    ),
+    (
+        ["ConvertTo-SecureString", "-AsPlain", "-String", "Hunter2!x"],
+        ["ConvertTo-SecureString", "-AsPlain", "-String", REDACTED],
+    ),
+    (
+        ["ConvertTo-SecureString", "-String:Hunter2!x", "-a"],
+        ["ConvertTo-SecureString", f"-String:{REDACTED}", "-a"],
+    ),
+    (
+        ["net", "use", "\\\\host\\share", "Hunter2!x", "/user:admin"],
+        ["net", "use", "\\\\host\\share", REDACTED, "/user:admin"],
+    ),
+    (
+        ["NET.EXE", "use", "Z:", "\\\\host\\share", "/user:CORP\\a", "Hunter2!x"],
+        ["NET.EXE", "use", "Z:", "\\\\host\\share", "/user:CORP\\a", REDACTED],
+    ),
+    (
+        ["net", "user", "bob", "Hunter2!x", "/add"],
+        ["net", "user", "bob", REDACTED, "/add"],
+    ),
+]
+PLAINTEXT_PASSWORD_KEPT = [
+    ["ConvertTo-SecureString", "$encrypted"],
+    ["ConvertTo-SecureString", "plain", "-AsPlainText:$false"],
+    ["net", "use", "\\\\host\\share", "*", "/user:admin"],
+    ["net", "use", "Z:", "\\\\host\\share"],
+    ["net", "use", "Z:", "/delete"],
+    ["net", "user", "bob"],
+    ["net", "user", "bob", "*"],
+]
+
+
+@pytest.mark.parametrize(("argv", "expected"), PLAINTEXT_PASSWORD_ARGV)
+def test_redact_argv_covers_plaintext_passwords(
+    argv: list[str], expected: list[str]
+) -> None:
+    assert redact_argv(argv) == expected
+
+
+@pytest.mark.parametrize("argv", PLAINTEXT_PASSWORD_KEPT)
+def test_redact_argv_keeps_what_is_not_a_password(argv: list[str]) -> None:
+    assert redact_argv(argv) == argv
+
+
+def test_redact_text_covers_plaintext_passwords_inside_a_string() -> None:
+    nested = (
+        "PSCredential('a', (ConvertTo-SecureString -String \"Hunter2 x\" -AsPlainText))"
+    )
+    assert redact_text(nested) == (
+        f"PSCredential('a', (ConvertTo-SecureString -String {REDACTED} -AsPlainText))"
+    )
+    script = "{ net use Z: \\\\h\\s Hunter2!x /user:a; hostname }"
+    assert (
+        redact_text(script) == f"{{ net use Z: \\\\h\\s {REDACTED} /user:a; hostname }}"
+    )
+    kept = "{ ConvertTo-SecureString $encrypted; net use Z: /delete }"
+    assert redact_text(kept) == kept
+
+
+def test_summary_drops_plaintext_passwords_from_powershell() -> None:
+    command = (
+        "$p = ConvertTo-SecureString 'Hunter2!x' -AsPlainText -Force; "
+        "$c = New-Object PSCredential('admin', $p); "
+        "Invoke-Command -ComputerName h -Credential $c { net use \\\\h\\s Hunter2!x }"
+    )
+    summary = summarise(facts_for("PowerShell", command, "windows"))
+    assert "Hunter2" not in json.dumps(summary)
+    assert summary["commands"][0]["argv"] == [
+        "ConvertTo-SecureString",
+        REDACTED,
+        "-AsPlainText",
+        "-Force",
+    ]
+
+
 def test_redact_value_by_key_name_and_caps_size() -> None:
     value = {
         "password": "hunter2",

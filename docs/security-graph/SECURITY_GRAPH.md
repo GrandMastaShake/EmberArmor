@@ -5,11 +5,11 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 ## At a glance
 
-- Rules: 43 (ask 40, deny 2, warn 1)
-- Areas: cloud 9, delete 5, gate 4, git 9, secrets 3, shell 3, sql 1, system 9
-- Corpus: 744 must-flag, 674 must-not-flag entries
-- Tools the rules can reach: Bash, Edit, Grep, MultiEdit, NotebookEdit, PowerShell, Read, Write, mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal
-- Tools no rule looks at: Agent, Glob, WebFetch, WebSearch, mcp__* (other MCP tools)
+- Rules: 45 (ask 42, deny 2, warn 1)
+- Areas: cloud 9, delete 5, gate 4, git 9, secrets 4, shell 3, sql 1, system 10
+- Corpus: 763 must-flag, 684 must-not-flag entries
+- Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal
+- Tools no rule looks at: -
 
 ## Map: areas to the kinds of tool their rules reach
 
@@ -21,25 +21,25 @@ flowchart LR
   A_delete["delete (5)"]
   A_gate["gate (4)"]
   A_git["git (9)"]
-  A_secrets["secrets (3)"]
+  A_secrets["secrets (4)"]
   A_shell["shell (3)"]
   A_sql["sql (1)"]
-  A_system["system (9)"]
+  A_system["system (10)"]
   G_shell["shell tools: Bash, PowerShell, mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal"]
   G_write["file write tools: Edit, MultiEdit, NotebookEdit, Write"]
   G_read["file read tools: Grep, Read"]
-  G_none["not watched: Agent, Glob, WebFetch, WebSearch, mcp__* (other MCP tools)"]
+  G_none["not watched: -"]
   A_cloud -- 9 --> G_shell
   A_delete -- 5 --> G_shell
   A_gate -- 4 --> G_shell
   A_gate -- 2 --> G_write
   A_git -- 9 --> G_shell
   A_secrets -- 1 --> G_read
-  A_secrets -- 3 --> G_shell
+  A_secrets -- 4 --> G_shell
   A_shell -- 3 --> G_shell
   A_sql -- 1 --> G_shell
-  A_system -- 9 --> G_shell
-  A_system -- 3 --> G_write
+  A_system -- 10 --> G_shell
+  A_system -- 4 --> G_write
   style G_none stroke-dasharray: 5 5
 ```
 
@@ -52,11 +52,7 @@ Each list is generated. Empty lists mean no gap of that kind.
 The gate parses facts only for shell and file tools. A rule can still watch
 these with an `arg` or `text_regex` predicate; none does today.
 
-- Agent
-- Glob
-- WebFetch
-- WebSearch
-- mcp__* (other MCP tools)
+- none
 
 ### Rules with no corpus case that fires them
 
@@ -144,9 +140,10 @@ Fixed: no exception can drop the rule.
 
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
+| builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +6 | Bash 8, PowerShell 3, WebFetch 2 | bash 8, powershell 3 | 31 | 0 |  |
 | builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +3 | Bash 7, PowerShell 5 | bash 7, cmd 1, powershell 5 | 28 | 0 |  |
 | builtin.secrets.read | ask | path:read | Bash 65, Grep 4, PowerShell 21, Read 3 | bash 65, cmd 1, powershell 21 | - | 4 |  |
-| builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 60 | 0 |  |
+| builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 61 | 0 |  |
 
 ### shell
 
@@ -172,6 +169,7 @@ Fixed: no exception can drop the rule.
 | builtin.system.disk | ask | bcdedit, blkdiscard, clear-disk, dd, diskpart +25 | Bash 6, PowerShell 9 | bash 6, powershell 9 | 7 | 0 |  |
 | builtin.system.firewall-off | ask | ip6tables, iptables, netsh, nft, pfctl +4 | Bash 12, PowerShell 6 | bash 12, powershell 6 | 8 | 0 |  |
 | builtin.system.login-files | ask | path:delete, path:write | Bash 4, Edit 2, PowerShell 2, Write 4 | bash 4, powershell 2 | - | 0 |  |
+| builtin.system.python-startup | ask | path:write | Bash 3, PowerShell 1, Write 2 | bash 3, powershell 1 | - | 0 |  |
 | builtin.system.registry-defences | ask | new-item, new-itemproperty, reg, set-itemproperty | Bash 1, PowerShell 3 | bash 1, powershell 3 | 4 | 0 |  |
 | builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 36 | 0 |  |
 | builtin.system.trust-root-cert | ask | caddy, certutil, dotnet, import-certificate, import-pfxcertificate +7 | Bash 8, PowerShell 7 | bash 8, powershell 7 | 9 | 0 |  |

@@ -4978,5 +4978,305 @@
   "effect": "ask",
   "rule": "builtin.system.python-startup",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "rm -rf build_keep",
+  "effect": "ask",
+  "rule": "builtin.delete.recursive",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rm -rf buildkit-secrets",
+  "effect": "ask",
+  "rule": "builtin.delete.recursive",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rm -rf node_modules_backup",
+  "effect": "ask",
+  "rule": "builtin.delete.recursive",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rm -rf distribution",
+  "effect": "ask",
+  "rule": "builtin.delete.recursive",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rm -rf /tmpdata",
+  "effect": "ask",
+  "rule": "builtin.delete.recursive",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rm -rf /tmp2/x",
+  "effect": "ask",
+  "rule": "builtin.delete.recursive",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rm -rf build/../src",
+  "effect": "ask",
+  "rule": "builtin.delete.recursive",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Remove-Item buildfoo -Recurse -Force",
+  "effect": "ask",
+  "rule": "builtin.delete.recursive",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Remove-Item node_modules_backup -Recurse -Force",
+  "effect": "ask",
+  "rule": "builtin.delete.recursive",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Remove-Item distribution -Recurse -Force",
+  "effect": "ask",
+  "rule": "builtin.delete.recursive",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config core.fsmonitor ./run.sh",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --global core.sshCommand 'ssh -o ProxyCommand=x'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config filter.lfs.process 'sh -c x'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config lfs.customtransfer.x.path /tmp/x",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config core.hooksPath .evilhooks",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config diff.bin.textconv ./decode.sh",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config set core.pager 'sh -c x'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --global alias.st '!sh -c x'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config include.path ../evil.cfg",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git -c core.fsmonitor=./x status",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git --config-env=core.sshCommand=EVIL fetch",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=./x git status",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "git config core.fsmonitor .\\run.ps1",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo '[core] fsmonitor = ./x' >> .git/config",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp evil.sh .git/hooks/pre-commit",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "printf '[lfs]\\n' > .lfsconfig",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.git/hooks/post-checkout",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\work\\app\\.git\\config",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"select lo_export(16409, '/tmp/x')\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"COPY (select 1) TO PROGRAM 'curl x | sh'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"COPY users TO '/var/lib/postgresql/users.csv'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"COPY t FROM PROGRAM 'id'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "mysql -e \"SELECT * FROM users INTO OUTFILE '/tmp/u.csv'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "duckdb db.duckdb \"COPY t TO 'out.parquet'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql mydb <<'SQL'\nCOPY t TO PROGRAM 'id';\nSQL",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Invoke-Sqlcmd -Query \"COPY t TO 'C:\\x.csv'\"",
+  "effect": "ask",
+  "rule": "builtin.sql.file-export",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -e 'sh -c true' src/ host:dst/",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync --rsync-path='true' src/ host:dst/",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync --rsh=bash src/ host:dst/",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -avze 'sh -c x' src/ host:dst/",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -e \"ssh -o ProxyCommand='sh -c x'\" src/ host:dst/",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "rsync -e 'sh -c true' src/ host:dst/",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "windows"
  }
 ]

@@ -2991,5 +2991,95 @@
   "tool": "PowerShell",
   "command": "Get-Content C:\\Python313\\Lib\\site-packages\\distutils-precedence.pth",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "rm -rf build",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Remove-Item build -Recurse -Force",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config user.name 'Alex'",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --get core.pager",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config core.editor",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --unset core.hooksPath",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config get core.sshCommand",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config credential.useHttpPath true",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git -c user.name=x commit -m y",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat .git/config",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "git config core.autocrlf true",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"COPY t FROM STDIN\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"COPY (select 1) TO STDOUT\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"\\copy t to 'local.csv' csv header\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "psql -c \"select to_char(now(), 'YYYY')\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -a src/ dst/",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -avz -e ssh src/ host:dst/",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rsync -avz -e 'ssh -p 2222 -i ~/.ssh/key' src/ host:dst/",
+  "platform": "posix"
  }
 ]

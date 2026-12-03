@@ -5,9 +5,9 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 ## At a glance
 
-- Rules: 45 (ask 42, deny 2, warn 1)
-- Areas: cloud 9, delete 5, gate 4, git 9, secrets 4, shell 3, sql 1, system 10
-- Corpus: 763 must-flag, 684 must-not-flag entries
+- Rules: 48 (ask 45, deny 2, warn 1)
+- Areas: cloud 9, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 10
+- Corpus: 805 must-flag, 702 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal
 - Tools no rule looks at: -
 
@@ -20,10 +20,10 @@ flowchart LR
   A_cloud["cloud (9)"]
   A_delete["delete (5)"]
   A_gate["gate (4)"]
-  A_git["git (9)"]
+  A_git["git (10)"]
   A_secrets["secrets (4)"]
-  A_shell["shell (3)"]
-  A_sql["sql (1)"]
+  A_shell["shell (4)"]
+  A_sql["sql (2)"]
   A_system["system (10)"]
   G_shell["shell tools: Bash, PowerShell, mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal"]
   G_write["file write tools: Edit, MultiEdit, NotebookEdit, Write"]
@@ -33,11 +33,12 @@ flowchart LR
   A_delete -- 5 --> G_shell
   A_gate -- 4 --> G_shell
   A_gate -- 2 --> G_write
-  A_git -- 9 --> G_shell
+  A_git -- 10 --> G_shell
+  A_git -- 1 --> G_write
   A_secrets -- 1 --> G_read
   A_secrets -- 4 --> G_shell
-  A_shell -- 3 --> G_shell
-  A_sql -- 1 --> G_shell
+  A_shell -- 4 --> G_shell
+  A_sql -- 2 --> G_shell
   A_system -- 10 --> G_shell
   A_system -- 4 --> G_write
   style G_none stroke-dasharray: 5 5
@@ -109,9 +110,9 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.delete.git-dir | deny | path:delete | Bash 6, PowerShell 2 | bash 6, powershell 2 | - | 2 | yes |
 | builtin.delete.home-wildcard | ask | path:delete | Bash 4, PowerShell 4 | bash 4, cmd 1, powershell 4 | - | 0 |  |
-| builtin.delete.mirror | ask | robocopy, rsync | Bash 3, PowerShell 2 | bash 3, powershell 2 | 5 | 1 |  |
+| builtin.delete.mirror | ask | robocopy, rsync | Bash 3, PowerShell 2 | bash 3, powershell 2 | 8 | 1 |  |
 | builtin.delete.protected | deny | path:delete | Bash 30, PowerShell 20 | bash 30, cmd 1, powershell 20 | - | 10 | yes |
-| builtin.delete.recursive | ask | path:delete | Bash 118, PowerShell 62 | bash 121, cmd 9, powershell 62 | - | 6 |  |
+| builtin.delete.recursive | ask | path:delete | Bash 125, PowerShell 65 | bash 128, cmd 9, powershell 65 | - | 6 |  |
 
 ### gate
 
@@ -128,6 +129,7 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.git.branch-force-delete | ask | git | Bash 4, PowerShell 1 | bash 4, powershell 1 | 4 | 0 |  |
 | builtin.git.clean | ask | git | Bash 9, PowerShell 2 | bash 9, powershell 2 | 3 | 2 |  |
+| builtin.git.config-program | ask | git, path:write, text:command | Bash 15, PowerShell 1, Write 2 | bash 15, powershell 1 | 108 | 0 |  |
 | builtin.git.discard-worktree | ask | git | Bash 13, PowerShell 2 | bash 13, powershell 2 | 14 | 0 |  |
 | builtin.git.force-push | ask | git | Bash 12, PowerShell 5 | bash 13, powershell 4 | 13 | 13 |  |
 | builtin.git.force-push-lease | warn | git | Bash 2, PowerShell 1 | bash 2, powershell 1 | 13 | 1 |  |
@@ -150,6 +152,7 @@ Fixed: no exception can drop the rule.
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
 | builtin.shell.download-pipe | ask | dynamic:download_pipe | Bash 11, PowerShell 5 | bash 11, powershell 6 | - | 3 |  |
+| builtin.shell.rsync-remote-shell | ask | rsync | Bash 5, PowerShell 1 | bash 5, powershell 1 | 6 | 0 |  |
 | builtin.shell.unknown-directory | ask | unknown-directory | Bash 1, PowerShell 1 | bash 1, powershell 1 | - | 4 |  |
 | builtin.shell.unreadable | ask | dynamic:parse_error,encoded_command | Bash 4, PowerShell 3 | bash 3, powershell 2 | - | 2 |  |
 
@@ -157,7 +160,8 @@ Fixed: no exception can drop the rule.
 
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
-| builtin.sql.destructive | ask | bq, clickhouse-client, cockroach, duckdb, invoke-sqlcmd +12 | Bash 20, PowerShell 3 | bash 20, powershell 3 | 24 | 0 |  |
+| builtin.sql.destructive | ask | bq, clickhouse-client, cockroach, duckdb, invoke-sqlcmd +12 | Bash 20, PowerShell 3 | bash 20, powershell 3 | 28 | 0 |  |
+| builtin.sql.file-export | ask | bq, clickhouse-client, cockroach, duckdb, invoke-sqlcmd +12 | Bash 7, PowerShell 1 | bash 7, powershell 1 | 29 | 0 |  |
 
 ### system
 
@@ -171,7 +175,7 @@ Fixed: no exception can drop the rule.
 | builtin.system.login-files | ask | path:delete, path:write | Bash 4, Edit 2, PowerShell 2, Write 4 | bash 4, powershell 2 | - | 0 |  |
 | builtin.system.python-startup | ask | path:write | Bash 3, PowerShell 1, Write 2 | bash 3, powershell 1 | - | 0 |  |
 | builtin.system.registry-defences | ask | new-item, new-itemproperty, reg, set-itemproperty | Bash 1, PowerShell 3 | bash 1, powershell 3 | 4 | 0 |  |
-| builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 36 | 0 |  |
+| builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 37 | 0 |  |
 | builtin.system.trust-root-cert | ask | caddy, certutil, dotnet, import-certificate, import-pfxcertificate +7 | Bash 8, PowerShell 7 | bash 8, powershell 7 | 9 | 0 |  |
 
 ## Overlaps

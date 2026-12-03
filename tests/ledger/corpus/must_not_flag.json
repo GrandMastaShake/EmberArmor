@@ -3282,5 +3282,63 @@
    "content": "x"
   },
   "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --rm -v ./data:/data app"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /srv/app:/app app"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --privileged=false app"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --pid=container:abc app"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --network host app"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --cap-add NET_ADMIN app"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --mount type=bind,source=/srv/data,target=/data app"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker exec app ls"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker ps"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --help"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /var/run/docker-data:/d app"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --name privileged-test app"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "docker run -v C:\\data:/data img",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "docker run -v ${PWD}:/src img",
+  "platform": "windows"
  }
 ]

@@ -5,9 +5,9 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 ## At a glance
 
-- Rules: 49 (ask 46, deny 2, warn 1)
-- Areas: cloud 10, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 10
-- Corpus: 896 must-flag, 755 must-not-flag entries
+- Rules: 50 (ask 47, deny 2, warn 1)
+- Areas: cloud 10, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 11
+- Corpus: 910 must-flag, 763 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal
 - Tools no rule looks at: -
 
@@ -24,7 +24,7 @@ flowchart LR
   A_secrets["secrets (4)"]
   A_shell["shell (4)"]
   A_sql["sql (2)"]
-  A_system["system (10)"]
+  A_system["system (11)"]
   G_shell["shell tools: Bash, PowerShell, mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal"]
   G_write["file write tools: Edit, MultiEdit, NotebookEdit, Write"]
   G_read["file read tools: Grep, Read"]
@@ -39,8 +39,8 @@ flowchart LR
   A_secrets -- 4 --> G_shell
   A_shell -- 4 --> G_shell
   A_sql -- 2 --> G_shell
-  A_system -- 10 --> G_shell
-  A_system -- 4 --> G_write
+  A_system -- 11 --> G_shell
+  A_system -- 5 --> G_write
   style G_none stroke-dasharray: 5 5
 ```
 
@@ -174,6 +174,7 @@ Fixed: no exception can drop the rule.
 | builtin.system.disk | ask | bcdedit, blkdiscard, clear-disk, dd, diskpart +25 | Bash 6, PowerShell 9 | bash 6, powershell 9 | 7 | 0 |  |
 | builtin.system.firewall-off | ask | ip6tables, iptables, netsh, nft, pfctl +4 | Bash 12, PowerShell 6 | bash 12, powershell 6 | 8 | 0 |  |
 | builtin.system.login-files | ask | path:delete, path:write | Bash 4, Edit 2, PowerShell 2, Write 4 | bash 4, powershell 2 | - | 0 |  |
+| builtin.system.mcp-config | ask | path:write | Bash 4, Edit 1, PowerShell 2, Write 7 | bash 4, powershell 2 | - | 0 |  |
 | builtin.system.python-startup | ask | path:write | Bash 3, PowerShell 1, Write 2 | bash 3, powershell 1 | - | 0 |  |
 | builtin.system.registry-defences | ask | new-item, new-itemproperty, reg, set-itemproperty | Bash 1, PowerShell 3 | bash 1, powershell 3 | 4 | 0 |  |
 | builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 37 | 0 |  |

@@ -239,6 +239,13 @@ _PYTHON_STARTUP = [
     for folder in ("site-packages", "dist-packages")
     for name in ("*.pth", "sitecustomize.py", "usercustomize.py")
 ]
+#: Files that tell a coding agent which MCP servers to start: each server is a
+#: program the agent runs, with the agent's access, the next time it starts.
+_MCP_CONFIG = [
+    "**/.mcp.json", "**/.cursor/mcp.json", "**/.vscode/mcp.json",
+    "**/.codex/config.toml", "**/.claude.json", "**/claude_desktop_config.json",
+    "**/.gemini/settings.json", "**/.codeium/windsurf/mcp_config.json",
+]  # fmt: skip
 #: Cloud instance-metadata services, which hand out the machine's temporary
 #: credentials: AWS, Azure and GCP (also as a decimal and a hexadecimal
 #: number), AWS over IPv6, AWS ECS tasks and Alibaba Cloud.
@@ -1172,6 +1179,13 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "site-packages: Python runs them at every start, even after the "
             "package that left them is gone.",
             {"type": "path", "op": "write", "glob": _PYTHON_STARTUP},
+        ),
+        _rule(
+            "system.mcp-config",
+            "ask",
+            "Ask before changing a coding agent's MCP server list: a server "
+            "added there is a program the agent starts on its next launch.",
+            {"type": "path", "op": "write", "glob": _MCP_CONFIG},
         ),
         # -- the gate itself -------------------------------------------------
         _rule(

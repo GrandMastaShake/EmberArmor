@@ -2784,6 +2784,80 @@
    "to": "tool:Write"
   },
   {
+   "from": "area:system",
+   "kind": "contains",
+   "to": "rule:builtin.system.mcp-config"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "path:write"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "reaches",
+   "to": "tool:Edit"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "reaches",
+   "to": "tool:MultiEdit"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "reaches",
+   "to": "tool:NotebookEdit"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "reaches",
+   "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 4,
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "proven_on",
+   "to": "tool:Edit"
+  },
+  {
+   "cases": 2,
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
+   "cases": 7,
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "proven_on",
+   "to": "tool:Write"
+  },
+  {
    "from": "area:gate",
    "kind": "contains",
    "to": "rule:builtin.gate.files"
@@ -3238,7 +3312,7 @@
   {
    "id": "area:system",
    "kind": "area",
-   "rules": 10
+   "rules": 11
   },
   {
    "area": "cloud",
@@ -5152,6 +5226,48 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
+    "Bash": 4,
+    "Edit": 1,
+    "PowerShell": 2,
+    "Write": 7
+   },
+   "flag_platforms": {
+    "posix": 11,
+    "windows": 3
+   },
+   "flag_shells": {
+    "bash": 4,
+    "powershell": 2
+   },
+   "history": false,
+   "id": "builtin.system.mcp-config",
+   "kind": "rule",
+   "near_miss_cases": 0,
+   "origin": "builtin",
+   "path_ops": [
+    "write"
+   ],
+   "programs": [],
+   "reaches": [
+    "Bash",
+    "Edit",
+    "MultiEdit",
+    "NotebookEdit",
+    "PowerShell",
+    "Write",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [],
+   "test_files": [],
+   "text": "Ask before changing a coding agent's MCP server list: a server added there is a program the agent starts on its next launch."
+  },
+  {
+   "area": "system",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
     "Bash": 3,
     "PowerShell": 1,
     "Write": 2
@@ -6188,17 +6304,17 @@
    "secrets": 4,
    "shell": 4,
    "sql": 2,
-   "system": 10
+   "system": 11
   },
   "corpus_problems": [],
   "effects": {
-   "ask": 46,
+   "ask": 47,
    "deny": 2,
    "warn": 1
   },
-  "must_flag_entries": 928,
-  "must_not_flag_entries": 779,
-  "rules": 49,
+  "must_flag_entries": 942,
+  "must_not_flag_entries": 787,
+  "rules": 50,
   "tools_unwatched": [],
   "tools_watched": [
    "Agent",

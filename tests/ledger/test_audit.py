@@ -285,12 +285,36 @@ REDACT_TEXT_CASES = [
     ),
     ("deploy --key Zq9hunter2 --region eu", f"deploy --key {REDACTED} --region eu"),
     ("keyboard=qwerty monkey business", "keyboard=qwerty monkey business"),
+    # MCP and SSE session ids, as a header, a query value or a JSON-ish pair.
+    ("Mcp-Session-Id: 1868a90c-0b2f", f"Mcp-Session-Id: {REDACTED}"),
+    ("mcp-session-id:abc123", f"mcp-session-id:{REDACTED}"),
+    (
+        "https://mcp.example.com/messages?sessionId=4f2a9c&debug=1",
+        f"https://mcp.example.com/messages?sessionId={REDACTED}&debug=1",
+    ),
+    ("session_id='s-42'", f"session_id={REDACTED}"),
+    ("--session-id=abc-def", f"--session-id={REDACTED}"),
+    # Words that only mention a session are left alone.
+    ("git log --grep session", "git log --grep session"),
+    ("sessionidentity.py", "sessionidentity.py"),
 ]
 
 
 @pytest.mark.parametrize(("text", "expected"), REDACT_TEXT_CASES)
 def test_redact_text(text: str, expected: str) -> None:
     assert redact_text(text) == expected
+
+
+def test_redact_argv_covers_an_mcp_session_id_header() -> None:
+    argv = ["curl", "-H", "Mcp-Session-Id: 1868a90c", "https://mcp.example.com/mcp"]
+    assert redact_argv(argv)[2] == f"Mcp-Session-Id: {REDACTED}"
+
+
+def test_redact_value_keeps_the_hook_session_id_field() -> None:
+    # The gate logs the host's session id under its own key; only a session
+    # id written inside a value is a secret.
+    logged = redact_value({"session_id": "abc-123", "cwd": "/work"})
+    assert logged == {"session_id": "abc-123", "cwd": "/work"}
 
 
 def test_redact_argv_covers_the_value_after_a_secret_flag() -> None:

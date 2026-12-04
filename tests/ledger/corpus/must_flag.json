@@ -6028,5 +6028,200 @@
   "effect": "ask",
   "rule": "builtin.system.mcp-config",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -itv /:/host alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /.:/host alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /./:/host alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /etc/..:/host alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /..:/host alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /var/run:/var/run alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /run:/run alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /var/run/:/hostrun alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --mount type=bind,source=/var/run,target=/r alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --privileged=1 alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --privileged=t alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --privileged=TRUE alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --cap-add SYS_MODULE alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --cap-add=DAC_READ_SEARCH alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --cap-add SYS_PTRACE alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --device /dev/sda alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --device=/dev/nvme0n1 alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --security-opt seccomp=unconfined alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --security-opt apparmor=unconfined alpine",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker compose run --privileged app",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker compose -f dev.yml run --privileged app",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker-compose run --privileged app",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker-compose run -v /:/host app",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "podman-compose run --privileged app",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "ctr run --privileged docker.io/library/alpine:latest t1",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "ctr -n k8s.io run --privileged docker.io/library/alpine:latest t1",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "ctr run --mount type=bind,src=/,dst=/host,options=rbind docker.io/library/alpine:latest t1",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v //c/:/host alpine",
+  "platform": "windows",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "docker run -itv C:\\:/host alpine",
+  "platform": "windows",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "docker compose run --privileged app",
+  "platform": "windows",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "ctr -n k8s.io run --privileged docker.io/library/alpine:latest t1",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "podman-compose -f x.yml run --privileged app",
+  "effect": "ask",
+  "rule": "builtin.cloud.container-host-access"
  }
 ]

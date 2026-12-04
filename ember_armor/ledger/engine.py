@@ -81,6 +81,9 @@ _GLOBAL_VALUE_FLAGS: dict[str, frozenset[str]] = {
 }  # fmt: skip
 _GLOBAL_VALUE_FLAGS["podman"] = _GLOBAL_VALUE_FLAGS["docker"]
 _GLOBAL_VALUE_FLAGS["docker-compose"] = _GLOBAL_VALUE_FLAGS["docker"]
+_GLOBAL_VALUE_FLAGS["podman-compose"] = _GLOBAL_VALUE_FLAGS["docker"]
+_GLOBAL_VALUE_FLAGS["ctr"] = frozenset({"-n", "--namespace", "-a", "--address",
+                                        "--timeout", "--connect-timeout"})  # fmt: skip
 _GLOBAL_VALUE_FLAGS["gsutil"] = frozenset({"-o", "-h", "-u", "-i"})
 _GLOBAL_VALUE_FLAGS["helm"] = frozenset({"-n", "--namespace", "--kube-context",
                                          "--kubeconfig"})  # fmt: skip

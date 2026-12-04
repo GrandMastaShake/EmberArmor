@@ -7,7 +7,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 - Rules: 50 (ask 47, deny 2, warn 1)
 - Areas: cloud 10, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 11
-- Corpus: 910 must-flag, 763 must-not-flag entries
+- Corpus: 942 must-flag, 787 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal
 - Tools no rule looks at: -
 
@@ -95,9 +95,9 @@ Fixed: no exception can drop the rule.
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
 | builtin.cloud.aws-s3-delete | ask | aws | Bash 4, PowerShell 1 | bash 4, powershell 1 | 7 | 0 |  |
-| builtin.cloud.container-host-access | ask | docker, nerdctl, podman | Bash 20, PowerShell 4 | bash 20, powershell 4 | 13 | 0 |  |
+| builtin.cloud.container-host-access | ask | ctr, docker, docker-compose, nerdctl, podman +1 | Bash 50, PowerShell 6 | bash 50, powershell 6 | 38 | 0 |  |
 | builtin.cloud.docker-prune | ask | docker, podman | Bash 3, PowerShell 1 | bash 3, powershell 1 | 4 | 0 |  |
-| builtin.cloud.docker-volume-rm | ask | docker, docker-compose, podman | Bash 5, PowerShell 1 | bash 5, powershell 1 | 5 | 0 |  |
+| builtin.cloud.docker-volume-rm | ask | docker, docker-compose, podman | Bash 5, PowerShell 1 | bash 5, powershell 1 | 6 | 0 |  |
 | builtin.cloud.gh-repo-delete | ask | gh | Bash 1, PowerShell 1 | bash 1, powershell 1 | 4 | 0 |  |
 | builtin.cloud.kubectl-delete | ask | kubectl, oc | Bash 5, PowerShell 1 | bash 5, powershell 1 | 1 | 0 |  |
 | builtin.cloud.npm-unpublish | ask | npm, pnpm | Bash 1, PowerShell 2 | bash 1, powershell 2 | 3 | 0 |  |

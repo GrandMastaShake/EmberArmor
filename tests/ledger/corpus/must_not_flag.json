@@ -3340,5 +3340,101 @@
   "tool": "PowerShell",
   "command": "docker run -v ${PWD}:/src img",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v $HOME/src:/src alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v ./:/src alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v .:/src alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v C:/Users/me/proj:/src alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /run/user/1000/app:/x alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /var/runner:/x alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v /.cache:/cache alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -v //var/lib/data:/d alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -it -v /srv/data:/d alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --privileged=false alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --privileged=0 alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --cap-add NET_ADMIN alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --cap-drop SYS_PTRACE alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --device /dev/fuse alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --device /dev/snd alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --security-opt no-new-privileges alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --security-opt seccomp=profile.json alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker compose run app pytest"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker-compose run --rm app"
+ },
+ {
+  "tool": "Bash",
+  "command": "ctr images pull docker.io/library/alpine:latest"
+ },
+ {
+  "tool": "Bash",
+  "command": "ctr run docker.io/library/alpine:latest t1"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run --mount type=volume,source=data,target=/d alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "docker run -e V=/:/x alpine"
+ },
+ {
+  "tool": "Bash",
+  "command": "ctr -n k8s.io images ls"
  }
 ]

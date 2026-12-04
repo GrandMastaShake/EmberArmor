@@ -444,20 +444,40 @@ def _sql(program: str | list[str], *subcommand: str) -> Pred:
 
 #: Container tools whose ``run`` takes Docker's options.
 _CONTAINER_TOOLS = ["docker", "podman", "nerdctl"]
-#: ``--privileged`` (not ``--privileged=false``).
-_PRIVILEGED = r"(?:^|\s)--privileged(?![=\w-])|(?:^|\s)--privileged=['\"]?true\b"
-#: The host's root folder as a mount source: ``/``, ``C:\`` or ``C:/``.
-_HOST_ROOT = r"(?:/+|[a-z]:[\\/]*)"
+#: Compose front ends whose ``run`` takes the same options.
+_COMPOSE_TOOLS = ["docker-compose", "podman-compose"]
+#: ``--privileged`` (not ``--privileged=false``).  Go reads 1, t, T, TRUE,
+#: true and True as true.
+_PRIVILEGED = (
+    r"(?:^|\s)--privileged(?![=\w-])|(?:^|\s)--privileged=['\"]?(?:true|1|t)\b"
+)
+#: The host's root folder as a mount source: ``/``, ``/.``, ``/./``, ``/..``,
+#: ``/etc/..``, ``C:\``, ``C:/`` or Git Bash's ``//c/``.
+_HOST_ROOT = (
+    r"(?:/{2}[a-z]/*|/+(?:(?:\.{1,2}|[^/\s:'\",=]+/+\.\.)(?:/+|(?=['\"]?[:,\s]|$)))*"
+    r"|[a-z]:[\\/]*)"
+)
+#: A mount source that hands the container the host: the root folder, or the
+#: ``/run`` and ``/var/run`` folders that hold the engine's socket.
+_HOST_SOURCE = rf"(?:{_HOST_ROOT}|/+(?:var/+)?run/*)"
+#: Devices that are the host's disks or memory.
+_HOST_DEVICE = (
+    r"/dev/(?:[shv]d[a-z]|xvd[a-z]|nvme\d|mmcblk\d|dm-\d|mapper/|k?mem\b|port\b)"
+)
 #: Options of ``docker run`` that hand the container the host.
 _HOST_ACCESS = "(?i)" + "|".join(
     (
         _PRIVILEGED,
         r"\b(?:docker|podman|containerd|cri-dockerd|crio)\.sock\b",
         r"[\\/]{2}\.[\\/]pipe[\\/](?:docker_engine|podman)",
-        rf"(?:^|\s)(?:-v|--volume)(?:=|\s*)['\"]?{_HOST_ROOT}['\"]?:",
-        rf"(?:^|\s)--mount(?:=|\s+)\S*?\b(?:source|src)=['\"]?{_HOST_ROOT}['\"]?(?=[,\s]|$)",
+        rf"(?:^|\s)(?:-[a-z]*v|--volume)(?:=|\s*)['\"]?{_HOST_SOURCE}['\"]?:",
+        rf"(?:^|\s)--mount(?:=|\s+)\S*?\b(?:source|src)=['\"]?{_HOST_SOURCE}['\"]?(?=[,\s]|$)",
         r"(?:^|\s)--(?:pid|ipc|userns|uts|cgroupns)(?:=|\s+)['\"]?host\b",
-        r"(?:^|\s)--cap-add(?:=|\s+)['\"]?(?:cap_)?(?:all|sys_admin)\b",
+        r"(?:^|\s)--cap-add(?:=|\s+)['\"]?(?:cap_)?"
+        r"(?:all|sys_admin|sys_module|dac_read_search|sys_ptrace)\b",
+        rf"(?:^|\s)--device(?:=|\s+)['\"]?{_HOST_DEVICE}",
+        r"(?:^|\s)--security-opt(?:=|\s+)['\"]?(?:seccomp|apparmor|systempaths)[=:]"
+        r"['\"]?unconfined\b",
     )
 )
 
@@ -775,8 +795,10 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "ask",
             "Ask before starting a container that can reach the host: the Docker or"
             " Podman socket or pipe mounted in, the host's root folder mounted,"
-            " --privileged, host pid/ipc/user namespaces, or --cap-add ALL or"
-            " SYS_ADMIN.  Any of these lets the container take over the machine.",
+            " --privileged, host pid/ipc/user namespaces, a capability or"
+            " device that reaches the host, or confinement switched off; also"
+            " through compose run and ctr.  Any of these lets the container take"
+            " over the machine.",
             _any(
                 *(
                     _command(_CONTAINER_TOOLS, *sub, args_regex=_HOST_ACCESS)
@@ -785,8 +807,22 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                         ("create",),
                         ("container", "run"),
                         ("container", "create"),
+                        ("compose", "run"),
+                        ("compose", "create"),
                     )
-                )
+                ),
+                *(
+                    _command(_COMPOSE_TOOLS, sub, args_regex=_HOST_ACCESS)
+                    for sub in ("run", "create")
+                ),
+                *(
+                    _command("ctr", *sub, args_regex=_HOST_ACCESS)
+                    for sub in (
+                        ("run",),
+                        ("container", "create"),
+                        ("containers", "create"),
+                    )
+                ),
             ),
         ),
         _rule(

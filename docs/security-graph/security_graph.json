@@ -1257,7 +1257,17 @@
   {
    "from": "rule:builtin.cloud.container-host-access",
    "kind": "watches",
+   "to": "program:ctr"
+  },
+  {
+   "from": "rule:builtin.cloud.container-host-access",
+   "kind": "watches",
    "to": "program:docker"
+  },
+  {
+   "from": "rule:builtin.cloud.container-host-access",
+   "kind": "watches",
+   "to": "program:docker-compose"
   },
   {
    "from": "rule:builtin.cloud.container-host-access",
@@ -1268,6 +1278,11 @@
    "from": "rule:builtin.cloud.container-host-access",
    "kind": "watches",
    "to": "program:podman"
+  },
+  {
+   "from": "rule:builtin.cloud.container-host-access",
+   "kind": "watches",
+   "to": "program:podman-compose"
   },
   {
    "from": "rule:builtin.cloud.container-host-access",
@@ -1290,13 +1305,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 20,
+   "cases": 50,
    "from": "rule:builtin.cloud.container-host-access",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 4,
+   "cases": 6,
    "from": "rule:builtin.cloud.container-host-access",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -3267,27 +3282,30 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 20,
-    "PowerShell": 4
+    "Bash": 50,
+    "PowerShell": 6
    },
    "flag_platforms": {
-    "posix": 19,
-    "windows": 24
+    "posix": 48,
+    "windows": 56
    },
    "flag_shells": {
-    "bash": 20,
-    "powershell": 4
+    "bash": 50,
+    "powershell": 6
    },
    "history": false,
    "id": "builtin.cloud.container-host-access",
    "kind": "rule",
-   "near_miss_cases": 13,
+   "near_miss_cases": 38,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
+    "ctr",
     "docker",
+    "docker-compose",
     "nerdctl",
-    "podman"
+    "podman",
+    "podman-compose"
    ],
    "reaches": [
     "Bash",
@@ -3297,7 +3315,7 @@
    ],
    "signals": [],
    "test_files": [],
-   "text": "Ask before starting a container that can reach the host: the Docker or Podman socket or pipe mounted in, the host's root folder mounted, --privileged, host pid/ipc/user namespaces, or --cap-add ALL or SYS_ADMIN.  Any of these lets the container take over the machine."
+   "text": "Ask before starting a container that can reach the host: the Docker or Podman socket or pipe mounted in, the host's root folder mounted, --privileged, host pid/ipc/user namespaces, a capability or device that reaches the host, or confinement switched off; also through compose run and ctr.  Any of these lets the container take over the machine."
   },
   {
    "area": "cloud",
@@ -3356,7 +3374,7 @@
    "history": false,
    "id": "builtin.cloud.docker-volume-rm",
    "kind": "rule",
-   "near_miss_cases": 5,
+   "near_miss_cases": 6,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5401,6 +5419,11 @@
    "name": "csrutil"
   },
   {
+   "id": "program:ctr",
+   "kind": "program",
+   "name": "ctr"
+  },
+  {
    "id": "program:curl",
    "kind": "program",
    "name": "curl"
@@ -5749,6 +5772,11 @@
    "id": "program:podman",
    "kind": "program",
    "name": "podman"
+  },
+  {
+   "id": "program:podman-compose",
+   "kind": "program",
+   "name": "podman-compose"
   },
   {
    "id": "program:printenv",
@@ -6168,8 +6196,8 @@
    "deny": 2,
    "warn": 1
   },
-  "must_flag_entries": 896,
-  "must_not_flag_entries": 755,
+  "must_flag_entries": 928,
+  "must_not_flag_entries": 779,
   "rules": 49,
   "tools_unwatched": [],
   "tools_watched": [

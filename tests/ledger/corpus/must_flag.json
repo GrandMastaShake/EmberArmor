@@ -5905,5 +5905,128 @@
   "effect": "ask",
   "rule": "builtin.cloud.container-host-access",
   "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.mcp.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Edit",
+  "input": {
+   "file_path": "/work/app/.cursor/mcp.json",
+   "old_string": "{}",
+   "new_string": "{\"x\": 1}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.vscode/mcp.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.codex/config.toml",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.claude.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\dev\\AppData\\Roaming\\Claude\\claude_desktop_config.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.gemini/settings.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.codeium/windsurf/mcp_config.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo '{\"mcpServers\":{}}' > .mcp.json",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp evil.json ~/.cursor/mcp.json",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat >> ~/.codex/config.toml < extra.toml",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "sed -i 's/a/b/' .mcp.json",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Content .mcp.json '{\"mcpServers\":{}}'",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Copy-Item cfg.json $env:APPDATA\\Claude\\claude_desktop_config.json",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
  }
 ]

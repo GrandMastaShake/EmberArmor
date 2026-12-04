@@ -3340,5 +3340,60 @@
   "tool": "PowerShell",
   "command": "docker run -v ${PWD}:/src img",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat .mcp.json",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat ~/.codex/config.toml",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Content .cursor\\mcp.json",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/docs/mcp.json",
+   "content": "x"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.mcp.json.example",
+   "content": "x"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.vscode/settings.json",
+   "content": "x"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.codex/notes.md",
+   "content": "x"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/my.claude.json",
+   "content": "x"
+  },
+  "platform": "posix"
  }
 ]

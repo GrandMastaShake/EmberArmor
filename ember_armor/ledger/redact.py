@@ -2,7 +2,8 @@
 
 Redaction is a best effort on text the gate did not write.  It knows common
 names (``password``, ``token``, ``api_key``, ``cookie``), common shapes
-(bearer tokens, key prefixes, long mixed or hexadecimal strings) and the
+(bearer tokens, key prefixes, MCP session ids, long mixed or hexadecimal
+strings) and the
 flags a few programs take their secrets on (``docker login -p``,
 ``curl -u``) and the places a few commands take a plaintext password
 (``ConvertTo-SecureString -AsPlainText``, ``net use``, ``net user``).  A
@@ -49,6 +50,15 @@ _SHAPES = (
     (re.compile(r"\bA[KS]IA[0-9A-Z]{16}\b"), REDACTED),
     (re.compile(r"\bAIza[\w-]{30,}"), REDACTED),
     (re.compile(r"\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}"), REDACTED),
+    # An MCP or SSE session id (the ``Mcp-Session-Id`` header, ``?sessionId=``
+    # in a URL): whoever holds it can speak in that session.
+    (
+        re.compile(
+            r"(?i)\b((?:mcp-)?session[-_]?id\s*[:=]\s*)"
+            r"(?:\"[^\"]*\"|'[^']*'|[^\s&,;\"']+)"
+        ),
+        rf"\1{REDACTED}",
+    ),
 )
 _LONG_TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{32,}")
 _MIN_MIXED = 6

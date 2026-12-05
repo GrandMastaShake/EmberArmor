@@ -3263,10 +3263,96 @@
    "from": "rule:builtin.delete.recursive",
    "kind": "overlaps",
    "to": "rule:builtin.gate.files"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "runs_on",
+   "to": "hook:PreToolUse"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "runs_on",
+   "to": "hook:PostToolUse"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:Edit"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:Grep"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:MultiEdit"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:NotebookEdit"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:Read"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:Write"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:Agent"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:Glob"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:WebFetch"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:WebSearch"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:mcp__* (other MCP tools)"
   }
  ],
  "gaps": {
   "file_reach_without_file_case": [],
+  "guard_without_tests": [],
   "no_near_miss_case": [],
   "no_powershell_case": [],
   "no_proof": [],
@@ -5430,6 +5516,36 @@
    "text": "Ask before adding a certificate to a trusted root store."
   },
   {
+   "events": [
+    "PreToolUse",
+    "PostToolUse"
+   ],
+   "fails": "closed in enforce mode",
+   "id": "guard:honeytoken-tripwire",
+   "kind": "guard",
+   "misses": [
+    "an agent that already knows the path and lists nothing",
+    "a script that reads a decoy without printing it",
+    "output cut short before 24 characters of the token",
+    "a token sent on as hex, in pieces or encrypted"
+   ],
+   "module": "ember_armor/ledger/tripwire.py",
+   "test_files": [
+    "tests/ledger/test_tripwire.py"
+   ],
+   "text": "Stop a session that reads a planted decoy secret, names one in a tool call, or reaches for a decoy file."
+  },
+  {
+   "id": "hook:PostToolUse",
+   "kind": "hook",
+   "name": "PostToolUse"
+  },
+  {
+   "id": "hook:PreToolUse",
+   "kind": "hook",
+   "name": "PreToolUse"
+  },
+  {
    "id": "path:delete",
    "kind": "path",
    "name": "delete"
@@ -6312,6 +6428,9 @@
    "deny": 2,
    "warn": 1
   },
+  "guards": [
+   "honeytoken-tripwire"
+  ],
   "must_flag_entries": 942,
   "must_not_flag_entries": 787,
   "rules": 50,

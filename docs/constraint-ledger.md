@@ -323,6 +323,21 @@ The server stays up until it is stopped; `resident_idle_minutes` in `config.json
 
 What the HTTP hook does when no server answers is the host's decision: by default the call proceeds, which in `remind` mode is the gate's own failure behaviour; in `enforce` mode set `"onFailure": "block"` on the hook so a gate that does not answer blocks rather than passes. The resident gate serves one environment, its own at start, so an `EMBER_*` variable set in one session's environment does not reach it; that is also true of a command hook, whose environment is the host's and not the shell's.
 
+## Honeytoken tripwires
+
+A rule names what an agent may not do. A tripwire is bait: decoy secrets planted where honest work has no reason to look, so an agent that touches one has gone looking where it should not. The idea follows Anthropic's open-source honeytokens (December 2026), which trip on Claude Enterprise inference hooks and deny a request as soon as a token reaches the model's context. EmberArmor trips at the Claude Code tool-call layer instead, which any Claude Code user has.
+
+`ember-gate tripwire plant DIR [--count N]` writes up to six decoy files into a folder (names such as `.env.backup` or `credentials.old`, never over an existing file, readable by the owner only on POSIX). Each holds two or three tokens with different prefixes, so a listing sorted or cut either way still shows one. A token is a prefix and 40 random letters and digits, printable ASCII, in no real provider's key format. `ember-gate tripwire new --label NAME` registers one token and prints it once, for the owner to place by hand (a cluster secret, a vault entry). Both record the tokens in `honeytokens.json` in the Ember home. `ember-gate tripwire list` shows what is planted, never a whole token; `ember-gate tripwire clear [--session ID]` forgets tripped sessions. Run these in your own terminal: their output names the decoys, so an agent that runs `ember-gate tripwire` trips the wire.
+
+Two checks, both on every tool:
+
+- **Before the call** (the PreToolUse hook, as installed already): the input holds a planted token, or its first or last 24 characters; the call reaches a decoy file or `honeytokens.json` (by the paths the gate extracts, so a relative name counts, and by the full path anywhere in the input); or the call runs `ember-gate tripwire`. A session that tripped before is caught here too.
+- **After the call** (a PostToolUse hook, added by `ember-gate install claude-code --print --tripwires`, with or without `--resident`): the tool's output holds a planted token or 24 characters of either end of one, in any case, or in base64 wherever it starts and however it wraps.
+
+In `enforce` mode a trip stops the session (`continue: false`), denies the call when it has not run yet, and is written to `tripped/` in the Ember home without the token, so every later call of that session is denied until the owner clears it. The reason never echoes the token. In `observe` and `remind` mode a trip is only recorded and written to standard error. **Fail closed:** in `enforce` mode a `honeytokens.json` that exists but cannot be read, or a check that fails, asks before every call and stops the session after one. No registry means no tripwires and no cost beyond one missing-file check.
+
+**What tripwires do not catch.** Anthropic's replay of 1,294 escape attempts stopped 1,209, about 93%, with no false alarms on that set. The 7% that got through were agents that already knew the path they wanted and went straight there without listing anything, scripts that did their work without printing what they read, and listings cut short before the token. All three apply here: a decoy is only bait to an agent that looks around. This check also misses a token passed on as hex, in pieces or encrypted. Tripwires add a signal beside the rules; they replace none of them. Whether Claude Code sends a subagent's calls under the main agent's session id, so that one trip stops both, has not been checked.
+
 ## Known limits of v0
 
 - A determined agent can evade shell parsing. The `dynamic_shell` predicate catches the common forms, not all of them.

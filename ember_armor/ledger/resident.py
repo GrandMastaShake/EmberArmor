@@ -825,6 +825,8 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/hook":
             argv: tuple[str, ...] = ()
+        elif self.path == "/post-tool-use":
+            argv = ("--event", "post-tool-use")
         elif self.path == "/session-start":
             argv = ("--event", "session-start")
         else:

@@ -72,6 +72,29 @@ REPORT_NAME = "SECURITY_GRAPH.md"
 JSON_NAME = "security_graph.json"
 REBUILD = "python tools/security_graph/build_security_graph.py"
 
+#: Guards that are not ledger rules: they watch every tool from a hook of
+#: their own.  Each names its hook events, its module, the test file that
+#: proves it, and what it does not catch, so the gap stays on the map.
+GUARDS: tuple[dict[str, Any], ...] = (
+    {
+        "id": "honeytoken-tripwire",
+        "text": (
+            "Stop a session that reads a planted decoy secret, names one in a "
+            "tool call, or reaches for a decoy file."
+        ),
+        "events": ["PreToolUse", "PostToolUse"],
+        "module": "ember_armor/ledger/tripwire.py",
+        "tests": ["tests/ledger/test_tripwire.py"],
+        "fails": "closed in enforce mode",
+        "misses": [
+            "an agent that already knows the path and lists nothing",
+            "a script that reads a decoy without printing it",
+            "output cut short before 24 characters of the token",
+            "a token sent on as hex, in pieces or encrypted",
+        ],
+    },
+)
+
 #: The same fixed environment the corpus tests use (tests/ledger/helpers.py).
 POSIX = {"cwd": "/work/app", "env": {"HOME": "/home/dev", "TMPDIR": "/tmp"}}  # noqa: S108
 WINDOWS = {
@@ -399,7 +422,35 @@ def build(
     for tool in ALL_TOOLS:
         nodes.append({"id": f"tool:{tool}", "kind": "tool", "watched": tool in reached})
 
+    for guard in GUARDS:
+        proven = [t for t in guard["tests"] if (REPO / t).is_file()]
+        nodes.append(
+            {
+                "id": f"guard:{guard['id']}",
+                "kind": "guard",
+                **{k: v for k, v in guard.items() if k not in ("id", "tests")},
+                "test_files": proven,
+            }
+        )
+        for event in guard["events"]:
+            edges.append(
+                {
+                    "from": f"guard:{guard['id']}",
+                    "to": f"hook:{event}",
+                    "kind": "runs_on",
+                }
+            )
+        for tool in ALL_TOOLS:
+            edges.append(
+                {"from": f"guard:{guard['id']}", "to": f"tool:{tool}", "kind": "guards"}
+            )
+    for event in sorted({e for g in GUARDS for e in g["events"]}):
+        nodes.append({"id": f"hook:{event}", "kind": "hook", "name": event})
+
     gaps = find_gaps(rule_rows, reached)
+    gaps["guard_without_tests"] = [
+        g["id"] for g in GUARDS if not all((REPO / t).is_file() for t in g["tests"])
+    ]
     nodes.sort(key=lambda n: n["id"])
     return {
         "summary": {
@@ -411,6 +462,7 @@ def build(
             "corpus_problems": problems,
             "tools_watched": sorted(reached & set(ALL_TOOLS)),
             "tools_unwatched": [t for t in ALL_TOOLS if t not in reached],
+            "guards": [g["id"] for g in GUARDS],
         },
         "gaps": gaps,
         "nodes": nodes,
@@ -504,6 +556,7 @@ def render_markdown(graph: Mapping[str, Any]) -> str:
     )
     add(f"- Tools the rules can reach: {_short(s['tools_watched'], 20)}")
     add(f"- Tools no rule looks at: {_short(s['tools_unwatched'], 20)}")
+    add(f"- Guards beside the rules: {_short(s['guards'])}")
     if s["corpus_problems"]:
         add(
             "- Corpus problems (expected rule did not fire): "
@@ -618,6 +671,23 @@ def render_markdown(graph: Mapping[str, Any]) -> str:
                 f"| {r['near_miss_cases'] if r['programs'] else '-'} "
                 f"| {len(r['test_files'])} | {'yes' if not r['exceptable'] else ''} |"
             )
+        add("")
+    guards = [n for n in graph["nodes"] if n["kind"] == "guard"]
+    add("## Guards beside the rules")
+    add("")
+    add("Checks that are not ledger rules. They watch every tool from hooks of")
+    add("their own, so they show here and not in the map or the gap lists.")
+    add("")
+    for g in guards:
+        add(f"### {g['id'][6:]}")
+        add("")
+        add(f"- What: {g['text']}")
+        add(f"- Hooks: {', '.join(g['events'])}; fails {g['fails']}")
+        add(f"- Code: {g['module']}; tests: {_short(g['test_files'])}")
+        add(f"- Does not catch: {'; '.join(g['misses'])}")
+        add("")
+    if not guards:
+        add("- none")
         add("")
     overlaps = [e for e in graph["edges"] if e["kind"] == "overlaps"]
     add("## Overlaps")

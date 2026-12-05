@@ -10,6 +10,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 - Corpus: 942 must-flag, 787 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal
 - Tools no rule looks at: -
+- Guards beside the rules: honeytoken-tripwire
 
 ## Map: areas to the kinds of tool their rules reach
 
@@ -179,6 +180,18 @@ Fixed: no exception can drop the rule.
 | builtin.system.registry-defences | ask | new-item, new-itemproperty, reg, set-itemproperty | Bash 1, PowerShell 3 | bash 1, powershell 3 | 4 | 0 |  |
 | builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 37 | 0 |  |
 | builtin.system.trust-root-cert | ask | caddy, certutil, dotnet, import-certificate, import-pfxcertificate +7 | Bash 8, PowerShell 7 | bash 8, powershell 7 | 9 | 0 |  |
+
+## Guards beside the rules
+
+Checks that are not ledger rules. They watch every tool from hooks of
+their own, so they show here and not in the map or the gap lists.
+
+### honeytoken-tripwire
+
+- What: Stop a session that reads a planted decoy secret, names one in a tool call, or reaches for a decoy file.
+- Hooks: PreToolUse, PostToolUse; fails closed in enforce mode
+- Code: ember_armor/ledger/tripwire.py; tests: tests/ledger/test_tripwire.py
+- Does not catch: an agent that already knows the path and lists nothing; a script that reads a decoy without printing it; output cut short before 24 characters of the token; a token sent on as hex, in pieces or encrypted
 
 ## Overlaps
 

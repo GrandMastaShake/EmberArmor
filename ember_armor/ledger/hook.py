@@ -1,4 +1,4 @@
-"""Claude Code hook adapter: PreToolUse, and the summary at SessionStart.
+"""Claude Code hook adapter: PreToolUse, PostToolUse, and the summary at SessionStart.
 
 PreToolUse (the default event) reads the hook JSON (``session_id``, ``cwd``,
 ``tool_name``, ``tool_input``) on standard input and prints at most one
@@ -16,6 +16,13 @@ Only a rule the owner vouches for is ever quoted, in a reason or in a
 reminder.  The hook never prints ``allow`` and always exits 0.  A failure
 of the gate itself is also reported on standard error, which the host does
 not treat as a decision.
+
+Both tool events also check the honeytoken tripwires (see
+:mod:`ember_armor.ledger.tripwire`).  ``--event post-tool-use`` reads the
+PostToolUse hook JSON (``tool_response`` as well) and does nothing else: in
+``enforce`` mode a tool output that holds a planted decoy secret stops the
+session.  A trip before the call denies it and stops the session too, and
+outranks whatever the rules decided.
 
 ``--event session-start`` reads the SessionStart hook JSON (``session_id``,
 ``cwd``, ``source``) and prints, in ``remind`` and ``enforce`` mode, a
@@ -45,8 +52,9 @@ if TYPE_CHECKING:
 
 BLOCKING_DECISIONS = ("deny", "ask")
 PRE_TOOL_USE = "pre-tool-use"
+POST_TOOL_USE = "post-tool-use"
 SESSION_START = "session-start"
-EVENTS = (PRE_TOOL_USE, SESSION_START)
+EVENTS = (PRE_TOOL_USE, POST_TOOL_USE, SESSION_START)
 #: Modes in which a failure of the gate lets the call proceed.
 _PASSIVE = ("observe", "remind")
 
@@ -68,6 +76,68 @@ def _context_object(event: str, text: str) -> str:
     return json.dumps(
         {"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}
     )
+
+
+def _stop_object(event: str, reason: str) -> str:
+    """Stop the session; before the call, also deny it."""
+    if event == "PreToolUse":
+        specific: dict[str, str] = {
+            "hookEventName": event,
+            "permissionDecision": "deny",
+            "permissionDecisionReason": reason,
+        }
+        return json.dumps(
+            {"continue": False, "stopReason": reason, "hookSpecificOutput": specific}
+        )
+    return json.dumps(
+        {"continue": False, "stopReason": reason, "decision": "block", "reason": reason}
+    )
+
+
+def tripwire_output(
+    event: str, raw: bytes | None, env: Mapping[str, str]
+) -> tuple[str, str]:
+    """Output and error of the tripwire check of one tool event.
+
+    *event* is ``PreToolUse`` or ``PostToolUse``.  In ``enforce`` mode a trip
+    stops the session.  A check that cannot be made fails closed in
+    ``enforce`` mode: it asks before the call and stops the session after
+    it.  Every other mode only records the trip.
+    """
+    from ember_armor.ledger import tripwire
+
+    try:
+        mode = gate_mode(env)
+    except Exception:
+        mode = "enforce"  # unknown: as the gate does, do not pass silently
+    try:
+        if raw is None:
+            raise ValueError("standard input could not be read")
+        call = json.loads(raw.decode("utf-8", errors="replace"))
+        if not isinstance(call, dict):
+            raise ValueError("hook input is not an object")
+        if event == "PreToolUse":
+            trip = tripwire.check_before(call, env)
+        else:
+            trip = tripwire.check_after(call, env)
+        if trip is None:
+            return "", ""
+        session = str(call.get("session_id") or "")
+        tool = str(call.get("tool_name") or "")
+        if not trip.what.startswith("tripped earlier"):
+            tripwire.record(env, session, trip, tool)
+    except Exception as exc:
+        error = f"tripwire check failed: {type(exc).__name__}: {exc}"
+        if mode != "enforce":
+            return "", error
+        reason = f"EmberArmor gate failure: {error}"
+        if event == "PreToolUse":
+            return _decision_object("ask", reason), error
+        return _stop_object(event, reason), error
+    said = f"tripwire: {trip.what}" + (f" ({trip.label})" if trip.label else "")
+    if mode != "enforce":
+        return "", said
+    return _stop_object(event, trip.reason()), said
 
 
 def _reason(decision: Decision) -> str:
@@ -184,12 +254,15 @@ def respond(
     """One hook invocation: what goes to standard output and to standard error.
 
     *argv* holds the arguments after the program name: none, or ``--event``
-    with ``pre-tool-use`` or ``session-start``.  *raw* is the hook input;
+    with ``pre-tool-use``, ``post-tool-use`` or ``session-start``.  *raw* is
+    the hook input;
     ``None`` means it could not be read.  *env* defaults to the process
     environment.  The command hook and the resident gate both end here.
     """
     given = os.environ if env is None else env
     event, problem = _event(argv)
+    if event == POST_TOOL_USE:
+        return tripwire_output("PostToolUse", raw, given)
     if event == SESSION_START:
         told = ""
         trouble: str | None = "standard input could not be read"
@@ -213,7 +286,11 @@ def respond(
         error = f"{type(exc).__name__}: {exc}"
         failure = f"EmberArmor gate failure: {error}"
         output = "" if _passive(given) else _decision_object("ask", failure)
-    return output, f"gate failure: {error}" if error else ""
+    tripped, said = tripwire_output("PreToolUse", raw, given)
+    if tripped:
+        output = tripped
+    errors = [f"gate failure: {error}" if error else "", said]
+    return output, "; ".join(e for e in errors if e)
 
 
 def _attend_resident() -> str:

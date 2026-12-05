@@ -1,8 +1,9 @@
 """``ember-gate`` command line.
 
 Subcommands: ``check``, ``rules list|add|confirm|remove``, ``lint``,
-``log tail|verify|stats``, ``replay``, ``draft``, ``hook`` (``--event pre-tool-use``
-or ``session-start``) and ``install claude-code --print``.
+``log tail|verify|stats``, ``replay``, ``draft``, ``hook`` (``--event pre-tool-use``,
+``post-tool-use`` or ``session-start``), ``install claude-code --print`` and
+``tripwire plant|new|list|clear``.
 """
 
 from __future__ import annotations
@@ -47,6 +48,8 @@ HOOK_ARGS = (
 )
 #: The same for the summary at the start of a session.
 SESSION_ARGS = (*HOOK_ARGS, "--event", hook.SESSION_START)
+#: The same for the tripwire check of a tool's output.
+POST_ARGS = (*HOOK_ARGS, "--event", hook.POST_TOOL_USE)
 
 
 def _print_json(value: Any) -> None:
@@ -518,11 +521,19 @@ def _cmd_draft(args: argparse.Namespace) -> int:
 # ---------------------------------------------------------------------------
 # hook / install
 # ---------------------------------------------------------------------------
+def _with_tripwires(settings: dict[str, Any], post: dict[str, Any]) -> dict[str, Any]:
+    """*settings* with the PostToolUse tripwire check added."""
+    settings["hooks"]["PostToolUse"] = [{"matcher": "*", "hooks": [post]}]
+    return settings
+
+
 def _cmd_hook(args: argparse.Namespace) -> int:
     return hook.main(["--event", args.event])
 
 
-def resident_settings(env: Mapping[str, str]) -> dict[str, Any]:
+def resident_settings(
+    env: Mapping[str, str], tripwires: bool = False
+) -> dict[str, Any]:
     """Settings snippet with the resident gate as the PreToolUse hook.
 
     PreToolUse is an HTTP hook: Claude Code posts each call to the resident
@@ -548,15 +559,19 @@ def resident_settings(env: Mapping[str, str]) -> dict[str, Any]:
         "timeout": 20,
     }
     summary = {"type": "command", "command": python, "args": [*SESSION_ARGS]}
-    return {
+    settings = {
         "hooks": {
             "PreToolUse": [{"matcher": "*", "hooks": [check_call]}],
             "SessionStart": [{"hooks": [summary]}],
         }
     }
+    if tripwires:
+        post = {**check_call, "url": f"{where.url}/post-tool-use"}
+        return _with_tripwires(settings, post)
+    return settings
 
 
-def claude_code_settings() -> dict[str, Any]:
+def claude_code_settings(tripwires: bool = False) -> dict[str, Any]:
     """Settings snippet that registers the gate's two hooks.
 
     PreToolUse checks every tool call.  SessionStart prints the summary of
@@ -572,12 +587,16 @@ def claude_code_settings() -> dict[str, Any]:
     python = Path(sys.executable).as_posix()
     check_call = {"type": "command", "command": python, "args": [*HOOK_ARGS]}
     summary = {"type": "command", "command": python, "args": [*SESSION_ARGS]}
-    return {
+    settings = {
         "hooks": {
             "PreToolUse": [{"matcher": "*", "hooks": [check_call]}],
             "SessionStart": [{"hooks": [summary]}],
         }
     }
+    if tripwires:
+        post = {"type": "command", "command": python, "args": [*POST_ARGS]}
+        return _with_tripwires(settings, post)
+    return settings
 
 
 def _cmd_install(args: argparse.Namespace) -> int:
@@ -589,9 +608,75 @@ def _cmd_install(args: argparse.Namespace) -> int:
         )
         return EXIT_USAGE
     _print_json(
-        resident_settings(os.environ) if args.resident else claude_code_settings()
+        resident_settings(os.environ, args.tripwires)
+        if args.resident
+        else claude_code_settings(args.tripwires)
     )
     return EXIT_OK
+
+
+# ---------------------------------------------------------------------------
+# tripwire
+# ---------------------------------------------------------------------------
+_RUN_IT_YOURSELF = (
+    "Run 'ember-gate tripwire' in your own terminal, not through an agent: "
+    "its output names the decoys, and an agent that runs it trips the wire."
+)
+
+
+_CHECK_OUTPUT_TOO = (
+    "Print the settings with 'ember-gate install claude-code --print "
+    "--tripwires' so tool output is checked too."
+)
+
+
+def _cmd_tripwire(args: argparse.Namespace) -> int:
+    from ember_armor.ledger import tripwire
+
+    try:
+        return _tripwire_action(args, tripwire)
+    except ValueError as exc:
+        print(f"ember-gate: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+
+
+def _tripwire_action(args: argparse.Namespace, tripwire: Any) -> int:
+    env = os.environ
+    if args.action == "plant":
+        if not args.directory:
+            print("ember-gate: plant needs a directory", file=sys.stderr)
+            return EXIT_USAGE
+        written = tripwire.plant(env, Path(args.directory), args.count)
+        for path in written:
+            print(path)
+        if not written:
+            print("ember-gate: nothing planted (every decoy name was taken)",
+                  file=sys.stderr)  # fmt: skip
+            return EXIT_ERROR
+        print(
+            f"Planted {len(written)} decoy file(s). {_RUN_IT_YOURSELF}", file=sys.stderr
+        )
+        print(_CHECK_OUTPUT_TOO, file=sys.stderr)
+        return EXIT_OK
+    if args.action == "new":
+        token = tripwire.add(env, args.label or "placed by hand", args.prefix)
+        print(token.token)
+        print("Put this token where no agent should look (a cluster secret, a "
+              "vault entry). It is registered; it is not shown again.",
+              file=sys.stderr)  # fmt: skip
+        return EXIT_OK
+    if args.action == "list":
+        registry = tripwire.load(env)
+        for line in tripwire.summary(registry):
+            print(line)
+        if not registry:
+            print("No tripwires planted.", file=sys.stderr)
+        return EXIT_OK
+    if args.action == "clear":
+        cleared = tripwire.clear(env, args.session)
+        print(f"Cleared {cleared} tripped session(s).")
+        return EXIT_OK
+    return EXIT_USAGE
 
 
 # ---------------------------------------------------------------------------
@@ -749,7 +834,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--event",
         default=hook.PRE_TOOL_USE,
         metavar="EVENT",
-        help="pre-tool-use checks a call (default); session-start prints the "
+        help="pre-tool-use checks a call (default); post-tool-use checks a "
+        "tool's output for planted decoy secrets; session-start prints the "
         "summary of the standing rules",
     )
     p_hook.set_defaults(func=_cmd_hook)
@@ -776,7 +862,30 @@ def build_parser() -> argparse.ArgumentParser:
         help="the PreToolUse hook as an HTTP hook to the resident gate "
         "(writes resident.json if missing)",
     )
+    install.add_argument(
+        "--tripwires",
+        action="store_true",
+        help="add the PostToolUse hook that checks tool output for planted "
+        "decoy secrets (see 'ember-gate tripwire')",
+    )
     install.set_defaults(func=_cmd_install)
+
+    p_trip = commands.add_parser(
+        "tripwire", help="plant decoy secrets that stop a session that reads one"
+    )
+    p_trip.add_argument(
+        "action",
+        choices=("plant", "new", "list", "clear"),
+        help="plant writes decoy files into DIRECTORY; new registers one token "
+        "and prints it once, for you to place; list shows what is planted "
+        "(never a whole token); clear forgets tripped sessions",
+    )
+    p_trip.add_argument("directory", nargs="?", help="where plant writes decoys")
+    p_trip.add_argument("--count", type=int, default=3, help="decoy files (1 to 6)")
+    p_trip.add_argument("--label", help="your name for a token made with new")
+    p_trip.add_argument("--prefix", help="the token's prefix (default: varied)")
+    p_trip.add_argument("--session", help="clear only this session id")
+    p_trip.set_defaults(func=_cmd_tripwire)
     return parser
 
 
@@ -790,6 +899,7 @@ _OTHER_COMMANDS = (
     "draft",
     "resident",
     "install",
+    "tripwire",
 )
 
 

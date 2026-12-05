@@ -39,6 +39,18 @@ _VALUE = r"(?:(?:bearer|basic)\s+)?(\"[^\"]*\"|'[^']*'|\S+)"
 #: ``name=value`` and ``name: value``; possessive so a long run cannot backtrack.
 _ASSIGNMENT_RE = re.compile(rf"(?i)((?:{_NAMES})[\w.-]*+\s*[=:]\s*){_VALUE}")
 _SPACE_RE = re.compile(r"(\s+)")
+#: A session id's name: ``sessionId``, ``session_id``, ``Mcp-Session-Id``,
+#: ``MCP_SESSION_ID`` (the ``_`` before ``SESSION`` is no word boundary).
+_SESSION_ID = r"session[-_]?id"
+#: The MCP header's own name, which marks its value even without a colon.
+_MCP_HEADER = r"mcp[-_]session[-_]?id"
+#: A value an earlier pattern already replaced, so a later one leaves it be.
+_DONE = re.escape(REDACTED)
+#: A flag whose value is a session id (``--session-id abc``).
+_SESSION_FLAG_RE = re.compile(rf"(?i)^--?(?:mcp[-_])?{_SESSION_ID}$")
+#: A map key that holds a session id, at any depth but the hook's own
+#: ``session_id`` field at the top.
+_SESSION_KEY_RE = re.compile(rf"(?i)^(?:x[-_])?(?:mcp[-_])?{_SESSION_ID}$")
 _SHAPES = (
     (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*", re.DOTALL), REDACTED),
     (re.compile(r"(?i)\b(bearer|basic)\s+[\w.~+/=-]{8,}"), rf"\1 {REDACTED}"),
@@ -51,10 +63,29 @@ _SHAPES = (
     (re.compile(r"\bAIza[\w-]{30,}"), REDACTED),
     (re.compile(r"\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}"), REDACTED),
     # An MCP or SSE session id (the ``Mcp-Session-Id`` header, ``?sessionId=``
-    # in a URL): whoever holds it can speak in that session.
+    # in a URL, ``MCP_SESSION_ID=`` in the environment, ``"sessionId":`` in
+    # JSON): whoever holds it can speak in that session.  The header's value
+    # runs on over spaces (``abc 123`` is not half kept) until a flag, a path
+    # or a URL; written with a space and no colon, the header still counts
+    # when what follows holds a digit, as an id does and a word does not.
     (
         re.compile(
-            r"(?i)\b((?:mcp-)?session[-_]?id\s*[:=]\s*)"
+            rf"(?i)((?<![A-Za-z0-9]){_MCP_HEADER}[\"']?\s*:\s*)"
+            r"(?:\"[^\"]*\"|'[^']*'|[^\s\"']+(?:[ \t]+(?![-/]|\w+://)[^\s\"']+)*)"
+        ),
+        rf"\1{REDACTED}",
+    ),
+    (
+        re.compile(
+            rf"(?i)((?<![A-Za-z0-9]){_MCP_HEADER}[ \t]+)"
+            rf"(?![:=\s])(?=[^\s\"']*\d)(?!{_DONE})"
+            r"(?:\"[^\"]*\"|'[^']*'|[^\s&,;\"']+)"
+        ),
+        rf"\1{REDACTED}",
+    ),
+    (
+        re.compile(
+            rf"(?i)((?<![A-Za-z0-9]){_SESSION_ID}[\"']?\s*[:=]\s*)(?!{_DONE})"
             r"(?:\"[^\"]*\"|'[^']*'|[^\s&,;\"']+)"
         ),
         rf"\1{REDACTED}",
@@ -173,7 +204,9 @@ def _secret_shaped(match: re.Match[str]) -> str:
 
 def _names_secret(flag: str) -> bool:
     """True for a flag whose value is secret by its name (``--api-key``)."""
-    return flag.startswith("-") and "=" not in flag and bool(_KEY_RE.search(flag))
+    if not flag.startswith("-") or "=" in flag:
+        return False
+    return bool(_KEY_RE.search(flag) or _SESSION_FLAG_RE.match(flag))
 
 
 def _flag_values(text: str) -> str:
@@ -259,6 +292,17 @@ def redact_argv(argv: Sequence[str]) -> list[str]:
     return out
 
 
+def _secret_key(key: str, depth: int) -> bool:
+    """True for a map key whose value is a secret.
+
+    A session id's key counts too (a nested ``Mcp-Session-Id`` header), except
+    ``session_id`` at the top, where the gate keeps the host's session id.
+    """
+    if _KEY_RE.search(key):
+        return True
+    return bool(_SESSION_KEY_RE.match(key)) and not (depth == 0 and key == "session_id")
+
+
 def redact_value(value: Any, depth: int = 0, *, secret: bool = False) -> Any:
     """Redact a structured tool input (nested maps and lists).
 
@@ -270,7 +314,7 @@ def redact_value(value: Any, depth: int = 0, *, secret: bool = False) -> Any:
         if isinstance(value, Mapping):
             return {
                 str(key)[:MAX_TEXT]: redact_value(
-                    item, depth + 1, secret=secret or bool(_KEY_RE.search(str(key)))
+                    item, depth + 1, secret=secret or _secret_key(str(key), depth)
                 )
                 for key, item in list(value.items())[:MAX_ITEMS]
             }

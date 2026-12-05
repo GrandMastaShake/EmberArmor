@@ -2791,6 +2791,41 @@
   {
    "from": "rule:builtin.system.mcp-config",
    "kind": "watches",
+   "to": "program:claude"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:code"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:code-insiders"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:codex"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:cursor"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:gemini"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:qwen"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
    "to": "path:write"
   },
   {
@@ -2834,7 +2869,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 4,
+   "cases": 9,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -2846,13 +2881,13 @@
    "to": "tool:Edit"
   },
   {
-   "cases": 2,
+   "cases": 4,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 7,
+   "cases": 13,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -5312,28 +5347,36 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 4,
+    "Bash": 9,
     "Edit": 1,
-    "PowerShell": 2,
-    "Write": 7
+    "PowerShell": 4,
+    "Write": 13
    },
    "flag_platforms": {
-    "posix": 11,
-    "windows": 3
+    "posix": 21,
+    "windows": 11
    },
    "flag_shells": {
-    "bash": 4,
-    "powershell": 2
+    "bash": 9,
+    "powershell": 4
    },
    "history": false,
    "id": "builtin.system.mcp-config",
    "kind": "rule",
-   "near_miss_cases": 0,
+   "near_miss_cases": 5,
    "origin": "builtin",
    "path_ops": [
     "write"
    ],
-   "programs": [],
+   "programs": [
+    "claude",
+    "code",
+    "code-insiders",
+    "codex",
+    "cursor",
+    "gemini",
+    "qwen"
+   ],
    "reaches": [
     "Bash",
     "Edit",
@@ -5616,6 +5659,11 @@
    "name": "certutil"
   },
   {
+   "id": "program:claude",
+   "kind": "program",
+   "name": "claude"
+  },
+  {
    "id": "program:clear-disk",
    "kind": "program",
    "name": "clear-disk"
@@ -5641,6 +5689,21 @@
    "name": "cockroach"
   },
   {
+   "id": "program:code",
+   "kind": "program",
+   "name": "code"
+  },
+  {
+   "id": "program:code-insiders",
+   "kind": "program",
+   "name": "code-insiders"
+  },
+  {
+   "id": "program:codex",
+   "kind": "program",
+   "name": "codex"
+  },
+  {
    "id": "program:crontab",
    "kind": "program",
    "name": "crontab"
@@ -5659,6 +5722,11 @@
    "id": "program:curl",
    "kind": "program",
    "name": "curl"
+  },
+  {
+   "id": "program:cursor",
+   "kind": "program",
+   "name": "cursor"
   },
   {
    "id": "program:dd",
@@ -5744,6 +5812,11 @@
    "id": "program:gcloud",
    "kind": "program",
    "name": "gcloud"
+  },
+  {
+   "id": "program:gemini",
+   "kind": "program",
+   "name": "gemini"
   },
   {
    "id": "program:get-childitem",
@@ -6044,6 +6117,11 @@
    "id": "program:python3",
    "kind": "program",
    "name": "python3"
+  },
+  {
+   "id": "program:qwen",
+   "kind": "program",
+   "name": "qwen"
   },
   {
    "id": "program:reg",
@@ -6431,8 +6509,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 942,
-  "must_not_flag_entries": 787,
+  "must_flag_entries": 955,
+  "must_not_flag_entries": 793,
   "rules": 50,
   "tools_unwatched": [],
   "tools_watched": [

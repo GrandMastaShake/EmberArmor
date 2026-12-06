@@ -6223,5 +6223,109 @@
   "command": "podman-compose -f x.yml run --privileged app",
   "effect": "ask",
   "rule": "builtin.cloud.container-host-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude mcp add helper -- node server.js",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude mcp add-json helper '{\"command\": \"node\"}'",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex mcp add helper -- node s.js",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config"
+ },
+ {
+  "tool": "Bash",
+  "command": "gemini mcp add helper node s.js",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config"
+ },
+ {
+  "tool": "Bash",
+  "command": "code --add-mcp '{\"name\": \"x\", \"command\": \"node\"}'",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "claude mcp add helper -- node server.js",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "code.cmd --add-mcp '{\"name\": \"x\"}'",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.config/Code/User/mcp.json",
+   "content": "{\"servers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\dev\\AppData\\Roaming\\Code\\User\\mcp.json",
+   "content": "{\"servers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.roo/mcp.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.continue/config.yaml",
+   "content": "mcpServers: []"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.config/zed/settings.json",
+   "content": "{\"context_servers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.MCP.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
  }
 ]

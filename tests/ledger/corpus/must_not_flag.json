@@ -3491,5 +3491,38 @@
  {
   "tool": "Bash",
   "command": "ctr -n k8s.io images ls"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude mcp list"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude mcp get helper"
+ },
+ {
+  "tool": "Bash",
+  "command": "code --list-extensions"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "codex mcp list",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/src/Code/User/notes.md",
+   "content": "x"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/examples/sample.mcp.json",
+   "content": "x"
+  },
+  "platform": "posix"
  }
 ]

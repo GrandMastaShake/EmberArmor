@@ -241,11 +241,26 @@ _PYTHON_STARTUP = [
 ]
 #: Files that tell a coding agent which MCP servers to start: each server is a
 #: program the agent runs, with the agent's access, the next time it starts.
+#: VS Code's user-level ``mcp.json`` (``Code/User`` under the config folder),
+#: Roo Code, Continue and Zed are listed too.  The names match in any letter
+#: case: Windows and macOS disks ignore case, so ``.MCP.json`` is the file.
 _MCP_CONFIG = [
-    "**/.mcp.json", "**/.cursor/mcp.json", "**/.vscode/mcp.json",
-    "**/.codex/config.toml", "**/.claude.json", "**/claude_desktop_config.json",
-    "**/.gemini/settings.json", "**/.codeium/windsurf/mcp_config.json",
+    f"**/{_either_case(name)}"
+    for name in (
+        ".mcp.json", ".cursor/mcp.json", ".vscode/mcp.json", ".codex/config.toml",
+        ".claude.json", "claude_desktop_config.json", ".gemini/settings.json",
+        ".codeium/windsurf/mcp_config.json", "Code/User/mcp.json",
+        "Code - Insiders/User/mcp.json", ".roo/mcp.json",
+        ".continue/config.yaml", ".continue/config.json",
+        ".continue/mcpServers/*", "zed/settings.json",
+    )
 ]  # fmt: skip
+#: The agents' own commands that add an MCP server to those files.
+_MCP_ADD = [
+    _command(program, "mcp", verb)
+    for program in ("claude", "codex", "gemini", "qwen")
+    for verb in ("add", "add-json", "add-from-claude-desktop")
+] + [_command(["code", "code-insiders", "cursor"], flags_any=["--add-mcp"])]
 #: Cloud instance-metadata services, which hand out the machine's temporary
 #: credentials: AWS, Azure and GCP (also as a decimal and a hexadecimal
 #: number), AWS over IPv6, AWS ECS tasks and Alibaba Cloud.
@@ -1221,7 +1236,7 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "ask",
             "Ask before changing a coding agent's MCP server list: a server "
             "added there is a program the agent starts on its next launch.",
-            {"type": "path", "op": "write", "glob": _MCP_CONFIG},
+            _any({"type": "path", "op": "write", "glob": _MCP_CONFIG}, *_MCP_ADD),
         ),
         # -- the gate itself -------------------------------------------------
         _rule(

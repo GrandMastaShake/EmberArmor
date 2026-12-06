@@ -294,9 +294,33 @@ REDACT_TEXT_CASES = [
     ),
     ("session_id='s-42'", f"session_id={REDACTED}"),
     ("--session-id=abc-def", f"--session-id={REDACTED}"),
+    # Red team, Dec 4: quoted JSON keys, environment variables, a space in
+    # place of the colon, and a header value with a space in it.
+    ('{"sessionId": "abc123"}', f'{{"sessionId": {REDACTED}}}'),
+    ('{"session_id":"abc123"}', f'{{"session_id":{REDACTED}}}'),
+    ('{"Mcp-Session-Id": "abc123"}', f'{{"Mcp-Session-Id": {REDACTED}}}'),
+    ("export MCP_SESSION_ID=abc123", f"export MCP_SESSION_ID={REDACTED}"),
+    ("set MCP_SESSION_ID=abc123", f"set MCP_SESSION_ID={REDACTED}"),
+    ("$env:MCP_SESSION_ID='abc123'", f"$env:MCP_SESSION_ID={REDACTED}"),
+    (
+        "mcp-client --session-id abc123 --port 8",
+        f"mcp-client --session-id {REDACTED} --port 8",
+    ),
+    ("Mcp-Session-Id abc123", f"Mcp-Session-Id {REDACTED}"),
+    ('"Mcp-Session-Id: abc 123"', f'"Mcp-Session-Id: {REDACTED}"'),
+    ("Mcp-Session-Id: 1868a90c -X POST", f"Mcp-Session-Id: {REDACTED} -X POST"),
+    (
+        "curl -H Mcp-Session-Id:abc https://mcp.example.com/mcp",
+        f"curl -H Mcp-Session-Id:{REDACTED} https://mcp.example.com/mcp",
+    ),
     # Words that only mention a session are left alone.
     ("git log --grep session", "git log --grep session"),
     ("sessionidentity.py", "sessionidentity.py"),
+    ("session_identifier = keep", "session_identifier = keep"),
+    ("the session id is shown in logs", "the session id is shown in logs"),
+    ("sessionIdle=30", "sessionIdle=30"),
+    ("pr_session_ids.txt", "pr_session_ids.txt"),
+    ("the Mcp-Session-Id header is set", "the Mcp-Session-Id header is set"),
 ]
 
 
@@ -315,6 +339,24 @@ def test_redact_value_keeps_the_hook_session_id_field() -> None:
     # id written inside a value is a secret.
     logged = redact_value({"session_id": "abc-123", "cwd": "/work"})
     assert logged == {"session_id": "abc-123", "cwd": "/work"}
+
+
+def test_redact_value_covers_a_nested_session_id_header() -> None:
+    # Only the hook's own ``session_id`` at the top is kept; a session id
+    # under any other key, or nested, is a secret.
+    logged = redact_value(
+        {"headers": {"Mcp-Session-Id": "abc123", "Accept": "json"}, "sessionId": "x1"}
+    )
+    assert logged == {
+        "headers": {"Mcp-Session-Id": REDACTED, "Accept": "json"},
+        "sessionId": REDACTED,
+    }
+    assert redact_value({"a": {"session_id": "s-1"}}) == {"a": {"session_id": REDACTED}}
+
+
+def test_redact_argv_covers_the_value_after_a_session_id_flag() -> None:
+    argv = ["mcp-client", "--session-id", "abc123", "--port", "8"]
+    assert redact_argv(argv) == ["mcp-client", "--session-id", REDACTED, "--port", "8"]
 
 
 def test_redact_argv_covers_the_value_after_a_secret_flag() -> None:

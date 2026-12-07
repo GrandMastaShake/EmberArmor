@@ -3524,5 +3524,61 @@
    "content": "x"
   },
   "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @anthropic-ai/claude-code mcp list",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx prettier --write docs/mcp.md",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -c model=o3 exec hi",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "amp mcp list",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "goose session",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "codium --install-extension ms-python.python",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Start-Process claude -ArgumentList @('mcp','list')",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat ~/.config/Cursor/User/mcp.json",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/docs/opencode.json.md",
+   "content": "x"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.kiro/settings/other.json",
+   "content": "x"
+  },
+  "platform": "posix"
  }
 ]

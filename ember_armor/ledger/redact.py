@@ -42,6 +42,10 @@ _SPACE_RE = re.compile(r"(\s+)")
 #: A session id's name: ``sessionId``, ``session_id``, ``Mcp-Session-Id``,
 #: ``MCP_SESSION_ID`` (the ``_`` before ``SESSION`` is no word boundary).
 _SESSION_ID = r"session[-_]?id"
+#: Where a session id's name may start: after anything but a letter or digit,
+#: or glued to a camelCase prefix (``mySessionId``, ``upstreamSessionId``),
+#: which needs the capital ``S`` (``obsession_id`` is not one).
+_NAME_START = r"(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?-i:(?=S)))"
 #: The MCP header's own name, which marks its value even without a colon.
 _MCP_HEADER = r"mcp[-_]session[-_]?id"
 #: A value an earlier pattern already replaced, so a later one leaves it be.
@@ -50,7 +54,12 @@ _DONE = re.escape(REDACTED)
 _SESSION_FLAG_RE = re.compile(rf"(?i)^--?(?:mcp[-_])?{_SESSION_ID}$")
 #: A map key that holds a session id, at any depth but the hook's own
 #: ``session_id`` field at the top.
-_SESSION_KEY_RE = re.compile(rf"(?i)^(?:x[-_])?(?:mcp[-_])?{_SESSION_ID}$")
+_SESSION_KEY_RE = re.compile(
+    rf"(?i)^(?:[A-Za-z0-9]*[-_]|[A-Za-z0-9]*[a-z0-9](?-i:(?=S)))?{_SESSION_ID}$"
+)
+#: An argv item that is the MCP header's name alone (``curl -H
+#: Mcp-Session-Id abc123``): the next item is its value when it holds a digit.
+_HEADER_WORD_RE = re.compile(rf"(?i)^['\"]?(?:x[-_])?{_MCP_HEADER}['\"]?:?$")
 _SHAPES = (
     (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*", re.DOTALL), REDACTED),
     (re.compile(r"(?i)\b(bearer|basic)\s+[\w.~+/=-]{8,}"), rf"\1 {REDACTED}"),
@@ -85,8 +94,18 @@ _SHAPES = (
     ),
     (
         re.compile(
-            rf"(?i)((?<![A-Za-z0-9]){_SESSION_ID}[\"']?\s*[:=]\s*)(?!{_DONE})"
+            rf"(?i)({_NAME_START}{_SESSION_ID}[\"']?\s*[:=]\s*)(?!{_DONE})"
             r"(?:\"[^\"]*\"|'[^']*'|[^\s&,;\"']+)"
+        ),
+        rf"\1{REDACTED}",
+    ),
+    # A quoted name and a quoted value as two arguments of a call:
+    # ``SetEnvironmentVariable("MCP_SESSION_ID", "abc")`` or a header pair
+    # ``("Mcp-Session-Id", "abc")``.
+    (
+        re.compile(
+            rf"(?i)([\"'][\w-]*{_NAME_START}{_SESSION_ID}[\"']\s*,\s*)(?!{_DONE})"
+            r"(?:\"[^\"]*\"|'[^']*')"
         ),
         rf"\1{REDACTED}",
     ),
@@ -288,7 +307,15 @@ def redact_argv(argv: Sequence[str]) -> list[str]:
             out.append(f"-p{REDACTED}")
         else:
             out.append(redact_text(arg))
-        secret_next = _names_secret(arg) or arg in secret_flags
+        secret_next = (
+            _names_secret(arg)
+            or arg in secret_flags
+            or (
+                bool(_HEADER_WORD_RE.match(arg))
+                and index + 1 < len(argv)
+                and any(char.isdigit() for char in argv[index + 1])
+            )
+        )
     return out
 
 
@@ -301,6 +328,17 @@ def _secret_key(key: str, depth: int) -> bool:
     if _KEY_RE.search(key):
         return True
     return bool(_SESSION_KEY_RE.match(key)) and not (depth == 0 and key == "session_id")
+
+
+def _secret_pair(items: Sequence[Any], depth: int) -> bool:
+    """True for a ``[name, value]`` pair whose name marks a secret.
+
+    Headers are often a list of pairs (``[["Mcp-Session-Id", "abc"]]``); the
+    name is a value there, not a key, so the key rule never sees it.
+    """
+    if len(items) != 2 or not isinstance(items[0], str):
+        return False
+    return _secret_key(items[0], depth + 1)
 
 
 def redact_value(value: Any, depth: int = 0, *, secret: bool = False) -> Any:
@@ -319,6 +357,8 @@ def redact_value(value: Any, depth: int = 0, *, secret: bool = False) -> Any:
                 for key, item in list(value.items())[:MAX_ITEMS]
             }
         items = value[:MAX_ITEMS]
+        if _secret_pair(items, depth):
+            return [redact_value(items[0], depth + 1), REDACTED]
         return [redact_value(item, depth + 1, secret=secret) for item in items]
     if secret:
         return REDACTED

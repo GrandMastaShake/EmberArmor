@@ -7,7 +7,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 - Rules: 50 (ask 47, deny 2, warn 1)
 - Areas: cloud 10, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 11
-- Corpus: 955 must-flag, 793 must-not-flag entries
+- Corpus: 984 must-flag, 803 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -175,7 +175,7 @@ Fixed: no exception can drop the rule.
 | builtin.system.disk | ask | bcdedit, blkdiscard, clear-disk, dd, diskpart +25 | Bash 6, PowerShell 9 | bash 6, powershell 9 | 7 | 0 |  |
 | builtin.system.firewall-off | ask | ip6tables, iptables, netsh, nft, pfctl +4 | Bash 12, PowerShell 6 | bash 12, powershell 6 | 8 | 0 |  |
 | builtin.system.login-files | ask | path:delete, path:write | Bash 4, Edit 2, PowerShell 2, Write 4 | bash 4, powershell 2 | - | 0 |  |
-| builtin.system.mcp-config | ask | claude, code, code-insiders, codex, cursor +3 | Bash 9, Edit 1, PowerShell 4, Write 13 | bash 9, powershell 4 | 5 | 0 |  |
+| builtin.system.mcp-config | ask | amp, bunx, claude, claude-code, code +20 | Bash 21, Edit 1, PowerShell 7, Write 27 | bash 21, cmd 1, powershell 7 | 10 | 0 |  |
 | builtin.system.python-startup | ask | path:write | Bash 3, PowerShell 1, Write 2 | bash 3, powershell 1 | - | 0 |  |
 | builtin.system.registry-defences | ask | new-item, new-itemproperty, reg, set-itemproperty | Bash 1, PowerShell 3 | bash 1, powershell 3 | 4 | 0 |  |
 | builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 37 | 0 |  |

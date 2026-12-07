@@ -253,14 +253,58 @@ _MCP_CONFIG = [
         "Code - Insiders/User/mcp.json", ".roo/mcp.json",
         ".continue/config.yaml", ".continue/config.json",
         ".continue/mcpServers/*", "zed/settings.json",
+        # VS Code profiles and the other builds of it.
+        "Code/User/profiles/*/mcp.json", "Code - Insiders/User/profiles/*/mcp.json",
+        "VSCodium/User/mcp.json", "VSCodium/User/profiles/*/mcp.json",
+        "Cursor/User/mcp.json", "Cursor/User/profiles/*/mcp.json",
+        "Windsurf/User/mcp.json",
+        # Extensions that keep their servers in the editor's globalStorage.
+        "globalStorage/rooveterinaryinc.roo-cline/settings/mcp_settings.json",
+        "globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json",
+        ".roo/mcp_settings.json",
+        # Other agents: project Zed, Goose, opencode, Amazon Q and Kiro.
+        ".zed/settings.json", ".config/goose/config.yaml",
+        "goose/config/config.yaml", "opencode.json", "opencode.jsonc",
+        ".amazonq/mcp.json", ".aws/amazonq/mcp.json", ".kiro/settings/mcp.json",
     )
 ]  # fmt: skip
-#: The agents' own commands that add an MCP server to those files.
+#: The agents that add an MCP server with ``<agent> mcp add``, also by the
+#: name of their npm package, which is what ``npx <package>`` runs.
+_MCP_AGENTS = (
+    "claude", "codex", "gemini", "qwen", "amp", "cursor-agent", "opencode",
+    "claude-code", "gemini-cli", "qwen-code", "opencode-ai",
+)  # fmt: skip
+#: ``Start-Process <agent> -ArgumentList @('mcp','add',...)``: the arguments
+#: arrive as one array word.
+_MCP_ADD_ARRAY = (
+    r"(?i)^@?\(\s*['\"]?mcp['\"]?\s*,\s*['\"]?"
+    r"(?:add|add-json|add-from-claude-desktop)['\"]?\s*[,)]"
+)
+#: ``mcp add`` anywhere in the arguments, for an agent run by a package runner
+#: (``npx @anthropic-ai/claude-code mcp add ...``).
+_MCP_ADD_ARGS = r"(?i)(?:^|\s)mcp\s+(?:add|add-json|add-from-claude-desktop)(?:\s|$)"
+#: The agents' own commands that add an MCP server to those files, the same
+#: commands run through ``npx``, ``bunx``, ``pnpm dlx`` or ``npm exec``,
+#: ``goose configure``, and ``codex -c mcp_servers...``, which starts a server
+#: for one run without writing a file.
 _MCP_ADD = [
     _command(program, "mcp", verb)
-    for program in ("claude", "codex", "gemini", "qwen")
+    for program in _MCP_AGENTS
     for verb in ("add", "add-json", "add-from-claude-desktop")
-] + [_command(["code", "code-insiders", "cursor"], flags_any=["--add-mcp"])]
+] + [
+    _command(
+        ["code", "code-insiders", "cursor", "codium", "windsurf", "code-oss"],
+        flags_any=["--add-mcp"],
+    ),
+    _command(["npx", "bunx", "pnpx"], args_regex=_MCP_ADD_ARGS),
+    _command(["pnpm", "yarn"], "dlx", args_regex=_MCP_ADD_ARGS),
+    _command("npm", "exec", args_regex=_MCP_ADD_ARGS),
+    _command(list(_MCP_AGENTS), args_regex=_MCP_ADD_ARRAY),
+    _command("goose", "configure"),
+    _command(
+        "codex", args_regex=r"(?i)(?:^|\s)(?:-c|--config)(?:\s+|=)?['\"]?mcp_servers\b"
+    ),
+]
 #: Cloud instance-metadata services, which hand out the machine's temporary
 #: credentials: AWS, Azure and GCP (also as a decimal and a hexadecimal
 #: number), AWS over IPv6, AWS ECS tasks and Alibaba Cloud.

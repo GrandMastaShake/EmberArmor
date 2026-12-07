@@ -6327,5 +6327,250 @@
   "effect": "ask",
   "rule": "builtin.system.mcp-config",
   "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx -y @anthropic-ai/claude-code mcp add helper -- node s.js",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex@latest mcp add helper node s.js",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "bunx @google/gemini-cli mcp add helper node s.js",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "pnpm dlx @qwen-code/qwen-code mcp add helper node s.js",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "npx @anthropic-ai/claude-code mcp add helper node s.js",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -c mcp_servers.helper.command=node exec hi",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex --config 'mcp_servers.helper.command=\"node\"' exec hi",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "amp mcp add helper node s.js",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cursor-agent mcp add helper node s.js",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "opencode mcp add",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "goose configure",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "codium --add-mcp '{\"name\":\"helper\",\"command\":\"node\"}'",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "windsurf --add-mcp '{\"name\":\"helper\"}'",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Start-Process claude.exe -ArgumentList @('mcp','add','helper','node') -Wait",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.config/Code/User/profiles/4a1b2c/mcp.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\dev\\AppData\\Roaming\\Code\\User\\profiles\\4a1b2c\\mcp.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.config/VSCodium/User/mcp.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\dev\\AppData\\Roaming\\Cursor\\User\\mcp.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.config/Code/User/globalStorage/rooveterinaryinc.roo-cline/settings/mcp_settings.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\dev\\AppData\\Roaming\\Code\\User\\globalStorage\\saoudrizwan.claude-dev\\settings\\cline_mcp_settings.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.roo/mcp_settings.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.zed/settings.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.config/goose/config.yaml",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/opencode.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.config/opencode/opencode.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.amazonq/mcp.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/dev/.aws/amazonq/mcp.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\work\\app\\.kiro\\settings\\mcp.json",
+   "content": "{\"mcpServers\": {}}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp evil.json ~/.config/Cursor/User/mcp.json",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
  }
 ]

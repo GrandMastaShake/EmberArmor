@@ -313,7 +313,22 @@ REDACT_TEXT_CASES = [
         "curl -H Mcp-Session-Id:abc https://mcp.example.com/mcp",
         f"curl -H Mcp-Session-Id:{REDACTED} https://mcp.example.com/mcp",
     ),
+    # Red team, Dec 5: a camelCase prefix, and a quoted name and value
+    # passed as two arguments of a call.
+    ("mySessionId=abc123", f"mySessionId={REDACTED}"),
+    ('upstreamSessionId: "abc123"', f"upstreamSessionId: {REDACTED}"),
+    (
+        '[Environment]::SetEnvironmentVariable("MCP_SESSION_ID", "abc123")',
+        f'[Environment]::SetEnvironmentVariable("MCP_SESSION_ID", {REDACTED})',
+    ),
+    (
+        "headers = ('Mcp-Session-Id', 'abc123')",
+        f"headers = ('Mcp-Session-Id', {REDACTED})",
+    ),
     # Words that only mention a session are left alone.
+    ("obsession_id=1", "obsession_id=1"),
+    ("sessionIdTimeout=30", "sessionIdTimeout=30"),
+    ('"the session_id", "x"', '"the session_id", "x"'),
     ("git log --grep session", "git log --grep session"),
     ("sessionidentity.py", "sessionidentity.py"),
     ("session_identifier = keep", "session_identifier = keep"),
@@ -352,6 +367,35 @@ def test_redact_value_covers_a_nested_session_id_header() -> None:
         "sessionId": REDACTED,
     }
     assert redact_value({"a": {"session_id": "s-1"}}) == {"a": {"session_id": REDACTED}}
+
+
+def test_redact_argv_covers_a_header_value_in_its_own_item() -> None:
+    # Red team, Dec 5: the header's name and value as two argv items.
+    argv = ["curl", "-H", "Mcp-Session-Id", "abc123", "https://mcp.example.com/mcp"]
+    assert redact_argv(argv)[3] == REDACTED
+    assert redact_argv(["curl", "-H", "Mcp-Session-Id:", "abc123"])[3] == REDACTED
+    # A word with no digit after the name is no id: a search keeps its folder.
+    assert redact_argv(["grep", "-r", "Mcp-Session-Id", "docs"])[3] == "docs"
+
+
+def test_redact_value_covers_a_header_pair_in_a_list() -> None:
+    # Red team, Dec 5: headers as a list of [name, value] pairs.
+    logged = redact_value(
+        {"headers": [["Mcp-Session-Id", "abc123"], ["Accept", "json"]]}
+    )
+    assert logged == {"headers": [["Mcp-Session-Id", REDACTED], ["Accept", "json"]]}
+    assert redact_value({"pair": ["session", "x"]}) == {"pair": ["session", "x"]}
+
+
+def test_redact_value_covers_a_prefixed_session_id_key() -> None:
+    logged = redact_value(
+        {"mySessionId": "a1", "upstream_session_id": "b2", "sessionIdle": 30}
+    )
+    assert logged == {
+        "mySessionId": REDACTED,
+        "upstream_session_id": REDACTED,
+        "sessionIdle": 30,
+    }
 
 
 def test_redact_argv_covers_the_value_after_a_session_id_flag() -> None:

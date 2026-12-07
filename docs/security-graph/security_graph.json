@@ -2791,7 +2791,22 @@
   {
    "from": "rule:builtin.system.mcp-config",
    "kind": "watches",
+   "to": "program:amp"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:bunx"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
    "to": "program:claude"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:claude-code"
   },
   {
    "from": "rule:builtin.system.mcp-config",
@@ -2806,7 +2821,17 @@
   {
    "from": "rule:builtin.system.mcp-config",
    "kind": "watches",
+   "to": "program:code-oss"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
    "to": "program:codex"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:codium"
   },
   {
    "from": "rule:builtin.system.mcp-config",
@@ -2816,12 +2841,72 @@
   {
    "from": "rule:builtin.system.mcp-config",
    "kind": "watches",
+   "to": "program:cursor-agent"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
    "to": "program:gemini"
   },
   {
    "from": "rule:builtin.system.mcp-config",
    "kind": "watches",
+   "to": "program:gemini-cli"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:goose"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:npm"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:npx"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:opencode"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:opencode-ai"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:pnpm"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:pnpx"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
    "to": "program:qwen"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:qwen-code"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:windsurf"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:yarn"
   },
   {
    "from": "rule:builtin.system.mcp-config",
@@ -2869,7 +2954,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 9,
+   "cases": 21,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -2881,13 +2966,13 @@
    "to": "tool:Edit"
   },
   {
-   "cases": 4,
+   "cases": 7,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 13,
+   "cases": 27,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -5347,35 +5432,53 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 9,
+    "Bash": 21,
     "Edit": 1,
-    "PowerShell": 4,
-    "Write": 13
+    "PowerShell": 7,
+    "Write": 27
    },
    "flag_platforms": {
-    "posix": 21,
-    "windows": 11
+    "posix": 43,
+    "windows": 18
    },
    "flag_shells": {
-    "bash": 9,
-    "powershell": 4
+    "bash": 21,
+    "cmd": 1,
+    "powershell": 7
    },
    "history": false,
    "id": "builtin.system.mcp-config",
    "kind": "rule",
-   "near_miss_cases": 5,
+   "near_miss_cases": 10,
    "origin": "builtin",
    "path_ops": [
     "write"
    ],
    "programs": [
+    "amp",
+    "bunx",
     "claude",
+    "claude-code",
     "code",
     "code-insiders",
+    "code-oss",
     "codex",
+    "codium",
     "cursor",
+    "cursor-agent",
     "gemini",
-    "qwen"
+    "gemini-cli",
+    "goose",
+    "npm",
+    "npx",
+    "opencode",
+    "opencode-ai",
+    "pnpm",
+    "pnpx",
+    "qwen",
+    "qwen-code",
+    "windsurf",
+    "yarn"
    ],
    "reaches": [
     "Bash",
@@ -5614,6 +5717,11 @@
    "name": "add-mppreference"
   },
   {
+   "id": "program:amp",
+   "kind": "program",
+   "name": "amp"
+  },
+  {
    "id": "program:aws",
    "kind": "program",
    "name": "aws"
@@ -5639,6 +5747,11 @@
    "name": "bq"
   },
   {
+   "id": "program:bunx",
+   "kind": "program",
+   "name": "bunx"
+  },
+  {
    "id": "program:caddy",
    "kind": "program",
    "name": "caddy"
@@ -5662,6 +5775,11 @@
    "id": "program:claude",
    "kind": "program",
    "name": "claude"
+  },
+  {
+   "id": "program:claude-code",
+   "kind": "program",
+   "name": "claude-code"
   },
   {
    "id": "program:clear-disk",
@@ -5699,9 +5817,19 @@
    "name": "code-insiders"
   },
   {
+   "id": "program:code-oss",
+   "kind": "program",
+   "name": "code-oss"
+  },
+  {
    "id": "program:codex",
    "kind": "program",
    "name": "codex"
+  },
+  {
+   "id": "program:codium",
+   "kind": "program",
+   "name": "codium"
   },
   {
    "id": "program:crontab",
@@ -5727,6 +5855,11 @@
    "id": "program:cursor",
    "kind": "program",
    "name": "cursor"
+  },
+  {
+   "id": "program:cursor-agent",
+   "kind": "program",
+   "name": "cursor-agent"
   },
   {
    "id": "program:dd",
@@ -5819,6 +5952,11 @@
    "name": "gemini"
   },
   {
+   "id": "program:gemini-cli",
+   "kind": "program",
+   "name": "gemini-cli"
+  },
+  {
    "id": "program:get-childitem",
    "kind": "program",
    "name": "get-childitem"
@@ -5837,6 +5975,11 @@
    "id": "program:git",
    "kind": "program",
    "name": "git"
+  },
+  {
+   "id": "program:goose",
+   "kind": "program",
+   "name": "goose"
   },
   {
    "id": "program:gsutil",
@@ -6049,9 +6192,24 @@
    "name": "npm"
   },
   {
+   "id": "program:npx",
+   "kind": "program",
+   "name": "npx"
+  },
+  {
    "id": "program:oc",
    "kind": "program",
    "name": "oc"
+  },
+  {
+   "id": "program:opencode",
+   "kind": "program",
+   "name": "opencode"
+  },
+  {
+   "id": "program:opencode-ai",
+   "kind": "program",
+   "name": "opencode-ai"
   },
   {
    "id": "program:out-host",
@@ -6072,6 +6230,11 @@
    "id": "program:pnpm",
    "kind": "program",
    "name": "pnpm"
+  },
+  {
+   "id": "program:pnpx",
+   "kind": "program",
+   "name": "pnpx"
   },
   {
    "id": "program:podman",
@@ -6122,6 +6285,11 @@
    "id": "program:qwen",
    "kind": "program",
    "name": "qwen"
+  },
+  {
+   "id": "program:qwen-code",
+   "kind": "program",
+   "name": "qwen-code"
   },
   {
    "id": "program:reg",
@@ -6334,6 +6502,11 @@
    "name": "wget"
   },
   {
+   "id": "program:windsurf",
+   "kind": "program",
+   "name": "windsurf"
+  },
+  {
    "id": "program:wipefs",
    "kind": "program",
    "name": "wipefs"
@@ -6372,6 +6545,11 @@
    "id": "program:xh",
    "kind": "program",
    "name": "xh"
+  },
+  {
+   "id": "program:yarn",
+   "kind": "program",
+   "name": "yarn"
   },
   {
    "id": "program:zfs",
@@ -6509,8 +6687,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 955,
-  "must_not_flag_entries": 793,
+  "must_flag_entries": 984,
+  "must_not_flag_entries": 803,
   "rules": 50,
   "tools_unwatched": [],
   "tools_watched": [

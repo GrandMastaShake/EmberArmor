@@ -263,6 +263,12 @@ def test_secret_shaped_values_are_replaced(secret: str) -> None:
 
 REDACT_TEXT_CASES = [
     ("API_KEY=hunter2hunter2", f"API_KEY={REDACTED}"),
+    # Red team, Dec 7: the ``=>`` of Ruby, Perl and PHP kept the value.
+    ('password => "hunter2xyz"', f"password => {REDACTED}"),
+    ("api_key=>abc123def456", f"api_key=>{REDACTED}"),
+    ("session_id => 'abc123def456'", f"session_id => {REDACTED}"),
+    ("Mcp-Session-Id => abc123", f"Mcp-Session-Id => {REDACTED}"),
+    ("color => blue", "color => blue"),
     ("--password=hunter2", f"--password={REDACTED}"),
     ('token: "abc def"', f"token: {REDACTED}"),
     ("Authorization: Bearer abc.def-123456", f"Authorization: {REDACTED}"),
@@ -385,6 +391,42 @@ def test_redact_value_covers_a_header_pair_in_a_list() -> None:
     )
     assert logged == {"headers": [["Mcp-Session-Id", REDACTED], ["Accept", "json"]]}
     assert redact_value({"pair": ["session", "x"]}) == {"pair": ["session", "x"]}
+
+
+def test_redact_value_covers_name_and_value_entries() -> None:
+    # Red team, Dec 7: headers as name and value objects (HAR files, HTTP
+    # clients), Postman's ``key`` and container environments.
+    logged = redact_value(
+        {
+            "headers": [
+                {"name": "Mcp-Session-Id", "value": "abc123"},
+                {"name": "X-Api-Key", "value": "abc123"},
+                {"Name": "Cookie", "Value": ["a", "b"]},
+                {"name": "Accept", "value": "json"},
+            ],
+            "env": [{"name": "API_TOKEN", "value": "abc"}],
+        }
+    )
+    assert logged == {
+        "headers": [
+            {"name": "Mcp-Session-Id", "value": REDACTED},
+            {"name": "X-Api-Key", "value": REDACTED},
+            {"Name": "Cookie", "Value": [REDACTED, REDACTED]},
+            {"name": "Accept", "value": "json"},
+        ],
+        "env": [{"name": "API_TOKEN", "value": REDACTED}],
+    }
+    assert redact_value({"header": "x-session-id", "value": "a1"}) == {
+        "header": "x-session-id",
+        "value": REDACTED,
+    }
+    # A name with no value field, or a plain name, keeps everything.
+    plain = {"name": "password", "description": "Your password"}
+    assert redact_value(plain) == plain
+    assert redact_value({"name": "color", "value": "blue"}) == {
+        "name": "color",
+        "value": "blue",
+    }
 
 
 def test_redact_value_covers_a_prefixed_session_id_key() -> None:

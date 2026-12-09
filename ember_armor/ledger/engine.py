@@ -44,6 +44,7 @@ from ember_armor.ledger.paths import (
     may_match,
     normalize,
     resolve_pattern,
+    tree_reaches,
 )
 from ember_armor.ledger.shell import SimpleCommand, program_name
 from ember_armor.ledger.shell.argv import has_flag, operand_positions, operands
@@ -426,8 +427,16 @@ def _path_holds(pred: PathPred, base: str | None, facts: Facts) -> bool:
         ):
             return False
         # An operand the shell still has to expand may name a matching file.
-        return not globs or any(
+        if not globs or any(
             may_match(path.path, glob, windows=windows) for glob in globs
+        ):
+            return True
+        # A folder filled with unknown files (an unpacked archive, a clone)
+        # may hold a matching file.
+        return (
+            path.op == "write"
+            and path.recursive
+            and any(tree_reaches(path.path, glob, windows=windows) for glob in globs)
         )
 
     return any(matches(path) for path in facts.paths)

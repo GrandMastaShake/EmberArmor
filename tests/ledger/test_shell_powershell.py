@@ -320,6 +320,38 @@ def test_cmd_argument_vectors(command: str, expected: list[list[str]]) -> None:
     assert argvs(command, "cmd") == expected
 
 
+#: ``start`` runs the command after its title and switches; a quoted word
+#: that is not empty is also read as the program, in case it is one.
+START_CASES = [
+    ('start "" claude mcp add x', [["claude", "mcp", "add", "x"]]),
+    ("start /b /wait claude x", [["claude", "x"]]),
+    ('start "t" /min claude x', [["claude", "x"], ["t", "/min", "claude", "x"]]),
+    ('start /affinity 3 /node 1 "" git x', [["git", "x"]]),
+    ('start "" start "" claude x', [["claude", "x"]]),
+    ("start", []),
+    ('start ""', []),
+    ("start https://example.com", [["https://example.com"]]),
+]
+
+
+@pytest.mark.parametrize(("command", "expected"), START_CASES)
+def test_cmd_start_runs_its_command(command: str, expected: list[list[str]]) -> None:
+    found = argvs(command, "cmd")
+    assert found[0][0] == "start"
+    assert found[1:] == expected
+
+
+def test_cmd_start_directory_is_where_the_command_starts() -> None:
+    result = parse_shell('start /d C:\\work "" del x & start /dD:\\y del z', "cmd")
+    started = [(c.argv, c.chdir) for c in result.commands if c.argv[0] == "del"]
+    assert started == [(("del", "x"), ("C:\\work",)), (("del", "z"), ("D:\\y",))]
+
+
+def test_cmd_start_follows_a_started_shell() -> None:
+    result = parse_shell('start "" cmd /c "rd /s /q build"', "cmd")
+    assert ["rd", "/s", "/q", "build"] in [list(c.argv) for c in result.commands]
+
+
 def test_cmd_redirections_and_variables() -> None:
     result = parse_shell("type a.txt > b.txt 2>&1 & del x > nul", "cmd")
     found = [(r.op, r.target) for c in result.commands for r in c.redirects]

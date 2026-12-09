@@ -33,6 +33,10 @@ _TOKEN_RE = re.compile(
     re.VERBOSE | re.DOTALL,
 )
 _IF_TESTS = frozenset({"exist", "errorlevel", "defined"})
+#: ``start`` switches that take the next word as their value.
+_START_VALUES = frozenset({"/d", "/affinity", "/node"})
+#: How many ``start start ...`` are followed before giving up.
+_MAX_STARTS = 8
 #: ``cd..``, ``cd\`` and ``cd/d dir``: cmd.exe needs no blank after ``cd``.
 _GLUED_CD_RE = re.compile(r"(cd|chdir)([.\\/].*)", re.IGNORECASE | re.DOTALL)
 
@@ -63,6 +67,52 @@ def _strip_prefixes(argv: list[str]) -> tuple[list[str], bool]:
     return argv, conditional
 
 
+def _started(
+    argv: list[str], quoted: list[bool]
+) -> list[tuple[list[str], tuple[str, ...]]]:
+    """The commands ``start [title] [/switches] command`` may launch.
+
+    cmd.exe takes the first double-quoted word of ``start`` as the window
+    title, so ``start "" claude`` runs ``claude``.  A quoted word that is not
+    empty could also be the program itself, so both readings are returned.
+    Each reading comes with the directories ``start /d dir`` starts it in.
+    *quoted* says, for each word of *argv*, whether it began with a quote.
+    """
+    readings: list[tuple[list[str], tuple[str, ...]]] = []
+    pending: list[tuple[list[str], list[bool], tuple[str, ...]]] = [(argv, quoted, ())]
+    for _ in range(_MAX_STARTS):
+        if not pending:
+            break
+        words, marks, chdir = pending.pop()
+        if words[0].lower() != "start":
+            readings.append((words, chdir))
+            continue
+        i, titled = 1, False
+        while i < len(words):
+            flag = words[i].lower()
+            if marks[i] and not titled:
+                titled = True
+                if words[i]:
+                    # A quoted program and no title: cmd would show it as
+                    # the title, but it is read as a program too.
+                    pending.append((words[i:], marks[i:], chdir))
+                i += 1
+            elif flag in _START_VALUES:
+                if flag == "/d" and i + 1 < len(words):
+                    chdir = (*chdir, words[i + 1])
+                i += 2
+            elif flag.startswith("/d") and len(flag) > 2:
+                chdir = (*chdir, words[i][2:])
+                i += 1
+            elif flag.startswith("/"):
+                i += 1
+            else:
+                break
+        if i < len(words):
+            pending.append((words[i:], marks[i:], chdir))
+    return readings
+
+
 class _Cmd:
     """Collects the commands of one ``cmd.exe`` line.
 
@@ -77,6 +127,7 @@ class _Cmd:
         self.out = ParseResult()
         self.guards = Guards(self.out)
         self.argv: list[str] = []
+        self.quoted: list[bool] = []
         self.redirects: list[Redirect] = []
         self.in_for_header = False
         self.for_output = False
@@ -84,8 +135,8 @@ class _Cmd:
 
     def finish(self) -> None:
         """Close the command read so far."""
-        argv, redirects = self.argv, tuple(self.redirects)
-        self.argv, self.redirects = [], []
+        argv, redirects, quoted = self.argv, tuple(self.redirects), self.quoted
+        self.argv, self.redirects, self.quoted = [], [], []
         lowered = [arg.lower() for arg in argv]
         loop = False
         if lowered[:1] == ["for"] or self.in_for_header:
@@ -113,13 +164,26 @@ class _Cmd:
         if command and (glued := _GLUED_CD_RE.fullmatch(command[0])):
             command = [glued.group(1), glued.group(2), *command[1:]]
         self.out.commands.append(SimpleCommand(tuple(command), "cmd", redirects))
+        self._inspect(command, ())
+        if command and command[0].lower() == "start":
+            # ``start [title] [/switches] command``: the launched command runs
+            # too.  *command* is a tail of the words read, so are its marks.
+            marks = quoted[len(quoted) - len(command) :]
+            for started, chdir in _started(command, marks):
+                self.out.commands.append(
+                    SimpleCommand(tuple(started), "cmd", chdir=chdir)
+                )
+                self._inspect(started, chdir)
+
+    def _inspect(self, command: list[str], chdir: tuple[str, ...]) -> None:
+        """Note a variable program and follow a shell started with a script."""
         if command and command[0].startswith(("%", "!")):
             self.out.dynamic.append(Dynamic("variable_command", command[0][:200]))
         found = nested.inspect(command)
         if found is not None and found.kind == "script":
             inner = self.recurse(found.script, found.shell, self.depth + 1)
-            chdir = (found.chdir,) if found.chdir else ()
-            self.out.merge(inner, chdir, starter="cmd")
+            here = (*chdir, found.chdir) if found.chdir else chdir
+            self.out.merge(inner, here, starter="cmd")
 
     def operator(self, op: str) -> None:
         """Close the command in front of *op* and note what *op* joins."""
@@ -156,6 +220,7 @@ def parse_cmd(text: str, depth: int, recurse: Recurse) -> ParseResult:
             word = _unquote(match.group())
             if pending is None:
                 state.argv.append(word)
+                state.quoted.append(match.group().startswith('"'))
             elif word.lower() != "nul":
                 state.redirects.append(Redirect(pending, word))
             pending = None

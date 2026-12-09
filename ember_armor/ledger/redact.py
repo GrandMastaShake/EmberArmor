@@ -1,7 +1,8 @@
 """Replace secret-shaped values before anything is written to the audit log.
 
 Redaction is a best effort on text the gate did not write.  It knows common
-names (``password``, ``token``, ``api_key``, ``cookie``), common shapes
+names (``password``, ``token``, ``api_key``, ``cookie``), also as XML
+elements (``<password>x</password>``) and in name and value entries, common shapes
 (bearer tokens, key prefixes, MCP session ids, long mixed or hexadecimal
 strings) and the
 flags a few programs take their secrets on (``docker login -p``,
@@ -37,9 +38,11 @@ _NAMES = (
 _KEY_RE = re.compile(_NAMES, re.IGNORECASE)
 _VALUE = r"(?:(?:bearer|basic)\s+)?(\"[^\"]*\"|'[^']*'|\S+)"
 #: What joins a name to its value: ``=``, ``:``, the ``=>`` of Ruby, Perl
-#: and PHP (``password => "x"``) or the ``:=`` of Go and make, the two-letter
-#: ones tried first so their ``>`` or ``=`` is never taken for the value.
-_JOIN = r"(?:=>|:=|[=:])"
+#: and PHP (``password => "x"``), the ``:=`` of Go and make, and the arrows
+#: ``==>``, ``->`` and ``<=``; the longer ones are tried first so their ``>``
+#: or ``=`` is never taken for the value.  A second ``=`` or ``>`` standing
+#: alone after it (``password = > x``, ``password : = x``) is part of it too.
+_JOIN = r"(?:==>|=>|->|<=|:=|[=:])(?:\s*[=>](?=\s))?"
 #: The end of a quoted name: ``"password": "x"`` (JSON), ``'api_key' =>``,
 #: ``$cfg["password"] =`` and ``cfg[password] =``.
 _NAME_END = r"""(?:["']\]?|\])?"""
@@ -50,15 +53,21 @@ _ASSIGNMENT_RE = re.compile(
     rf"(?i)((?:{_NAMES})[\w.-]*+{_NAME_END}\s*{_JOIN}\s*(?:\[\s*)?){_VALUE}"
 )
 _SPACE_RE = re.compile(r"(\s+)")
+#: The ``-`` or ``_`` inside a name, also as ``%5F`` in a URL's query.
+_DASH = r"(?:[-_]|%5f)"
 #: A session id's name: ``sessionId``, ``session_id``, ``Mcp-Session-Id``,
-#: ``MCP_SESSION_ID`` (the ``_`` before ``SESSION`` is no word boundary).
-_SESSION_ID = r"session[-_]?id"
+#: ``MCP_SESSION_ID`` (the ``_`` before ``SESSION`` is no word boundary),
+#: ``session%5Fid`` in a URL.
+_SESSION_ID = rf"session{_DASH}?id"
 #: Where a session id's name may start: after anything but a letter or digit,
 #: or glued to a camelCase prefix (``mySessionId``, ``upstreamSessionId``),
 #: which needs the capital ``S`` (``obsession_id`` is not one).
 _NAME_START = r"(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?-i:(?=S)))"
 #: The MCP header's own name, which marks its value even without a colon.
-_MCP_HEADER = r"mcp[-_]session[-_]?id"
+_MCP_HEADER = rf"mcp{_DASH}session{_DASH}?id"
+#: A name that holds an MCP session id: a session id's name, or
+#: ``mcp_session`` alone (``MCP_SESSION=abc``).
+_SESSION_NAME = rf"(?:{_SESSION_ID}|mcp{_DASH}session)"
 #: A value an earlier pattern already replaced, so a later one leaves it be.
 _DONE = re.escape(REDACTED)
 #: A flag whose value is a session id (``--session-id abc``).
@@ -105,7 +114,7 @@ _SHAPES = (
     ),
     (
         re.compile(
-            rf"(?i)({_NAME_START}{_SESSION_ID}[\"']?\s*{_JOIN}\s*)(?!{_DONE})"
+            rf"(?i)({_NAME_START}{_SESSION_NAME}[\"']?\s*{_JOIN}\s*)(?!{_DONE})"
             r"(?:\"[^\"]*\"|'[^']*'|[^\s&,;\"']+)"
         ),
         rf"\1{REDACTED}",
@@ -120,6 +129,19 @@ _SHAPES = (
         ),
         rf"\1{REDACTED}",
     ),
+)
+#: An XML or HTML element named like a secret (``<password>x</password>``,
+#: ``<api_key type="t">x``): its text up to the next tag.  Attributes are
+#: ``name="value"`` pairs, so ``cat <password.txt >out`` is no element.
+_ELEMENT_RE = re.compile(
+    rf"(?i)(<[\w:-]*?(?:{_NAMES}|{_NAME_START}{_SESSION_NAME})[\w:-]*+"
+    r"""(?:\s+[\w:.-]+\s*=\s*(?:"[^"<>]*"|'[^'<>]*'))*>\s*)[^<\s][^<]*"""
+)
+#: A ``value`` attribute after a ``key`` or ``name`` attribute that names a
+#: secret: .NET ``<add key="ApiKey" value="x"/>`` and the like.
+_ATTRIBUTE_ENTRY_RE = re.compile(
+    rf"""(?i)((?<![\w-])(?:key|name)\s*=\s*(["'])[^"'<>]*?(?:{_NAMES})[^"'<>]*\2"""
+    r"""\s+value\s*=\s*)(?:"[^"]*"|'[^']*')"""
 )
 _LONG_TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{32,}")
 _MIN_MIXED = 6
@@ -290,7 +312,9 @@ def redact_text(text: str, limit: int = MAX_TEXT) -> str:
     cannot make the patterns slow; everything past *limit* is cut anyway.
     """
     text = _embedded_passwords(text[: 8 * limit])
+    text = _ATTRIBUTE_ENTRY_RE.sub(rf"\1{REDACTED}", text)
     text = _ASSIGNMENT_RE.sub(rf"\1{REDACTED}", text)
+    text = _ELEMENT_RE.sub(rf"\1{REDACTED}", text)
     text = _flag_values(text)
     for pattern, replacement in _SHAPES:
         text = pattern.sub(replacement, text)
@@ -354,10 +378,11 @@ def _secret_pair(items: Sequence[Any], depth: int) -> bool:
 
 #: Fields that name an entry in a list of name and value objects: HAR and
 #: HTTP client headers (``{"name": "X-Api-Key", "value": "..."}``), Postman
-#: (``"key"``) and container environments (``{"name": "API_TOKEN", ...}``).
-_ENTRY_NAMES = frozenset({"name", "key", "header"})
+#: (``"key"``), container environments (``{"name": "API_TOKEN", ...}``) and
+#: form fields and settings lists (``"field"``, ``"id"``, ``"label"``).
+_ENTRY_NAMES = frozenset({"name", "key", "header", "field", "id", "label"})
 #: Fields that hold that entry's value.
-_ENTRY_VALUES = frozenset({"value", "values"})
+_ENTRY_VALUES = frozenset({"value", "values", "val", "data"})
 
 
 def _secret_entry(entry: Mapping[Any, Any], depth: int) -> bool:

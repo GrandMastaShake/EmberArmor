@@ -3494,7 +3494,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 24,
+   "cases": 28,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -3506,13 +3506,13 @@
    "to": "tool:Edit"
   },
   {
-   "cases": 7,
+   "cases": 12,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 29,
+   "cases": 31,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -3659,7 +3659,7 @@
    "to": "tool:Bash"
   },
   {
-   "cases": 2,
+   "cases": 6,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -4134,6 +4134,12 @@
    "from": "rule:builtin.git.config-program",
    "kind": "overlaps",
    "to": "rule:builtin.system.login-files"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "overlaps",
+   "to": "rule:builtin.system.mcp-config"
   },
   {
    "from": "guard:honeytoken-tripwire",
@@ -5086,7 +5092,7 @@
    "history": false,
    "id": "builtin.gate.rules",
    "kind": "rule",
-   "near_miss_cases": 19,
+   "near_miss_cases": 20,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6078,16 +6084,17 @@
    "exceptable": true,
    "flag_cases": {
     "Bash": 13,
-    "PowerShell": 2,
+    "PowerShell": 6,
     "Write": 7
    },
    "flag_platforms": {
     "posix": 14,
-    "windows": 8
+    "windows": 12
    },
    "flag_shells": {
     "bash": 13,
-    "powershell": 1
+    "cmd": 4,
+    "powershell": 5
    },
    "history": false,
    "id": "builtin.system.agent-hooks",
@@ -6448,19 +6455,19 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 24,
+    "Bash": 28,
     "Edit": 1,
-    "PowerShell": 7,
-    "Write": 29
+    "PowerShell": 12,
+    "Write": 31
    },
    "flag_platforms": {
-    "posix": 46,
-    "windows": 20
+    "posix": 50,
+    "windows": 27
    },
    "flag_shells": {
-    "bash": 24,
-    "cmd": 1,
-    "powershell": 7
+    "bash": 28,
+    "cmd": 5,
+    "powershell": 12
    },
    "history": false,
    "id": "builtin.system.mcp-config",
@@ -7916,8 +7923,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1075,
-  "must_not_flag_entries": 848,
+  "must_flag_entries": 1089,
+  "must_not_flag_entries": 854,
   "rules": 52,
   "tools_unwatched": [],
   "tools_watched": [

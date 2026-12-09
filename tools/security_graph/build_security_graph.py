@@ -44,7 +44,12 @@ if str(REPO) not in sys.path:
 
 from ember_armor.ledger.builtin import builtin_rules  # noqa: E402
 from ember_armor.ledger.engine import evaluate  # noqa: E402
-from ember_armor.ledger.facts import FILE_TOOLS, SHELL_TOOLS, extract  # noqa: E402
+from ember_armor.ledger.facts import (  # noqa: E402
+    FILE_TOOLS,
+    MCP_FILE_TOOLS,
+    SHELL_TOOLS,
+    extract,
+)
 from ember_armor.ledger.model import (  # noqa: E402
     AllPred,
     AnyPred,
@@ -106,9 +111,26 @@ WINDOWS = {
 }
 
 SHELL_TOOL_NAMES = tuple(sorted(SHELL_TOOLS))
+#: MCP file tools by op (``mcp__*__write_file``): any server's tool of that name.
+MCP_READ_TOOLS = tuple(
+    sorted(
+        t
+        for t, fields in MCP_FILE_TOOLS.items()
+        if any(op == "read" for _, op in fields)
+    )
+)
+MCP_WRITE_TOOLS = tuple(
+    sorted(
+        t
+        for t, fields in MCP_FILE_TOOLS.items()
+        if any(op == "write" for _, op in fields)
+    )
+)
 READ_TOOLS = tuple(sorted(t for t, (_, op) in FILE_TOOLS.items() if op == "read"))
+READ_TOOLS += MCP_READ_TOOLS
 WRITE_TOOLS = tuple(sorted(t for t, (_, op) in FILE_TOOLS.items() if op == "write"))
-FILE_TOOL_NAMES = tuple(sorted(FILE_TOOLS))
+WRITE_TOOLS += MCP_WRITE_TOOLS
+FILE_TOOL_NAMES = (*sorted(FILE_TOOLS), *sorted(MCP_FILE_TOOLS))
 #: Claude Code tools the gate parses no facts for.  A rule can still look at
 #: their input with an ``arg`` or ``text_regex`` predicate.
 OTHER_TOOLS = ("Agent", "Glob", "WebFetch", "WebSearch", "mcp__* (other MCP tools)")
@@ -137,6 +159,12 @@ def _shell_names(shell: str) -> set[str]:
     return set(SHELL_TOOL_NAMES) if shell else set()
 
 
+def _graph_tool(name: str) -> str:
+    """The graph's name for a tool: an MCP file tool goes by its glob."""
+    lowered = name.lower()
+    return next((g for g in MCP_FILE_TOOLS if fnmatchcase(lowered, g)), name)
+
+
 def _path_tools(op: str) -> set[str]:
     tools = set(SHELL_TOOL_NAMES)
     if op in ("read", "any"):
@@ -147,6 +175,8 @@ def _path_tools(op: str) -> set[str]:
 
 
 def _field_tools(name: str) -> set[str]:
+    if name == "*":
+        return set(ALL_TOOLS)  # every string of any tool's input
     root = name.split(".")[0]
     if root in SHELL_FIELDS:
         return set(SHELL_TOOL_NAMES)
@@ -292,7 +322,7 @@ def prove(
                 entry_shells[key] |= shells
             fired_any |= keys
         for key in fired_any:
-            proof[key].flag_cases[entry["tool"]] += 1
+            proof[key].flag_cases[_graph_tool(entry["tool"])] += 1
             for shell in entry_shells[key]:
                 proof[key].shells[shell] += 1
         for a in sorted(fired_any):

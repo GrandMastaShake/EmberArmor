@@ -2718,6 +2718,199 @@
   {
    "from": "area:system",
    "kind": "contains",
+   "to": "rule:builtin.system.accounts"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:add-localgroupmember"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:adduser"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:chage"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:chpasswd"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:chsh"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:dscl"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:dseditgroup"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:enable-localuser"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:gpasswd"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:groupadd"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:groupmod"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:net"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:net1"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:new-localgroup"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:new-localuser"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:newusers"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:passwd"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:pw"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:set-localuser"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:sysadminctl"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:useradd"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:usermod"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:visudo"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:wmic"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "path:write"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "signal:text:command"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "reaches",
+   "to": "tool:Edit"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "reaches",
+   "to": "tool:MultiEdit"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "reaches",
+   "to": "tool:NotebookEdit"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "reaches",
+   "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 14,
+   "from": "rule:builtin.system.accounts",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 8,
+   "from": "rule:builtin.system.accounts",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
+   "cases": 3,
+   "from": "rule:builtin.system.accounts",
+   "kind": "proven_on",
+   "to": "tool:Write"
+  },
+  {
+   "from": "area:system",
+   "kind": "contains",
    "to": "rule:builtin.system.python-startup"
   },
   {
@@ -3683,7 +3876,7 @@
   {
    "id": "area:system",
    "kind": "area",
-   "rules": 12
+   "rules": 13
   },
   {
    "area": "cloud",
@@ -5306,6 +5499,75 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
+    "Bash": 14,
+    "PowerShell": 8,
+    "Write": 3
+   },
+   "flag_platforms": {
+    "posix": 16,
+    "windows": 9
+   },
+   "flag_shells": {
+    "bash": 14,
+    "cmd": 1,
+    "powershell": 7
+   },
+   "history": false,
+   "id": "builtin.system.accounts",
+   "kind": "rule",
+   "near_miss_cases": 10,
+   "origin": "builtin",
+   "path_ops": [
+    "write"
+   ],
+   "programs": [
+    "add-localgroupmember",
+    "adduser",
+    "chage",
+    "chpasswd",
+    "chsh",
+    "dscl",
+    "dseditgroup",
+    "enable-localuser",
+    "gpasswd",
+    "groupadd",
+    "groupmod",
+    "net",
+    "net1",
+    "new-localgroup",
+    "new-localuser",
+    "newusers",
+    "passwd",
+    "pw",
+    "set-localuser",
+    "sysadminctl",
+    "useradd",
+    "usermod",
+    "visudo",
+    "wmic"
+   ],
+   "reaches": [
+    "Bash",
+    "Edit",
+    "MultiEdit",
+    "NotebookEdit",
+    "PowerShell",
+    "Write",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [
+    "text:command"
+   ],
+   "test_files": [],
+   "text": "Ask before creating or changing a user account, giving one sudo or administrator rights, or changing the SSH server's login settings: agent setup guides make such accounts, and attackers guess their passwords."
+  },
+  {
+   "area": "system",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
     "Bash": 12,
     "PowerShell": 1,
     "Write": 4
@@ -5935,9 +6197,19 @@
    "name": "aa-teardown"
   },
   {
+   "id": "program:add-localgroupmember",
+   "kind": "program",
+   "name": "add-localgroupmember"
+  },
+  {
    "id": "program:add-mppreference",
    "kind": "program",
    "name": "add-mppreference"
+  },
+  {
+   "id": "program:adduser",
+   "kind": "program",
+   "name": "adduser"
   },
   {
    "id": "program:amp",
@@ -5998,6 +6270,21 @@
    "id": "program:certutil",
    "kind": "program",
    "name": "certutil"
+  },
+  {
+   "id": "program:chage",
+   "kind": "program",
+   "name": "chage"
+  },
+  {
+   "id": "program:chpasswd",
+   "kind": "program",
+   "name": "chpasswd"
+  },
+  {
+   "id": "program:chsh",
+   "kind": "program",
+   "name": "chsh"
   },
   {
    "id": "program:claude",
@@ -6130,6 +6417,16 @@
    "name": "dotnet"
   },
   {
+   "id": "program:dscl",
+   "kind": "program",
+   "name": "dscl"
+  },
+  {
+   "id": "program:dseditgroup",
+   "kind": "program",
+   "name": "dseditgroup"
+  },
+  {
    "id": "program:duckdb",
    "kind": "program",
    "name": "duckdb"
@@ -6143,6 +6440,11 @@
    "id": "program:ember-gate",
    "kind": "program",
    "name": "ember-gate"
+  },
+  {
+   "id": "program:enable-localuser",
+   "kind": "program",
+   "name": "enable-localuser"
   },
   {
    "id": "program:env",
@@ -6213,6 +6515,21 @@
    "id": "program:goose",
    "kind": "program",
    "name": "goose"
+  },
+  {
+   "id": "program:gpasswd",
+   "kind": "program",
+   "name": "gpasswd"
+  },
+  {
+   "id": "program:groupadd",
+   "kind": "program",
+   "name": "groupadd"
+  },
+  {
+   "id": "program:groupmod",
+   "kind": "program",
+   "name": "groupmod"
   },
   {
    "id": "program:gsutil",
@@ -6400,6 +6717,11 @@
    "name": "net"
   },
   {
+   "id": "program:net1",
+   "kind": "program",
+   "name": "net1"
+  },
+  {
    "id": "program:netsh",
    "kind": "program",
    "name": "netsh"
@@ -6413,6 +6735,21 @@
    "id": "program:new-itemproperty",
    "kind": "program",
    "name": "new-itemproperty"
+  },
+  {
+   "id": "program:new-localgroup",
+   "kind": "program",
+   "name": "new-localgroup"
+  },
+  {
+   "id": "program:new-localuser",
+   "kind": "program",
+   "name": "new-localuser"
+  },
+  {
+   "id": "program:newusers",
+   "kind": "program",
+   "name": "newusers"
   },
   {
    "id": "program:nft",
@@ -6453,6 +6790,11 @@
    "id": "program:out-host",
    "kind": "program",
    "name": "out-host"
+  },
+  {
+   "id": "program:passwd",
+   "kind": "program",
+   "name": "passwd"
   },
   {
    "id": "program:pfctl",
@@ -6503,6 +6845,11 @@
    "id": "program:pulumi",
    "kind": "program",
    "name": "pulumi"
+  },
+  {
+   "id": "program:pw",
+   "kind": "program",
+   "name": "pw"
   },
   {
    "id": "program:py",
@@ -6590,6 +6937,11 @@
    "name": "set-itemproperty"
   },
   {
+   "id": "program:set-localuser",
+   "kind": "program",
+   "name": "set-localuser"
+  },
+  {
    "id": "program:set-mppreference",
    "kind": "program",
    "name": "set-mppreference"
@@ -6670,6 +7022,11 @@
    "name": "supabase"
   },
   {
+   "id": "program:sysadminctl",
+   "kind": "program",
+   "name": "sysadminctl"
+  },
+  {
    "id": "program:systemctl",
    "kind": "program",
    "name": "systemctl"
@@ -6715,6 +7072,16 @@
    "name": "update-ca-trust"
   },
   {
+   "id": "program:useradd",
+   "kind": "program",
+   "name": "useradd"
+  },
+  {
+   "id": "program:usermod",
+   "kind": "program",
+   "name": "usermod"
+  },
+  {
    "id": "program:usql",
    "kind": "program",
    "name": "usql"
@@ -6735,6 +7102,11 @@
    "name": "vgremove"
   },
   {
+   "id": "program:visudo",
+   "kind": "program",
+   "name": "visudo"
+  },
+  {
    "id": "program:wget",
    "kind": "program",
    "name": "wget"
@@ -6748,6 +7120,11 @@
    "id": "program:wipefs",
    "kind": "program",
    "name": "wipefs"
+  },
+  {
+   "id": "program:wmic",
+   "kind": "program",
+   "name": "wmic"
   },
   {
    "id": "program:wrangler",
@@ -6919,20 +7296,20 @@
    "secrets": 4,
    "shell": 4,
    "sql": 2,
-   "system": 12
+   "system": 13
   },
   "corpus_problems": [],
   "effects": {
-   "ask": 48,
+   "ask": 49,
    "deny": 2,
    "warn": 1
   },
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1004,
-  "must_not_flag_entries": 813,
-  "rules": 51,
+  "must_flag_entries": 1029,
+  "must_not_flag_entries": 828,
+  "rules": 52,
   "tools_unwatched": [],
   "tools_watched": [
    "Agent",

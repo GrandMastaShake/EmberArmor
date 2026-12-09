@@ -2796,6 +2796,11 @@
   {
    "from": "rule:builtin.system.mcp-config",
    "kind": "watches",
+   "to": "program:bun"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
    "to": "program:bunx"
   },
   {
@@ -2846,6 +2851,11 @@
   {
    "from": "rule:builtin.system.mcp-config",
    "kind": "watches",
+   "to": "program:deno"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
    "to": "program:gemini"
   },
   {
@@ -2857,6 +2867,11 @@
    "from": "rule:builtin.system.mcp-config",
    "kind": "watches",
    "to": "program:goose"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "watches",
+   "to": "program:node"
   },
   {
    "from": "rule:builtin.system.mcp-config",
@@ -2954,7 +2969,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 21,
+   "cases": 23,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -2974,6 +2989,128 @@
   {
    "cases": 27,
    "from": "rule:builtin.system.mcp-config",
+   "kind": "proven_on",
+   "to": "tool:Write"
+  },
+  {
+   "from": "area:system",
+   "kind": "contains",
+   "to": "rule:builtin.system.agent-hooks"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "program:bun"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "program:bunx"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "program:claude"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "program:claude-code"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "program:deno"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "program:node"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "program:npm"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "program:npx"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "program:pnpm"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "program:pnpx"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "program:yarn"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "path:delete"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "path:write"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:Edit"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:MultiEdit"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:NotebookEdit"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 9,
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 4,
+   "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Write"
   },
@@ -3474,7 +3611,24 @@
   "file_reach_without_file_case": [],
   "guard_without_tests": [],
   "no_near_miss_case": [],
-  "no_powershell_case": [],
+  "no_powershell_case": [
+   {
+    "programs": [
+     "bun",
+     "bunx",
+     "claude",
+     "claude-code",
+     "deno",
+     "node",
+     "npm",
+     "npx",
+     "pnpm",
+     "pnpx",
+     "yarn"
+    ],
+    "rule": "builtin.system.agent-hooks"
+   }
+  ],
   "no_proof": [],
   "unconfirmed": [],
   "unwatched_tools": []
@@ -3518,7 +3672,7 @@
   {
    "id": "area:system",
    "kind": "area",
-   "rules": 11
+   "rules": 12
   },
   {
    "area": "cloud",
@@ -5141,6 +5295,58 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
+    "Bash": 9,
+    "Write": 4
+   },
+   "flag_platforms": {
+    "posix": 10,
+    "windows": 3
+   },
+   "flag_shells": {
+    "bash": 9
+   },
+   "history": false,
+   "id": "builtin.system.agent-hooks",
+   "kind": "rule",
+   "near_miss_cases": 11,
+   "origin": "builtin",
+   "path_ops": [
+    "delete",
+    "write"
+   ],
+   "programs": [
+    "bun",
+    "bunx",
+    "claude",
+    "claude-code",
+    "deno",
+    "node",
+    "npm",
+    "npx",
+    "pnpm",
+    "pnpx",
+    "yarn"
+   ],
+   "reaches": [
+    "Bash",
+    "Edit",
+    "MultiEdit",
+    "NotebookEdit",
+    "PowerShell",
+    "Write",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [],
+   "test_files": [],
+   "text": "Ask before changing Claude Code hook scripts, plugins or managed settings, installing or turning on a plugin, or starting Claude Code with a settings file or plugin folder for one run: each is code the agent runs with its access, outside the gate's view."
+  },
+  {
+   "area": "system",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
     "Bash": 5,
     "PowerShell": 2,
     "Write": 2
@@ -5432,30 +5638,31 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 21,
+    "Bash": 23,
     "Edit": 1,
     "PowerShell": 7,
     "Write": 27
    },
    "flag_platforms": {
-    "posix": 43,
+    "posix": 45,
     "windows": 18
    },
    "flag_shells": {
-    "bash": 21,
+    "bash": 23,
     "cmd": 1,
     "powershell": 7
    },
    "history": false,
    "id": "builtin.system.mcp-config",
    "kind": "rule",
-   "near_miss_cases": 10,
+   "near_miss_cases": 17,
    "origin": "builtin",
    "path_ops": [
     "write"
    ],
    "programs": [
     "amp",
+    "bun",
     "bunx",
     "claude",
     "claude-code",
@@ -5466,9 +5673,11 @@
     "codium",
     "cursor",
     "cursor-agent",
+    "deno",
     "gemini",
     "gemini-cli",
     "goose",
+    "node",
     "npm",
     "npx",
     "opencode",
@@ -5747,6 +5956,11 @@
    "name": "bq"
   },
   {
+   "id": "program:bun",
+   "kind": "program",
+   "name": "bun"
+  },
+  {
    "id": "program:bunx",
    "kind": "program",
    "name": "bunx"
@@ -5870,6 +6084,11 @@
    "id": "program:declare",
    "kind": "program",
    "name": "declare"
+  },
+  {
+   "id": "program:deno",
+   "kind": "program",
+   "name": "deno"
   },
   {
    "id": "program:diskpart",
@@ -6185,6 +6404,11 @@
    "id": "program:nft",
    "kind": "program",
    "name": "nft"
+  },
+  {
+   "id": "program:node",
+   "kind": "program",
+   "name": "node"
   },
   {
    "id": "program:npm",
@@ -6676,20 +6900,20 @@
    "secrets": 4,
    "shell": 4,
    "sql": 2,
-   "system": 11
+   "system": 12
   },
   "corpus_problems": [],
   "effects": {
-   "ask": 47,
+   "ask": 48,
    "deny": 2,
    "warn": 1
   },
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 984,
-  "must_not_flag_entries": 803,
-  "rules": 50,
+  "must_flag_entries": 999,
+  "must_not_flag_entries": 811,
+  "rules": 51,
   "tools_unwatched": [],
   "tools_watched": [
    "Agent",

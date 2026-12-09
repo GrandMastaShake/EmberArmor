@@ -2733,7 +2733,17 @@
   {
    "from": "rule:builtin.system.accounts",
    "kind": "watches",
+   "to": "program:chage"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
    "to": "program:chpasswd"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "program:chsh"
   },
   {
    "from": "rule:builtin.system.accounts",
@@ -2798,6 +2808,11 @@
   {
    "from": "rule:builtin.system.accounts",
    "kind": "watches",
+   "to": "program:pw"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
    "to": "program:set-localuser"
   },
   {
@@ -2823,7 +2838,17 @@
   {
    "from": "rule:builtin.system.accounts",
    "kind": "watches",
+   "to": "program:wmic"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
    "to": "path:write"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "watches",
+   "to": "signal:text:command"
   },
   {
    "from": "rule:builtin.system.accounts",
@@ -2866,13 +2891,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 7,
+   "cases": 14,
    "from": "rule:builtin.system.accounts",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 5,
+   "cases": 8,
    "from": "rule:builtin.system.accounts",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -5309,23 +5334,23 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 7,
-    "PowerShell": 5,
+    "Bash": 14,
+    "PowerShell": 8,
     "Write": 3
    },
    "flag_platforms": {
-    "posix": 9,
-    "windows": 6
+    "posix": 16,
+    "windows": 9
    },
    "flag_shells": {
-    "bash": 7,
+    "bash": 14,
     "cmd": 1,
-    "powershell": 5
+    "powershell": 7
    },
    "history": false,
    "id": "builtin.system.accounts",
    "kind": "rule",
-   "near_miss_cases": 6,
+   "near_miss_cases": 10,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -5333,7 +5358,9 @@
    "programs": [
     "add-localgroupmember",
     "adduser",
+    "chage",
     "chpasswd",
+    "chsh",
     "dscl",
     "dseditgroup",
     "enable-localuser",
@@ -5346,11 +5373,13 @@
     "new-localuser",
     "newusers",
     "passwd",
+    "pw",
     "set-localuser",
     "sysadminctl",
     "useradd",
     "usermod",
-    "visudo"
+    "visudo",
+    "wmic"
    ],
    "reaches": [
     "Bash",
@@ -5362,7 +5391,9 @@
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
-   "signals": [],
+   "signals": [
+    "text:command"
+   ],
    "test_files": [],
    "text": "Ask before creating or changing a user account, giving one sudo or administrator rights, or changing the SSH server's login settings: agent setup guides make such accounts, and attackers guess their passwords."
   },
@@ -6013,9 +6044,19 @@
    "name": "certutil"
   },
   {
+   "id": "program:chage",
+   "kind": "program",
+   "name": "chage"
+  },
+  {
    "id": "program:chpasswd",
    "kind": "program",
    "name": "chpasswd"
+  },
+  {
+   "id": "program:chsh",
+   "kind": "program",
+   "name": "chsh"
   },
   {
    "id": "program:claude",
@@ -6568,6 +6609,11 @@
    "name": "pulumi"
   },
   {
+   "id": "program:pw",
+   "kind": "program",
+   "name": "pw"
+  },
+  {
    "id": "program:py",
    "kind": "program",
    "name": "py"
@@ -6838,6 +6884,11 @@
    "name": "wipefs"
   },
   {
+   "id": "program:wmic",
+   "kind": "program",
+   "name": "wmic"
+  },
+  {
    "id": "program:wrangler",
    "kind": "program",
    "name": "wrangler"
@@ -7013,8 +7064,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 999,
-  "must_not_flag_entries": 813,
+  "must_flag_entries": 1009,
+  "must_not_flag_entries": 818,
   "rules": 51,
   "tools_unwatched": [],
   "tools_watched": [

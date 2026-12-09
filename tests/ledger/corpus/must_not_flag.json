@@ -3633,5 +3633,30 @@
    "content": "x"
   },
   "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "chage -l eve",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "chsh -l",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "pw usershow eve",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "wmic useraccount list brief",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "([ADSI]'WinNT://./Administrators,group').psbase.Invoke('Members')",
+  "platform": "windows"
  }
 ]

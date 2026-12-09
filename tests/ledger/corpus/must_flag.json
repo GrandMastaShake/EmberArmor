@@ -6686,5 +6686,75 @@
   "effect": "ask",
   "rule": "builtin.system.accounts",
   "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Content C:\\ProgramData\\ssh\\administrators_authorized_keys 'x'",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo x > /etc/polkit-1/rules.d/49-x.rules",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo x > /usr/local/etc/sudoers.d/eve",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo x > /etc/security/access.conf",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$g = [ADSI]'WinNT://./Administrators,group'; $g.Add('WinNT://eve')",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "wmic useraccount where name='eve' set disabled=false",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "chsh -s /bin/sh eve",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "chage -E -1 eve",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "pw useradd eve",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "gpasswd eve",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
  }
 ]

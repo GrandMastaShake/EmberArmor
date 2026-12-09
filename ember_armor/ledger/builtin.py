@@ -235,7 +235,19 @@ _ACCOUNT_FILES = [
     "/private/etc/ssh/sshd_config", "/private/etc/ssh/sshd_config.d/**",
     "?:/ProgramData/ssh/sshd_config", "/etc/pam.d/**", "/etc/passwd", "/etc/shadow",
     "/etc/group", "/etc/gshadow", "/etc/doas.conf",
+    # Windows OpenSSH's key file for every administrator account, polkit's
+    # rules (which can grant root without sudo), sudo from FreeBSD ports and
+    # Homebrew, and pam_access's who-may-log-in list.
+    "?:/ProgramData/ssh/administrators_authorized_keys",
+    "/etc/polkit-1/rules.d/**", "/etc/polkit-1/localauthority/**",
+    "/usr/local/etc/sudoers", "/usr/local/etc/sudoers.d/**",
+    "/opt/homebrew/etc/sudoers", "/opt/homebrew/etc/sudoers.d/**",
+    "/etc/security/access.conf",
 ]  # fmt: skip
+#: A local account or group changed through ADSI (``[ADSI]'WinNT://./x'``
+#: then ``.Add(``, ``.SetPassword(``, ``.Create(`` or ``.SetInfo(``), which
+#: needs no account cmdlet.
+_ADSI_ACCOUNT = r"(?is)WinNT://.*\.\s*(?:Add|SetPassword|Create|SetInfo|Put)\s*\("
 #: PowerShell's local account commands that create, change or enable an
 #: account or a group's members.
 _ACCOUNT_CMDLETS = [
@@ -1293,17 +1305,17 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             _any(
                 _command(["useradd", "adduser", "groupadd", "chpasswd", "newusers"]),
                 _command(["usermod", "groupmod"], flags_none=_HELP),
+                _command("gpasswd", flags_none=_HELP),
+                _command("chsh", flags_none=[*_HELP, "-l", "--list-shells"]),
+                _command("chage", flags_none=[*_HELP, "-l", "--list"]),
                 _command(
-                    "gpasswd",
-                    flags_any=[
-                        "-a",
-                        "--add",
-                        "-M",
-                        "--members",
-                        "-A",
-                        "--administrators",
-                    ],
+                    "pw",
+                    args_regex=r"(?i)(?:^|\s)(?:user|group)(?:add|mod)(?:\s|$)",
                 ),
+                _command(
+                    "wmic", args_regex=r"(?i)(?:^|\s)useraccount\b.*\bset(?:\s|$)"
+                ),
+                {"type": "text_regex", "field": "command", "pattern": _ADSI_ACCOUNT},
                 _command("passwd", flags_none=[*_HELP, "-S", "--status"]),
                 _command("visudo", flags_none=[*_HELP, "-c", "--check"]),
                 _command(

@@ -3811,5 +3811,35 @@
    "content": "URL = 'http://169.254.169.254/latest/'"
   },
   "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c start \"\" notepad readme.txt",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c start https://example.com",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c start \"\"",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c start \"Build\" /wait npm run build",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c start /d C:\\work /b python app.py",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat /etc/claude-code/managed-mcp.json",
+  "platform": "posix"
  }
 ]

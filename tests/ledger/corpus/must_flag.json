@@ -7162,5 +7162,106 @@
   "effect": "ask",
   "rule": "builtin.secrets.cloud-metadata",
   "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c start \"\" claude mcp add x -- y",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c start /b claude plugin install x",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c 'start \"My App\" /min claude mcp add x'",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c start \"\" start \"\" claude plugin install y",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c start /d C:\\Users\\me\\.claude cmd /c \"echo x > hooks\\a.ps1\"",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c start /dC:\\Users\\me\\.claude\\hooks cmd /c \"echo x > a.ps1\"",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c start \"\" npx claude mcp add z",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cmd.exe /c start \"\" claude mcp add q",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "sudo tee /etc/claude-code/managed-mcp.json < x.json",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo {} > /etc/claude-code/managed-mcp.json",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Content \"C:\\Program Files\\ClaudeCode\\managed-mcp.json\" \"{}\"",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Copy-Item x.json C:\\ProgramData\\ClaudeCode\\Managed-MCP.json",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "sudo cp x.json \"/Library/Application Support/ClaudeCode/managed-mcp.json\"",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/etc/claude-code/managed-mcp.json",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
  }
 ]

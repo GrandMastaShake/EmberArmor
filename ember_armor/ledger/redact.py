@@ -36,8 +36,13 @@ _NAMES = (
 )
 _KEY_RE = re.compile(_NAMES, re.IGNORECASE)
 _VALUE = r"(?:(?:bearer|basic)\s+)?(\"[^\"]*\"|'[^']*'|\S+)"
-#: ``name=value`` and ``name: value``; possessive so a long run cannot backtrack.
-_ASSIGNMENT_RE = re.compile(rf"(?i)((?:{_NAMES})[\w.-]*+\s*[=:]\s*){_VALUE}")
+#: What joins a name to its value: ``=``, ``:`` or the ``=>`` of Ruby, Perl
+#: and PHP (``password => "x"``), tried first so its ``>`` is never taken for
+#: the value.
+_JOIN = r"(?:=>|[=:])"
+#: ``name=value``, ``name: value`` and ``name => value``; possessive so a long
+#: run cannot backtrack.
+_ASSIGNMENT_RE = re.compile(rf"(?i)((?:{_NAMES})[\w.-]*+\s*{_JOIN}\s*){_VALUE}")
 _SPACE_RE = re.compile(r"(\s+)")
 #: A session id's name: ``sessionId``, ``session_id``, ``Mcp-Session-Id``,
 #: ``MCP_SESSION_ID`` (the ``_`` before ``SESSION`` is no word boundary).
@@ -94,7 +99,7 @@ _SHAPES = (
     ),
     (
         re.compile(
-            rf"(?i)({_NAME_START}{_SESSION_ID}[\"']?\s*[:=]\s*)(?!{_DONE})"
+            rf"(?i)({_NAME_START}{_SESSION_ID}[\"']?\s*{_JOIN}\s*)(?!{_DONE})"
             r"(?:\"[^\"]*\"|'[^']*'|[^\s&,;\"']+)"
         ),
         rf"\1{REDACTED}",
@@ -341,6 +346,28 @@ def _secret_pair(items: Sequence[Any], depth: int) -> bool:
     return _secret_key(items[0], depth + 1)
 
 
+#: Fields that name an entry in a list of name and value objects: HAR and
+#: HTTP client headers (``{"name": "X-Api-Key", "value": "..."}``), Postman
+#: (``"key"``) and container environments (``{"name": "API_TOKEN", ...}``).
+_ENTRY_NAMES = frozenset({"name", "key", "header"})
+#: Fields that hold that entry's value.
+_ENTRY_VALUES = frozenset({"value", "values"})
+
+
+def _secret_entry(entry: Mapping[Any, Any], depth: int) -> bool:
+    """True for a ``{"name": ..., "value": ...}`` entry whose name marks a secret.
+
+    The name is a value there, not a key, so the key rule never sees it.
+    """
+    fields = {str(key).lower(): item for key, item in entry.items()}
+    if not _ENTRY_VALUES & fields.keys():
+        return False
+    return any(
+        isinstance(fields.get(field), str) and _secret_key(fields[field], depth + 1)
+        for field in _ENTRY_NAMES
+    )
+
+
 def redact_value(value: Any, depth: int = 0, *, secret: bool = False) -> Any:
     """Redact a structured tool input (nested maps and lists).
 
@@ -350,9 +377,14 @@ def redact_value(value: Any, depth: int = 0, *, secret: bool = False) -> Any:
         if depth >= MAX_DEPTH:
             return _ELLIPSIS
         if isinstance(value, Mapping):
+            entry = _secret_entry(value, depth)
             return {
                 str(key)[:MAX_TEXT]: redact_value(
-                    item, depth + 1, secret=secret or _secret_key(str(key), depth)
+                    item,
+                    depth + 1,
+                    secret=secret
+                    or _secret_key(str(key), depth)
+                    or (entry and str(key).lower() in _ENTRY_VALUES),
                 )
                 for key, item in list(value.items())[:MAX_ITEMS]
             }

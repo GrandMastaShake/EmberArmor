@@ -36,13 +36,19 @@ _NAMES = (
 )
 _KEY_RE = re.compile(_NAMES, re.IGNORECASE)
 _VALUE = r"(?:(?:bearer|basic)\s+)?(\"[^\"]*\"|'[^']*'|\S+)"
-#: What joins a name to its value: ``=``, ``:`` or the ``=>`` of Ruby, Perl
-#: and PHP (``password => "x"``), tried first so its ``>`` is never taken for
-#: the value.
-_JOIN = r"(?:=>|[=:])"
-#: ``name=value``, ``name: value`` and ``name => value``; possessive so a long
-#: run cannot backtrack.
-_ASSIGNMENT_RE = re.compile(rf"(?i)((?:{_NAMES})[\w.-]*+\s*{_JOIN}\s*){_VALUE}")
+#: What joins a name to its value: ``=``, ``:``, the ``=>`` of Ruby, Perl
+#: and PHP (``password => "x"``) or the ``:=`` of Go and make, the two-letter
+#: ones tried first so their ``>`` or ``=`` is never taken for the value.
+_JOIN = r"(?:=>|:=|[=:])"
+#: The end of a quoted name: ``"password": "x"`` (JSON), ``'api_key' =>``,
+#: ``$cfg["password"] =`` and ``cfg[password] =``.
+_NAME_END = r"""(?:["']\]?|\])?"""
+#: ``name=value``, ``name: value`` and ``name => value``, with the name
+#: quoted or not and a value opened by ``[`` (``password => ["x"]``);
+#: possessive so a long run cannot backtrack.
+_ASSIGNMENT_RE = re.compile(
+    rf"(?i)((?:{_NAMES})[\w.-]*+{_NAME_END}\s*{_JOIN}\s*(?:\[\s*)?){_VALUE}"
+)
 _SPACE_RE = re.compile(r"(\s+)")
 #: A session id's name: ``sessionId``, ``session_id``, ``Mcp-Session-Id``,
 #: ``MCP_SESSION_ID`` (the ``_`` before ``SESSION`` is no word boundary).

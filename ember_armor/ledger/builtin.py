@@ -318,6 +318,12 @@ _METADATA_URL = rf"(?i)(?:^|[^\w.-])(?:[a-z][\w+.-]*:)?//(?:[^/\s@]*@)?{_METADAT
 _METADATA_HEADER = r"(?i)metadata-flavor\s*:\s*google"
 #: A metadata address as a bare argument of a download program.
 _METADATA_ARG = rf"(?i)(?:^|[\s\"'=])(?:[^/\s@\"']*@)?{_METADATA_HOST}"
+#: Input fields that mark Claude Code's own file tools (Read, Write, Edit,
+#: MultiEdit, NotebookEdit) and the MCP filesystem server's writes.
+_NOT_A_FILE_TOOL = [
+    {"type": "not", "of": {"type": "text_regex", "field": name, "pattern": "^"}}
+    for name in ("file_path", "notebook_path", "content", "edits")
+]
 _DOWNLOADERS = [
     "curl", "wget", "Invoke-WebRequest", "Invoke-RestMethod", "iwr", "irm",
     "http", "https", "xh",
@@ -1210,6 +1216,17 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                 {"type": "text_regex", "field": "command", "pattern": _METADATA_URL},
                 {"type": "text_regex", "field": "url", "pattern": _METADATA_URL},
                 {"type": "text_regex", "field": "command", "pattern": _METADATA_HEADER},
+                # Any other tool (an MCP server's fetch, an attachment or icon
+                # address, a nested request) may name the address in any
+                # field.  File tools are left out: a file's text that only
+                # mentions the address fetches nothing.
+                {
+                    "type": "all",
+                    "of": [
+                        {"type": "text_regex", "field": "*", "pattern": _METADATA_URL},
+                        *_NOT_A_FILE_TOOL,
+                    ],
+                },
                 _command(_DOWNLOADERS, args_regex=_METADATA_ARG),
             ),
         ),

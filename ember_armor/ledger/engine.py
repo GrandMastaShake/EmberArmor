@@ -516,7 +516,30 @@ def _assigns(pred: AssignsPred, facts: Facts) -> bool:
     return any(fnmatchcase(n, glob) for n in facts.assigned for glob in pred.name)
 
 
+#: How many string values ``"field": "*"`` looks at in one tool input.
+MAX_TEXT_VALUES = 512
+
+
+def _strings(value: Any, found: list[str], depth: int = 0) -> None:
+    """Every string in *value*, nested in objects and lists (keys included)."""
+    if len(found) >= MAX_TEXT_VALUES or depth > 32:
+        return
+    if isinstance(value, str):
+        found.append(value)
+    elif isinstance(value, Mapping):
+        for key, inner in value.items():
+            _strings(key, found, depth + 1)
+            _strings(inner, found, depth + 1)
+    elif isinstance(value, list | tuple):
+        for inner in value:
+            _strings(inner, found, depth + 1)
+
+
 def _text_holds(pred: TextRegexPred, facts: Facts) -> bool:
+    if pred.field == "*":
+        texts: list[str] = []
+        _strings(facts.args, texts)
+        return any(pred.regex.search(text[:TEXT_LIMIT]) for text in texts)
     value = _lookup(facts.args, pred.field)
     if value is _MISSING:
         return False

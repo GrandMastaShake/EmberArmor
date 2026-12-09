@@ -48,7 +48,12 @@ from itertools import permutations
 from typing import Any, TypeVar
 
 from ember_armor.ledger import repo
-from ember_armor.ledger.facts import FILE_TOOLS, SHELL_TOOLS, path_variables
+from ember_armor.ledger.facts import (
+    FILE_TOOLS,
+    MCP_FILE_TOOLS,
+    SHELL_TOOLS,
+    path_variables,
+)
 from ember_armor.ledger.implies import (
     command_implies,
     directory_inside,
@@ -318,10 +323,24 @@ class _Model:
         other = z3.Bool("tool:another shell tool")
         if len(self.carriers) == len(SHELL_TOOLS):
             known.append(z3.Not(other))
-        literal = [a for n, a in self.tools.items() if not set(n) & set("*?[")]
+        literal_names = [
+            (n, a) for n, a in self.tools.items() if not set(n) & set("*?[")
+        ]
+        literal = [a for _, a in literal_names]
         known += [z3.Not(z3.And(other, atom)) for atom in literal]
         shell = z3.Or(*named, other)
-        files = z3.Or(shell, *[self.tools[name] for name in FILE_TOOLS])
+        # An MCP file tool (``mcp__*__write_file``) is one a rule names, or
+        # one no rule names.
+        mcp_named = [
+            atom
+            for name, atom in literal_names
+            if any(fnmatchcase(name.lower(), glob) for glob in MCP_FILE_TOOLS)
+        ]
+        mcp_other = z3.Bool("tool:another MCP file tool")
+        known += [z3.Not(z3.And(mcp_other, atom)) for _, atom in literal_names]
+        files = z3.Or(
+            shell, *[self.tools[name] for name in FILE_TOOLS], *mcp_named, mcp_other
+        )
         for atom in (*self.commands.values(), *self.kinds.values()):
             known.append(z3.Implies(atom, shell))
         known += [z3.Implies(atom, files) for atom in self.paths.values()]

@@ -3580,5 +3580,70 @@
    "content": "x"
   },
   "platform": "posix"
+ },
+ {
+  "tool": "mcp__filesystem__read_text_file",
+  "input": {
+   "path": "README.md"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__filesystem__write_file",
+  "input": {
+   "path": "src\\app.py",
+   "content": "print(1)"
+  },
+  "platform": "windows"
+ },
+ {
+  "tool": "mcp__filesystem__list_directory",
+  "input": {
+   "path": "~/.ssh"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__http__send",
+  "input": {
+   "request": {
+    "method": "GET",
+    "url": "https://api.example.com/v1"
+   }
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__web__batch",
+  "input": {
+   "urls": [
+    "https://example.com",
+    "https://docs.aws.amazon.com/"
+   ]
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__fetch__fetch",
+  "input": {
+   "uri": "https://example.com/169.254.169.254"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__filesystem__write_file",
+  "input": {
+   "path": "meta.py",
+   "content": "URL = 'http://169.254.169.254/latest/'"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/meta.py",
+   "content": "URL = 'http://169.254.169.254/latest/'"
+  },
+  "platform": "posix"
  }
 ]

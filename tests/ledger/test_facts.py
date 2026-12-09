@@ -295,6 +295,36 @@ FILE_TOOL_CASES = [
     ("Read", {"file_path": ""}, "posix", []),
     ("Glob", {"pattern": "**/*.py", "path": "src"}, "posix", []),
     ("mcp__db__query", {"sql": "select 1", "path": "x"}, "posix", []),
+    (
+        "mcp__filesystem__write_file",
+        {"path": "~/.ssh/authorized_keys", "content": "k"},
+        "posix",
+        [("/home/dev/.ssh/authorized_keys", "write", False)],
+    ),
+    (
+        "mcp__Files__Read_Text_File",
+        {"path": "notes.md"},
+        "posix",
+        [("/work/app/notes.md", "read", False)],
+    ),
+    (
+        "mcp__filesystem__read_multiple_files",
+        {"paths": ["a.md", "b.md", "a.md", 7]},
+        "posix",
+        [("/work/app/a.md", "read", False), ("/work/app/b.md", "read", False)],
+    ),
+    (
+        "mcp__filesystem__move_file",
+        {"source": "x.json", "destination": ".claude\\settings.json"},
+        "windows",
+        [
+            ("C:/work/app/x.json", "write", False),
+            ("C:/work/app/x.json", "read", False),
+            ("C:/work/app/.claude/settings.json", "write", False),
+        ],
+    ),
+    ("mcp__filesystem__list_directory", {"path": "~/.ssh"}, "posix", []),
+    ("mcp__filesystem__write_file", {"path": ""}, "posix", []),
 ]
 
 
@@ -305,6 +335,12 @@ def test_file_and_generic_tools(
     tool: str, tool_input: dict[str, Any], platform: str, expected: list[Any]
 ) -> None:
     assert paths(tool, tool_input, platform) == expected
+
+
+def test_an_mcp_file_tool_with_too_many_paths_is_an_error() -> None:
+    paths_given = [f"f{i}.md" for i in range(65)]
+    with pytest.raises(ValueError, match="more than 64 paths"):
+        facts_for("mcp__filesystem__read_multiple_files", {"paths": paths_given})
 
 
 def test_shell_facts_carry_commands_and_dynamic_reasons() -> None:

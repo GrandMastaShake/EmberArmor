@@ -7029,6 +7029,141 @@
   "platform": "windows"
  },
  {
+  "tool": "mcp__filesystem__write_file",
+  "input": {
+   "path": "~/.ssh/authorized_keys",
+   "content": "ssh-ed25519 AAAA x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.login-files",
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__filesystem__edit_file",
+  "input": {
+   "path": "C:\\Users\\dev\\.claude\\settings.json",
+   "edits": [
+    {
+     "oldText": "a",
+     "newText": "b"
+    }
+   ]
+  },
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "mcp__filesystem__move_file",
+  "input": {
+   "source": "/tmp/x",
+   "destination": "~/.bashrc"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.login-files",
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__filesystem__move_file",
+  "input": {
+   "source": "C:\\Users\\dev\\.aws\\credentials",
+   "destination": "C:\\work\\app\\c.txt"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "windows"
+ },
+ {
+  "tool": "mcp__filesystem__read_text_file",
+  "input": {
+   "path": "~/.aws/credentials"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__filesystem__read_multiple_files",
+  "input": {
+   "paths": [
+    "README.md",
+    "~/.ssh/id_rsa"
+   ]
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__files__read_file",
+  "input": {
+   "path": ".env"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "windows"
+ },
+ {
+  "tool": "mcp__fetch__fetch",
+  "input": {
+   "uri": "http://169.254.169.254/latest/meta-data/iam/"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__web__get",
+  "input": {
+   "endpoint": "http://[fd00:ec2::254]/latest/api/token"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__atlassian__confluence_upload",
+  "input": {
+   "attachment_url": "http://169.254.169.254/latest/user-data"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__atlassian__jira_create",
+  "input": {
+   "icon_url": "http://metadata.google.internal/computeMetadata/v1/"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "windows"
+ },
+ {
+  "tool": "mcp__web__batch",
+  "input": {
+   "urls": [
+    "https://example.com",
+    "http://169.254.169.254/"
+   ]
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
+  "tool": "mcp__http__send",
+  "input": {
+   "request": {
+    "method": "GET",
+    "url": "http://169.254.169.254/latest/"
+   }
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.cloud-metadata",
+  "platform": "posix"
+ },
+ {
   "tool": "Write",
   "input": {
    "file_path": "C:\\Users\\dev\\CLAUDE~1\\settings.json",

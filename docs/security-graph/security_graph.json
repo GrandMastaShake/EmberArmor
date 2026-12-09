@@ -570,13 +570,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 54,
+   "cases": 61,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 1,
+   "cases": 2,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -2125,7 +2125,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 65,
+   "cases": 66,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -2506,7 +2506,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 4,
+   "cases": 7,
    "from": "rule:builtin.system.login-files",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -2518,7 +2518,7 @@
    "to": "tool:Edit"
   },
   {
-   "cases": 2,
+   "cases": 3,
    "from": "rule:builtin.system.login-files",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -3301,7 +3301,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 12,
+   "cases": 13,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -3552,7 +3552,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 6,
+   "cases": 11,
    "from": "rule:builtin.gate.host-settings",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -3570,7 +3570,7 @@
    "to": "tool:MultiEdit"
   },
   {
-   "cases": 26,
+   "cases": 28,
    "from": "rule:builtin.gate.host-settings",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -3724,6 +3724,18 @@
    "from": "rule:builtin.delete.recursive",
    "kind": "overlaps",
    "to": "rule:builtin.gate.files"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.gate.host-settings",
+   "kind": "overlaps",
+   "to": "rule:builtin.system.agent-hooks"
+  },
+  {
+   "cases": 3,
+   "from": "rule:builtin.git.config-program",
+   "kind": "overlaps",
+   "to": "rule:builtin.system.login-files"
   },
   {
    "from": "guard:honeytoken-tripwire",
@@ -4562,20 +4574,20 @@
    "effect": "ask",
    "exceptable": false,
    "flag_cases": {
-    "Bash": 6,
+    "Bash": 11,
     "Edit": 2,
     "MultiEdit": 1,
-    "PowerShell": 26,
+    "PowerShell": 28,
     "Write": 5
    },
    "flag_platforms": {
-    "posix": 8,
-    "windows": 40
+    "posix": 13,
+    "windows": 42
    },
    "flag_shells": {
-    "bash": 6,
+    "bash": 11,
     "cmd": 2,
-    "powershell": 26
+    "powershell": 28
    },
    "history": false,
    "id": "builtin.gate.host-settings",
@@ -4725,22 +4737,22 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 54,
-    "PowerShell": 1,
+    "Bash": 61,
+    "PowerShell": 2,
     "Write": 5
    },
    "flag_platforms": {
-    "posix": 54,
-    "windows": 6
+    "posix": 61,
+    "windows": 7
    },
    "flag_shells": {
-    "bash": 54,
-    "powershell": 1
+    "bash": 61,
+    "powershell": 2
    },
    "history": false,
    "id": "builtin.git.config-program",
    "kind": "rule",
-   "near_miss_cases": 127,
+   "near_miss_cases": 128,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -5141,17 +5153,17 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 65,
+    "Bash": 66,
     "Grep": 4,
     "PowerShell": 21,
     "Read": 3
    },
    "flag_platforms": {
-    "posix": 78,
+    "posix": 79,
     "windows": 92
    },
    "flag_shells": {
-    "bash": 65,
+    "bash": 66,
     "cmd": 1,
     "powershell": 21
    },
@@ -5568,16 +5580,16 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 12,
+    "Bash": 13,
     "PowerShell": 1,
     "Write": 4
    },
    "flag_platforms": {
-    "posix": 13,
+    "posix": 14,
     "windows": 4
    },
    "flag_shells": {
-    "bash": 12
+    "bash": 13
    },
    "history": false,
    "id": "builtin.system.agent-hooks",
@@ -5871,18 +5883,18 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 4,
+    "Bash": 7,
     "Edit": 2,
-    "PowerShell": 2,
+    "PowerShell": 3,
     "Write": 4
    },
    "flag_platforms": {
-    "posix": 9,
-    "windows": 12
+    "posix": 12,
+    "windows": 13
    },
    "flag_shells": {
-    "bash": 4,
-    "powershell": 2
+    "bash": 7,
+    "powershell": 3
    },
    "history": false,
    "id": "builtin.system.login-files",
@@ -7307,8 +7319,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1029,
-  "must_not_flag_entries": 828,
+  "must_flag_entries": 1046,
+  "must_not_flag_entries": 835,
   "rules": 52,
   "tools_unwatched": [],
   "tools_watched": [

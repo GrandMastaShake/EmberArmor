@@ -48,7 +48,9 @@ class _Native:
     ``op`` applies to every operand after the first ``skip``; ``last`` (if
     set) overrides it for the final operand when there are at least two.
     ``name_flags`` carry a file-name pattern the program looks for below
-    its operands (``grep --include``, ``rg -g``).
+    its operands (``grep --include``, ``rg -g``).  ``target_flags`` name
+    the destination folder (``cp -t dir a b``): every operand is then a
+    source, and none of them is the destination.
     """
 
     op: str
@@ -58,6 +60,7 @@ class _Native:
     last: str | None = None
     write_flags: tuple[str, ...] = ()
     name_flags: tuple[str, ...] = ()
+    target_flags: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, eq=False, repr=False)
@@ -88,6 +91,18 @@ _RENAME = "rename"
 #: it names a folder; which one is not known before the command runs, so
 #: both are written.
 _INTO = "into"
+#: Operation of a folder that receives a whole tree of unknown files: an
+#: archive unpacked into it (``unzip x.zip -d dir``, ``tar -xf x -C dir``,
+#: ``Expand-Archive x.zip dir``) or a repository cloned into it.  It is a
+#: recursive write of the folder.
+_TREE = "tree"
+#: ``cp``, ``mv``, ``ln`` and ``install``: ``-t dir`` names the destination.
+_TARGET = ("-t", "--target-directory")
+_COPY_VALUES = frozenset({"-t", "--target-directory", "-S", "--suffix"})
+_LN_VALUES = _COPY_VALUES
+_INSTALL_VALUES = _COPY_VALUES | frozenset(
+    {"-m", "--mode", "-o", "--owner", "-g", "--group", "--strip-program"}
+)
 _READERS = ("cat", "tac", "nl", "less", "more", "bat", "strings", "xxd", "od",
             "hexdump", "base64", "source", ".", "diff")  # fmt: skip
 _GREP_VALUES = frozenset({"-e", "-f", "-m", "-A", "-B", "-C", "-g", "-t",
@@ -114,8 +129,12 @@ _BASH: dict[str, _Native] = {
     "rm": _Native("delete", recursive=("-r", "-R", "--recursive")),
     "rmdir": _Native("delete"),
     "unlink": _Native("delete"),
-    "cp": _Native("read", frozenset({"-t", "-S"}), last=_INTO),
-    "mv": _Native(_MOVE, frozenset({"-t", "-S"}), last=_INTO),
+    "cp": _Native("read", _COPY_VALUES, last=_INTO, target_flags=_TARGET),
+    "mv": _Native(_MOVE, _COPY_VALUES, last=_INTO, target_flags=_TARGET),
+    # A link makes its target readable under a new name, so the target
+    # counts as read and the link as written (``ln -s ~/.ssh/id_rsa k``).
+    "ln": _Native("read", _LN_VALUES, last=_INTO, target_flags=_TARGET),
+    "install": _Native("read", _INSTALL_VALUES, last=_INTO, target_flags=_TARGET),
     "tee": _Native("write"),
     "touch": _Native("write", frozenset({"-d", "-t", "-r"})),
     "truncate": _Native("write", frozenset({"-s", "-r"})),
@@ -210,6 +229,11 @@ _POWERSHELL: dict[str, _Cmdlet] = {
         ("compressionlevel",),
         ("read", "write"),
     ),
+    # Without a destination it unpacks into the working directory, which is
+    # not followed (as ``tar -xf`` and ``unzip`` without a folder are not).
+    "expand-archive": _cmdlet(
+        {**_path_params("read"), "destinationpath": _TREE}, (), ("read", _TREE)
+    ),
     "invoke-webrequest": _WEB_REQUEST,
     "invoke-restmethod": _WEB_REQUEST,
 }
@@ -229,6 +253,12 @@ _TAR_VALUES = frozenset(
 _GIT_VALUES = frozenset(
     {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix",
      "--config-env", "--attr-source"}
+)  # fmt: skip
+_CLONE_VALUES = frozenset(
+    {"-b", "--branch", "-o", "--origin", "-u", "--upload-pack", "--depth",
+     "--shallow-since", "--shallow-exclude", "--reference", "--reference-if-able",
+     "--template", "--separate-git-dir", "--filter", "-j", "--jobs", "--config",
+     "--server-option", "--bundle-uri", "--ref-format", "--revision"}
 )  # fmt: skip
 _CD = frozenset({"cd", "chdir", "set-location"})
 _PUSHD = frozenset({"pushd", "push-location"})
@@ -509,7 +539,13 @@ def _native_paths(command: SimpleCommand, spec: _Native) -> list[tuple[str, str,
     if op in ("delete", "read"):
         targets, recursive = _piped_targets(command, targets, recursive, op)
     found = [(target, op, recursive) for target in targets]
-    if spec.last and len(found) >= 2:
+    folders = [
+        item.partition("\0")[2]
+        for item in _option_values(command, dict.fromkeys(spec.target_flags, ""))
+    ]
+    if folders:
+        found += [(folder, _INTO, False) for folder in folders]
+    elif spec.last and len(found) >= 2:
         found[-1] = (found[-1][0], spec.last, False)
     for name in _named_below(command, spec.name_flags):
         roots = [root.rstrip("/") for root in targets or ["."]]
@@ -666,7 +702,8 @@ def _tar_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
         a in ("--create", "--append", "--update") for a in args
     )
     if not creates:
-        return []
+        extracts = "x" in letters or any(a in ("--extract", "--get") for a in args)
+        return [(d, "write", True) for d in _tar_folders(args)] if extracts else []
     files: list[str] = []
     skip = False
     for arg in args:
@@ -681,23 +718,100 @@ def _tar_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
     return [(name, "read", False) for name in files]
 
 
+def _tar_folders(args: Sequence[str]) -> list[str]:
+    """Folders a ``tar`` changes into (``-C dir``, ``--directory=dir``, ``-Cdir``)."""
+    folders: list[str] = []
+    for index, arg in enumerate(args):
+        value = ""
+        if arg in ("-C", "--directory") and index + 1 < len(args):
+            value = args[index + 1]
+        elif arg.startswith("--directory="):
+            value = arg.partition("=")[2]
+        elif arg.startswith("-C") and len(arg) > 2:
+            value = arg[2:]
+        if value:
+            folders.append(value)
+    return folders
+
+
+def _unzip_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
+    """The folder ``unzip -d dir`` unpacks into, as a write of its whole tree.
+
+    Without ``-d`` it unpacks into the working directory, which is not
+    followed, as ``tar -xf`` without ``-C`` is not.
+    """
+    args = command.argv[1:]
+    folders: list[str] = []
+    for index, arg in enumerate(args):
+        if arg.startswith("--") or not arg.startswith("-") or "d" not in arg:
+            continue
+        if arg[1] == "d" and len(arg) > 2:
+            folders.append(arg[2:])
+        elif arg.endswith("d") and index + 1 < len(args):
+            folders.append(args[index + 1])
+    return [(folder, "write", True) for folder in folders]
+
+
 def _archiver_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
-    """Files ``7z a archive files...`` packs."""
+    """Files ``7z a archive files...`` packs, or the folder ``7z x -odir`` fills."""
     words = operands(command)
+    if words and words[0] in ("x", "e"):
+        return [
+            (arg[2:], "write", True)
+            for arg in command.argv[1:]
+            if arg.startswith("-o") and len(arg) > 2
+        ]
     if len(words) < 3 or words[0] not in ("a", "u"):
         return []
     return [(name, "read", False) for name in words[2:]]
 
 
+def _ln_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
+    """``ln``: a lone target is linked into the working directory by its name."""
+    found = _native_paths(command, _BASH["ln"])
+    if len(found) == 1 and found[0][1] == "read":
+        name = found[0][0].rstrip("/\\")
+        name = name[max(name.rfind("/"), name.rfind("\\")) + 1 :]
+        if name:
+            found.append((name, "write", False))
+    return found
+
+
+def _install_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
+    """``install``: with ``-d`` every operand is a folder it makes."""
+    if has_flag(command, "-d") or has_flag(command, "--directory"):
+        targets = operands(command, _INSTALL_VALUES)
+        return [(target, "write", False) for target in targets]
+    return _native_paths(command, _BASH["install"])
+
+
 def _git_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
-    """Files ``git add`` stages: their content goes into the repository."""
+    """Files ``git add`` stages, or the folder ``git clone`` fills.
+
+    Staged content goes into the repository.  A clone writes a whole tree
+    of files nobody has seen yet, hooks and settings among them.
+    """
     positions = operand_positions(command, _GIT_VALUES)
-    if not positions or command.argv[positions[0]] != "add":
+    if not positions or command.argv[positions[0]] not in ("add", "clone"):
         return []
     argv = command.argv
     base = [argv[i + 1] for i in range(1, positions[0] - 1) if argv[i] == "-C"]
     prefix = "/".join(base) + "/" if base else ""
-    return [(f"{prefix}{argv[i]}", "read", False) for i in positions[1:]]
+    if argv[positions[0]] == "add":
+        return [(f"{prefix}{argv[i]}", "read", False) for i in positions[1:]]
+    words = [
+        argv[i]
+        for i in operand_positions(command, _GIT_VALUES | _CLONE_VALUES)
+        if i > positions[0]
+    ]
+    if not words:
+        return []
+    if len(words) > 1:
+        target = words[1]
+    else:
+        name = words[0].rstrip("/").rsplit("/", 1)[-1].rsplit(":", 1)[-1]
+        target = name[:-4] if name.endswith(".git") else name
+    return [(f"{prefix}{target}", "write", True)] if target else []
 
 
 _CUSTOM: dict[str, Callable[[SimpleCommand], list[tuple[str, str, bool]]]] = {
@@ -708,7 +822,12 @@ _CUSTOM: dict[str, Callable[[SimpleCommand], list[tuple[str, str, bool]]]] = {
     "7z": _archiver_paths,
     "7za": _archiver_paths,
     "git": _git_paths,
+    "unzip": _unzip_paths,
+    "ln": _ln_paths,
+    "install": _install_paths,
 }
+#: Programs that read the same options in ``cmd.exe`` as in a POSIX shell.
+_CMD_CUSTOM = frozenset({"tar", "bsdtar", "7z", "7za", "git", "unzip"})
 
 
 def _find_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
@@ -738,6 +857,9 @@ def _renamed(found: list[tuple[str, str, bool]]) -> list[tuple[str, str, bool]]:
     copied = [path for path, op, _ in found if op in (_MOVE, "read")]
     result = []
     for path, op, recursive in found:
+        if op == _TREE:
+            result.append((path, "write", True))
+            continue
         if op == _INTO:
             result.append((path, "write", False))
             result += [(_inside(path, source), "write", False) for source in copied]
@@ -857,6 +979,8 @@ def _recognised_paths(command: SimpleCommand) -> list[tuple[str, str, bool]]:
     if command.shell == "powershell" and name in _POWERSHELL:
         return _cmdlet_paths(command, _POWERSHELL[name])
     if command.shell == "cmd":
+        if name in _CMD_CUSTOM:
+            return _CUSTOM[name](command)
         return _native_paths(command, _CMD[name]) if name in _CMD else []
     if name == "dd":
         return _dd_paths(command)

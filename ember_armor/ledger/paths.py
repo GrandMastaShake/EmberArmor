@@ -28,6 +28,7 @@ __all__ = [
     "may_match",
     "normalize",
     "resolve_pattern",
+    "tree_reaches",
 ]
 
 _DRIVE_RE = re.compile(r"([A-Za-z]):(.*)", re.DOTALL)
@@ -389,6 +390,36 @@ def may_match(path: str, pattern: str, *, windows: bool) -> bool:
     if windows:
         name, pattern_name = name.lower(), pattern_name.lower()
     return _abbreviates(name, pattern_name)
+
+
+def tree_reaches(directory: str, pattern: str, *, windows: bool) -> bool:
+    """True when filling *directory* with unknown files may write a *pattern* file.
+
+    An archive unpacked into a folder, or a repository cloned into it, can
+    put any file anywhere below it.  That reaches a pattern when the folder
+    lies inside the pattern's own folder (``unzip x.zip -d .claude/hooks``
+    for ``**/.claude/hooks/**``, ``-d .claude`` for ``**/.claude/settings.json``),
+    or when it is one of the folders on the way there (``git clone u .claude``
+    for ``**/.claude/hooks/**``).  A pattern whose folder is only wildcards
+    (``**/*.pem``) says nothing about where, so no folder reaches it: every
+    unpacked archive would.
+    """
+    parent = pattern.rpartition("/")[0]
+    if not parent.rpartition("/")[2].strip("*?"):
+        return False
+    if is_under(directory, parent, windows=windows):
+        return True
+    name = directory.rstrip("/").rpartition("/")[2]
+    if not name:
+        return False
+    segments = parent.split("/")
+    for index, segment in enumerate(segments[:-1]):
+        if not segment.strip("*?") or not matches_glob(name, segment, windows=windows):
+            continue
+        below = "/".join([directory.rstrip("/"), *segments[index + 1 :]])
+        if is_under(below, parent, windows=windows):
+            return True
+    return False
 
 
 def is_under(path: str, directory: str, *, windows: bool) -> bool:

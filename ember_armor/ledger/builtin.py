@@ -294,6 +294,9 @@ _MCP_CONFIG = [
         ".zed/settings.json", ".config/goose/config.yaml",
         "goose/config/config.yaml", "opencode.json", "opencode.jsonc",
         ".amazonq/mcp.json", ".aws/amazonq/mcp.json", ".kiro/settings/mcp.json",
+        # Claude Code's managed MCP servers, set by an administrator for every
+        # user of the machine (/etc/claude-code, Program Files\ClaudeCode).
+        "managed-mcp.json",
     )
 ]  # fmt: skip
 #: The agents that add an MCP server with ``<agent> mcp add``, also by the

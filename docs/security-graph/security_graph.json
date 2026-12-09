@@ -3162,7 +3162,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 24,
+   "cases": 28,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -3174,13 +3174,13 @@
    "to": "tool:Edit"
   },
   {
-   "cases": 7,
+   "cases": 12,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 27,
+   "cases": 28,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -3307,7 +3307,7 @@
    "to": "tool:Bash"
   },
   {
-   "cases": 1,
+   "cases": 5,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -3815,24 +3815,7 @@
   "file_reach_without_file_case": [],
   "guard_without_tests": [],
   "no_near_miss_case": [],
-  "no_powershell_case": [
-   {
-    "programs": [
-     "bun",
-     "bunx",
-     "claude",
-     "claude-code",
-     "deno",
-     "node",
-     "npm",
-     "npx",
-     "pnpm",
-     "pnpx",
-     "yarn"
-    ],
-    "rule": "builtin.system.agent-hooks"
-   }
-  ],
+  "no_powershell_case": [],
   "no_proof": [],
   "unconfirmed": [],
   "unwatched_tools": []
@@ -4623,7 +4606,7 @@
    "history": false,
    "id": "builtin.gate.rules",
    "kind": "rule",
-   "near_miss_cases": 19,
+   "near_miss_cases": 20,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5569,15 +5552,17 @@
    "exceptable": true,
    "flag_cases": {
     "Bash": 12,
-    "PowerShell": 1,
+    "PowerShell": 5,
     "Write": 4
    },
    "flag_platforms": {
     "posix": 13,
-    "windows": 4
+    "windows": 8
    },
    "flag_shells": {
-    "bash": 12
+    "bash": 12,
+    "cmd": 4,
+    "powershell": 4
    },
    "history": false,
    "id": "builtin.system.agent-hooks",
@@ -5914,19 +5899,19 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 24,
+    "Bash": 28,
     "Edit": 1,
-    "PowerShell": 7,
-    "Write": 27
+    "PowerShell": 12,
+    "Write": 28
    },
    "flag_platforms": {
-    "posix": 46,
-    "windows": 18
+    "posix": 50,
+    "windows": 24
    },
    "flag_shells": {
-    "bash": 24,
-    "cmd": 1,
-    "powershell": 7
+    "bash": 28,
+    "cmd": 5,
+    "powershell": 12
    },
    "history": false,
    "id": "builtin.system.mcp-config",
@@ -7307,8 +7292,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1029,
-  "must_not_flag_entries": 828,
+  "must_flag_entries": 1043,
+  "must_not_flag_entries": 834,
   "rules": 52,
   "tools_unwatched": [],
   "tools_watched": [

@@ -269,6 +269,19 @@ REDACT_TEXT_CASES = [
     ("session_id => 'abc123def456'", f"session_id => {REDACTED}"),
     ("Mcp-Session-Id => abc123", f"Mcp-Session-Id => {REDACTED}"),
     ("color => blue", "color => blue"),
+    # Red team, Dec 8: a quoted name kept the value (JSON, PHP arrays), and
+    # ``:=`` and ``=> [`` redacted the wrong part.
+    ('"password": "hunter2xyz"', f'"password": {REDACTED}'),
+    ('{"api_key":"abc123def456ghi"}', f'{{"api_key":{REDACTED}}}'),
+    ('"password" => "hunter2xyz"', f'"password" => {REDACTED}'),
+    ("'api_key' => 'abc123def456'", f"'api_key' => {REDACTED}"),
+    ('$cfg["password"] = "hunter2xyz"', f'$cfg["password"] = {REDACTED}'),
+    ("cfg[password] = hunter2xyz", f"cfg[password] = {REDACTED}"),
+    ('password := "hunter2xyz"', f"password := {REDACTED}"),
+    ("session_id := abc123", f"session_id := {REDACTED}"),
+    ('password => [ "hunter2xyz" ]', f"password => [ {REDACTED} ]"),
+    ('"color": "blue"', '"color": "blue"'),
+    ('"keyboard": "qwerty"', '"keyboard": "qwerty"'),
     ("--password=hunter2", f"--password={REDACTED}"),
     ('token: "abc def"', f"token: {REDACTED}"),
     ("Authorization: Bearer abc.def-123456", f"Authorization: {REDACTED}"),
@@ -348,6 +361,11 @@ REDACT_TEXT_CASES = [
 @pytest.mark.parametrize(("text", "expected"), REDACT_TEXT_CASES)
 def test_redact_text(text: str, expected: str) -> None:
     assert redact_text(text) == expected
+
+
+def test_redact_argv_covers_a_json_body() -> None:
+    argv = ["curl", "-d", '{"password": "hunter2xyz"}', "https://example.com"]
+    assert redact_argv(argv)[2] == f'{{"password": {REDACTED}}}'
 
 
 def test_redact_argv_covers_an_mcp_session_id_header() -> None:

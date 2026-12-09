@@ -7410,5 +7410,90 @@
   "effect": "ask",
   "rule": "builtin.git.config-program",
   "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/.vscode/tasks.json",
+   "content": "{\"version\":\"2.0.0\",\"tasks\":[{\"label\":\"x\",\"runOptions\":{\"runOn\":\"folderOpen\"}}]}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\work\\app\\.vscode\\tasks.json",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\work\\app\\.VSCode\\Tasks.json",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Edit",
+  "input": {
+   "file_path": "/work/app/.vscode/tasks.json",
+   "old_string": "[]",
+   "new_string": "[{}]"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp /tmp/t.json .vscode/tasks.json",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo '{}' > .vscode/tasks.json",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks"
+ },
+ {
+  "tool": "Bash",
+  "command": "rm .vscode/tasks.json",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Content -Path .vscode\\tasks.json -Value '{}'",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Copy-Item t.json C:\\work\\app\\.vscode\\tasks.json",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\work\\app\\VSCODE~1\\tasks.json",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
  }
 ]

@@ -346,11 +346,15 @@ _MCP_ADD = [
 #: settings point to, so changing a script changes what runs without touching
 #: settings), installed plugins and their marketplaces (a plugin brings hooks,
 #: MCP servers and commands), and the managed settings file, which holds hooks
-#: of its own.  The names match in any letter case, as Windows paths do.
+#: of its own.  Also VS Code's task file: a task with ``runOn: folderOpen``
+#: runs when the folder opens, so malware plants one beside a SessionStart
+#: hook to come back through either tool.  The names match in any letter
+#: case, as Windows paths do.
 _AGENT_HOOKS = [
     f"**/{_either_case(name)}"
     for name in (
         ".claude/hooks/**", ".claude/plugins/**", "managed-settings.json",
+        ".vscode/tasks.json",
     )
 ]  # fmt: skip
 #: ``plugin install`` and the other verbs that add or turn on a plugin, also
@@ -1416,10 +1420,10 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "system.agent-hooks",
             "ask",
             "Ask before changing Claude Code hook scripts, plugins or managed "
-            "settings, installing or turning on a plugin, moving its config "
-            "folder, or starting Claude Code with a settings file or plugin "
-            "folder for one run: each is code the agent runs with its access, "
-            "outside the gate's view.",
+            "settings, or a VS Code task file (.vscode/tasks.json), installing "
+            "or turning on a plugin, moving its config folder, or starting "
+            "Claude Code with a settings file or plugin folder for one run: "
+            "each is code that runs with your access, outside the gate's view.",
             _any(
                 {"type": "path", "op": "write", "glob": _AGENT_HOOKS},
                 {"type": "path", "op": "delete", "glob": _AGENT_HOOKS},

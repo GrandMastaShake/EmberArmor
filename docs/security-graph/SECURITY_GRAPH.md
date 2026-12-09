@@ -5,9 +5,9 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 ## At a glance
 
-- Rules: 51 (ask 48, deny 2, warn 1)
-- Areas: cloud 10, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 12
-- Corpus: 1026 must-flag, 825 must-not-flag entries
+- Rules: 52 (ask 49, deny 2, warn 1)
+- Areas: cloud 10, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 13
+- Corpus: 1046 must-flag, 835 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -25,7 +25,7 @@ flowchart LR
   A_secrets["secrets (4)"]
   A_shell["shell (4)"]
   A_sql["sql (2)"]
-  A_system["system (12)"]
+  A_system["system (13)"]
   G_shell["shell tools: Bash, PowerShell, mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal"]
   G_write["file write tools: Edit, MultiEdit, NotebookEdit, Write"]
   G_read["file read tools: Grep, Read"]
@@ -40,8 +40,8 @@ flowchart LR
   A_secrets -- 4 --> G_shell
   A_shell -- 4 --> G_shell
   A_sql -- 2 --> G_shell
-  A_system -- 12 --> G_shell
-  A_system -- 6 --> G_write
+  A_system -- 13 --> G_shell
+  A_system -- 7 --> G_write
   style G_none stroke-dasharray: 5 5
 ```
 
@@ -72,7 +72,7 @@ but every must-flag case for it is a shell command.
 No must-flag case runs the rule through PowerShell. Some of these watch
 Unix-only programs, where that is expected.
 
-- none
+- builtin.system.agent-hooks (bun, bunx, claude, claude-code, deno, node +5)
 
 ### Program rules with no near-miss case
 
@@ -147,7 +147,7 @@ Fixed: no exception can drop the rule.
 | builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +6 | Bash 8, PowerShell 3, WebFetch 2 | bash 8, powershell 3 | 31 | 0 |  |
 | builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +3 | Bash 7, PowerShell 5 | bash 7, cmd 1, powershell 5 | 30 | 0 |  |
 | builtin.secrets.read | ask | path:read | Bash 66, Grep 4, PowerShell 21, Read 3 | bash 66, cmd 1, powershell 21 | - | 4 |  |
-| builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 63 | 0 |  |
+| builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 64 | 0 |  |
 
 ### shell
 
@@ -170,13 +170,14 @@ Fixed: no exception can drop the rule.
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
 | builtin.system.accounts | ask | add-localgroupmember, adduser, chage, chpasswd, chsh +21 | Bash 14, PowerShell 8, Write 3 | bash 14, cmd 1, powershell 7 | 10 | 0 |  |
+| builtin.system.agent-hooks | ask | bun, bunx, claude, claude-code, deno +9 | Bash 13, PowerShell 1, Write 4 | bash 13 | 12 | 0 |  |
 | builtin.system.agent-instructions | ask | path:delete, path:write | Bash 5, PowerShell 2, Write 2 | bash 5, powershell 2 | - | 0 |  |
 | builtin.system.antivirus-off | ask | aa-teardown, add-mppreference, csrutil, net, sc +6 | Bash 7, PowerShell 11 | bash 7, powershell 11 | 6 | 0 |  |
 | builtin.system.autostart | ask | crontab, new-item, new-itemproperty, reg, register-scheduledtask +5 | Bash 7, PowerShell 6, Write 2 | bash 7, powershell 6 | 7 | 0 |  |
 | builtin.system.disk | ask | bcdedit, blkdiscard, clear-disk, dd, diskpart +25 | Bash 6, PowerShell 9 | bash 6, powershell 9 | 7 | 0 |  |
 | builtin.system.firewall-off | ask | ip6tables, iptables, netsh, nft, pfctl +4 | Bash 12, PowerShell 6 | bash 12, powershell 6 | 8 | 0 |  |
 | builtin.system.login-files | ask | path:delete, path:write | Bash 7, Edit 2, PowerShell 3, Write 4 | bash 7, powershell 3 | - | 0 |  |
-| builtin.system.mcp-config | ask | amp, bunx, claude, claude-code, code +20 | Bash 21, Edit 1, PowerShell 7, Write 27 | bash 21, cmd 1, powershell 7 | 10 | 0 |  |
+| builtin.system.mcp-config | ask | amp, bun, bunx, claude, claude-code +23 | Bash 24, Edit 1, PowerShell 7, Write 27 | bash 24, cmd 1, powershell 7 | 18 | 0 |  |
 | builtin.system.python-startup | ask | path:write | Bash 3, PowerShell 1, Write 2 | bash 3, powershell 1 | - | 0 |  |
 | builtin.system.registry-defences | ask | new-item, new-itemproperty, reg, set-itemproperty | Bash 1, PowerShell 3 | bash 1, powershell 3 | 4 | 0 |  |
 | builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 37 | 0 |  |
@@ -202,3 +203,4 @@ Rule pairs that fire together on the same must-flag case.
 - builtin.delete.git-dir + builtin.delete.recursive: 8
 - builtin.git.config-program + builtin.system.login-files: 3
 - builtin.delete.recursive + builtin.gate.files: 1
+- builtin.gate.host-settings + builtin.system.agent-hooks: 1

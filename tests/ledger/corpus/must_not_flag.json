@@ -3580,5 +3580,58 @@
    "content": "x"
   },
   "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat /etc/passwd",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "passwd -S claude",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "sudo visudo -c",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "grep sudo /etc/group",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "dscl . -read /Users/claude",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "net user claude",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "net localgroup administrators",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-LocalGroupMember Administrators",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Add-LocalGroupMember -Group Administrators -Member claude -WhatIf",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/etc/sudoers.example",
+   "content": "x"
+  },
+  "platform": "posix"
  }
 ]

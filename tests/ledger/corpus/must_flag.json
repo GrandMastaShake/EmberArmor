@@ -6572,5 +6572,119 @@
   "effect": "ask",
   "rule": "builtin.system.mcp-config",
   "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "sudo useradd -m -s /bin/bash claude",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "sudo usermod -aG sudo claude",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "sudo gpasswd -a claude sudo",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo 'claude:x' | sudo chpasswd",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo 'claude ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/claude",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "sudo sed -i 's/^PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "sudo dscl . -append /Groups/admin GroupMembership claude",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/etc/ssh/sshd_config.d/50-agent.conf",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/etc/sudoers.d/claude",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\ProgramData\\ssh\\sshd_config",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "net user claude P4ss /add",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "net localgroup administrators claude /add",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-LocalUser -Name claude -NoPassword",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Add-LocalGroupMember -Group Administrators -Member claude",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cmd /c \"net user claude P4ss /add\"",
+  "effect": "ask",
+  "rule": "builtin.system.accounts",
+  "platform": "windows"
  }
 ]

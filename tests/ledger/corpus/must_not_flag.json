@@ -3623,5 +3623,15 @@
    "content": "x"
   },
   "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo $CLAUDE_CONFIG_DIR",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude --model opus plugin list",
+  "platform": "posix"
  }
 ]

@@ -2969,7 +2969,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 23,
+   "cases": 24,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -3064,6 +3064,11 @@
   },
   {
    "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "signal:assigns:CLAUDE_CONFIG_DIR"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
    "kind": "reaches",
    "to": "tool:Bash"
   },
@@ -3103,10 +3108,16 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 9,
+   "cases": 12,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Bash"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
   },
   {
    "cases": 4,
@@ -4998,7 +5009,7 @@
    "history": false,
    "id": "builtin.secrets.variable",
    "kind": "rule",
-   "near_miss_cases": 63,
+   "near_miss_cases": 64,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5295,20 +5306,21 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 9,
+    "Bash": 12,
+    "PowerShell": 1,
     "Write": 4
    },
    "flag_platforms": {
-    "posix": 10,
-    "windows": 3
+    "posix": 13,
+    "windows": 4
    },
    "flag_shells": {
-    "bash": 9
+    "bash": 12
    },
    "history": false,
    "id": "builtin.system.agent-hooks",
    "kind": "rule",
-   "near_miss_cases": 11,
+   "near_miss_cases": 12,
    "origin": "builtin",
    "path_ops": [
     "delete",
@@ -5337,9 +5349,11 @@
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
-   "signals": [],
+   "signals": [
+    "assigns:CLAUDE_CONFIG_DIR"
+   ],
    "test_files": [],
-   "text": "Ask before changing Claude Code hook scripts, plugins or managed settings, installing or turning on a plugin, or starting Claude Code with a settings file or plugin folder for one run: each is code the agent runs with its access, outside the gate's view."
+   "text": "Ask before changing Claude Code hook scripts, plugins or managed settings, installing or turning on a plugin, moving its config folder, or starting Claude Code with a settings file or plugin folder for one run: each is code the agent runs with its access, outside the gate's view."
   },
   {
    "area": "system",
@@ -5638,24 +5652,24 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 23,
+    "Bash": 24,
     "Edit": 1,
     "PowerShell": 7,
     "Write": 27
    },
    "flag_platforms": {
-    "posix": 45,
+    "posix": 46,
     "windows": 18
    },
    "flag_shells": {
-    "bash": 23,
+    "bash": 24,
     "cmd": 1,
     "powershell": 7
    },
    "history": false,
    "id": "builtin.system.mcp-config",
    "kind": "rule",
-   "near_miss_cases": 17,
+   "near_miss_cases": 18,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -6786,6 +6800,11 @@
    "name": "zpool"
   },
   {
+   "id": "signal:assigns:CLAUDE_CONFIG_DIR",
+   "kind": "signal",
+   "name": "assigns:CLAUDE_CONFIG_DIR"
+  },
+  {
    "id": "signal:assigns:EMBER_GATE_MODE,EMBER_LEDGER,EMBER_HOME,EMBER_GATE_BUILTIN,EMBER_GATE_REMIND_INTERVAL",
    "kind": "signal",
    "name": "assigns:EMBER_GATE_MODE,EMBER_LEDGER,EMBER_HOME,EMBER_GATE_BUILTIN,EMBER_GATE_REMIND_INTERVAL"
@@ -6911,8 +6930,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 999,
-  "must_not_flag_entries": 811,
+  "must_flag_entries": 1004,
+  "must_not_flag_entries": 813,
   "rules": 51,
   "tools_unwatched": [],
   "tools_watched": [

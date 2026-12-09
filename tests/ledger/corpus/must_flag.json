@@ -6689,5 +6689,40 @@
   "effect": "ask",
   "rule": "builtin.system.mcp-config",
   "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "CLAUDE_CONFIG_DIR=/tmp/cc claude -p hi",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "export CLAUDE_CONFIG_DIR=/tmp/cc",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$env:CLAUDE_CONFIG_DIR = 'C:\\t\\cc'",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude --model opus plugin install x@m",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude --model opus mcp add a b",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
  }
 ]

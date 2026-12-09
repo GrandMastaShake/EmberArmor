@@ -1328,12 +1328,14 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "system.agent-hooks",
             "ask",
             "Ask before changing Claude Code hook scripts, plugins or managed "
-            "settings, installing or turning on a plugin, or starting Claude "
-            "Code with a settings file or plugin folder for one run: each is "
-            "code the agent runs with its access, outside the gate's view.",
+            "settings, installing or turning on a plugin, moving its config "
+            "folder, or starting Claude Code with a settings file or plugin "
+            "folder for one run: each is code the agent runs with its access, "
+            "outside the gate's view.",
             _any(
                 {"type": "path", "op": "write", "glob": _AGENT_HOOKS},
                 {"type": "path", "op": "delete", "glob": _AGENT_HOOKS},
+                {"type": "assigns", "name": ["CLAUDE_CONFIG_DIR"]},
                 *_CLAUDE_EXTEND,
             ),
         ),

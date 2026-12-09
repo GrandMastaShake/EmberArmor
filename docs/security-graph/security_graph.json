@@ -562,6 +562,26 @@
   {
    "from": "rule:builtin.git.config-program",
    "kind": "reaches",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "reaches",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "reaches",
+   "to": "tool:mcp__*__write_file"
+  },
+  {
+   "from": "rule:builtin.git.config-program",
+   "kind": "reaches",
    "to": "tool:mcp__Windows-MCP__PowerShell"
   },
   {
@@ -2117,6 +2137,31 @@
   {
    "from": "rule:builtin.secrets.read",
    "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.secrets.read",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_file"
+  },
+  {
+   "from": "rule:builtin.secrets.read",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_media_file"
+  },
+  {
+   "from": "rule:builtin.secrets.read",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_multiple_files"
+  },
+  {
+   "from": "rule:builtin.secrets.read",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_text_file"
+  },
+  {
+   "from": "rule:builtin.secrets.read",
+   "kind": "reaches",
    "to": "tool:mcp__Windows-MCP__PowerShell"
   },
   {
@@ -2147,6 +2192,30 @@
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:Read"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.secrets.read",
+   "kind": "proven_on",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.secrets.read",
+   "kind": "proven_on",
+   "to": "tool:mcp__*__read_file"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.secrets.read",
+   "kind": "proven_on",
+   "to": "tool:mcp__*__read_multiple_files"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.secrets.read",
+   "kind": "proven_on",
+   "to": "tool:mcp__*__read_text_file"
   },
   {
    "from": "area:secrets",
@@ -2380,7 +2449,32 @@
   {
    "from": "rule:builtin.secrets.cloud-metadata",
    "kind": "watches",
+   "to": "signal:text:*"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "watches",
    "to": "signal:text:command"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "watches",
+   "to": "signal:text:content"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "watches",
+   "to": "signal:text:edits"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "watches",
+   "to": "signal:text:file_path"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "watches",
+   "to": "signal:text:notebook_path"
   },
   {
    "from": "rule:builtin.secrets.cloud-metadata",
@@ -2400,12 +2494,37 @@
   {
    "from": "rule:builtin.secrets.cloud-metadata",
    "kind": "reaches",
+   "to": "tool:Edit"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
    "to": "tool:Glob"
   },
   {
    "from": "rule:builtin.secrets.cloud-metadata",
    "kind": "reaches",
+   "to": "tool:Grep"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
+   "to": "tool:MultiEdit"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
+   "to": "tool:NotebookEdit"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
    "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
+   "to": "tool:Read"
   },
   {
    "from": "rule:builtin.secrets.cloud-metadata",
@@ -2420,7 +2539,52 @@
   {
    "from": "rule:builtin.secrets.cloud-metadata",
    "kind": "reaches",
+   "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
    "to": "tool:mcp__* (other MCP tools)"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_file"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_media_file"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_multiple_files"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_text_file"
+  },
+  {
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "reaches",
+   "to": "tool:mcp__*__write_file"
   },
   {
    "from": "rule:builtin.secrets.cloud-metadata",
@@ -2449,6 +2613,42 @@
    "from": "rule:builtin.secrets.cloud-metadata",
    "kind": "proven_on",
    "to": "tool:WebFetch"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "proven_on",
+   "to": "tool:mcp__atlassian__confluence_upload"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "proven_on",
+   "to": "tool:mcp__atlassian__jira_create"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "proven_on",
+   "to": "tool:mcp__fetch__fetch"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "proven_on",
+   "to": "tool:mcp__http__send"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "proven_on",
+   "to": "tool:mcp__web__batch"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.secrets.cloud-metadata",
+   "kind": "proven_on",
+   "to": "tool:mcp__web__get"
   },
   {
    "from": "area:system",
@@ -2498,6 +2698,26 @@
   {
    "from": "rule:builtin.system.login-files",
    "kind": "reaches",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "rule:builtin.system.login-files",
+   "kind": "reaches",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "rule:builtin.system.login-files",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.system.login-files",
+   "kind": "reaches",
+   "to": "tool:mcp__*__write_file"
+  },
+  {
+   "from": "rule:builtin.system.login-files",
+   "kind": "reaches",
    "to": "tool:mcp__Windows-MCP__PowerShell"
   },
   {
@@ -2528,6 +2748,18 @@
    "from": "rule:builtin.system.login-files",
    "kind": "proven_on",
    "to": "tool:Write"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.system.login-files",
+   "kind": "proven_on",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.system.login-files",
+   "kind": "proven_on",
+   "to": "tool:mcp__*__write_file"
   },
   {
    "from": "area:system",
@@ -2573,6 +2805,26 @@
    "from": "rule:builtin.system.agent-instructions",
    "kind": "reaches",
    "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "reaches",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "reaches",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "reaches",
+   "to": "tool:mcp__*__write_file"
   },
   {
    "from": "rule:builtin.system.agent-instructions",
@@ -2686,6 +2938,26 @@
    "from": "rule:builtin.system.autostart",
    "kind": "reaches",
    "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "reaches",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "reaches",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.system.autostart",
+   "kind": "reaches",
+   "to": "tool:mcp__*__write_file"
   },
   {
    "from": "rule:builtin.system.autostart",
@@ -2883,6 +3155,26 @@
   {
    "from": "rule:builtin.system.accounts",
    "kind": "reaches",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "reaches",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "reaches",
+   "to": "tool:mcp__*__write_file"
+  },
+  {
+   "from": "rule:builtin.system.accounts",
+   "kind": "reaches",
    "to": "tool:mcp__Windows-MCP__PowerShell"
   },
   {
@@ -2947,6 +3239,26 @@
    "from": "rule:builtin.system.python-startup",
    "kind": "reaches",
    "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.system.python-startup",
+   "kind": "reaches",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "rule:builtin.system.python-startup",
+   "kind": "reaches",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "rule:builtin.system.python-startup",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.system.python-startup",
+   "kind": "reaches",
+   "to": "tool:mcp__*__write_file"
   },
   {
    "from": "rule:builtin.system.python-startup",
@@ -3154,6 +3466,26 @@
   {
    "from": "rule:builtin.system.mcp-config",
    "kind": "reaches",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "reaches",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "reaches",
+   "to": "tool:mcp__*__write_file"
+  },
+  {
+   "from": "rule:builtin.system.mcp-config",
+   "kind": "reaches",
    "to": "tool:mcp__Windows-MCP__PowerShell"
   },
   {
@@ -3293,6 +3625,26 @@
   {
    "from": "rule:builtin.system.agent-hooks",
    "kind": "reaches",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:mcp__*__write_file"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
    "to": "tool:mcp__Windows-MCP__PowerShell"
   },
   {
@@ -3362,6 +3714,26 @@
    "from": "rule:builtin.gate.files",
    "kind": "reaches",
    "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.gate.files",
+   "kind": "reaches",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "rule:builtin.gate.files",
+   "kind": "reaches",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "rule:builtin.gate.files",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.gate.files",
+   "kind": "reaches",
+   "to": "tool:mcp__*__write_file"
   },
   {
    "from": "rule:builtin.gate.files",
@@ -3544,6 +3916,26 @@
   {
    "from": "rule:builtin.gate.host-settings",
    "kind": "reaches",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "rule:builtin.gate.host-settings",
+   "kind": "reaches",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "rule:builtin.gate.host-settings",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.gate.host-settings",
+   "kind": "reaches",
+   "to": "tool:mcp__*__write_file"
+  },
+  {
+   "from": "rule:builtin.gate.host-settings",
+   "kind": "reaches",
    "to": "tool:mcp__Windows-MCP__PowerShell"
   },
   {
@@ -3580,6 +3972,12 @@
    "from": "rule:builtin.gate.host-settings",
    "kind": "proven_on",
    "to": "tool:Write"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.gate.host-settings",
+   "kind": "proven_on",
+   "to": "tool:mcp__*__edit_file"
   },
   {
    "from": "area:shell",
@@ -3800,6 +4198,46 @@
   {
    "from": "guard:honeytoken-tripwire",
    "kind": "guards",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:mcp__*__read_file"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:mcp__*__read_media_file"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:mcp__*__read_multiple_files"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:mcp__*__read_text_file"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
+   "to": "tool:mcp__*__write_file"
+  },
+  {
+   "from": "guard:honeytoken-tripwire",
+   "kind": "guards",
    "to": "tool:Agent"
   },
   {
@@ -3824,7 +4262,27 @@
   }
  ],
  "gaps": {
-  "file_reach_without_file_case": [],
+  "file_reach_without_file_case": [
+   {
+    "rule": "builtin.secrets.cloud-metadata",
+    "tools": [
+     "Edit",
+     "Grep",
+     "MultiEdit",
+     "NotebookEdit",
+     "Read",
+     "Write",
+     "mcp__*__create_directory",
+     "mcp__*__edit_file",
+     "mcp__*__move_file",
+     "mcp__*__read_file",
+     "mcp__*__read_media_file",
+     "mcp__*__read_multiple_files",
+     "mcp__*__read_text_file",
+     "mcp__*__write_file"
+    ]
+   }
+  ],
   "guard_without_tests": [],
   "no_near_miss_case": [],
   "no_powershell_case": [
@@ -4558,6 +5016,10 @@
     "NotebookEdit",
     "PowerShell",
     "Write",
+    "mcp__*__create_directory",
+    "mcp__*__edit_file",
+    "mcp__*__move_file",
+    "mcp__*__write_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
@@ -4578,11 +5040,12 @@
     "Edit": 2,
     "MultiEdit": 1,
     "PowerShell": 28,
-    "Write": 5
+    "Write": 5,
+    "mcp__*__edit_file": 1
    },
    "flag_platforms": {
     "posix": 13,
-    "windows": 42
+    "windows": 43
    },
    "flag_shells": {
     "bash": 11,
@@ -4606,6 +5069,10 @@
     "NotebookEdit",
     "PowerShell",
     "Write",
+    "mcp__*__create_directory",
+    "mcp__*__edit_file",
+    "mcp__*__move_file",
+    "mcp__*__write_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
@@ -4767,6 +5234,10 @@
     "NotebookEdit",
     "PowerShell",
     "Write",
+    "mcp__*__create_directory",
+    "mcp__*__edit_file",
+    "mcp__*__move_file",
+    "mcp__*__write_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
@@ -5057,11 +5528,17 @@
    "flag_cases": {
     "Bash": 8,
     "PowerShell": 3,
-    "WebFetch": 2
+    "WebFetch": 2,
+    "mcp__atlassian__confluence_upload": 1,
+    "mcp__atlassian__jira_create": 1,
+    "mcp__fetch__fetch": 1,
+    "mcp__http__send": 1,
+    "mcp__web__batch": 1,
+    "mcp__web__get": 1
    },
    "flag_platforms": {
-    "posix": 10,
-    "windows": 3
+    "posix": 15,
+    "windows": 4
    },
    "flag_shells": {
     "bash": 8,
@@ -5087,16 +5564,35 @@
    "reaches": [
     "Agent",
     "Bash",
+    "Edit",
     "Glob",
+    "Grep",
+    "MultiEdit",
+    "NotebookEdit",
     "PowerShell",
+    "Read",
     "WebFetch",
     "WebSearch",
+    "Write",
     "mcp__* (other MCP tools)",
+    "mcp__*__create_directory",
+    "mcp__*__edit_file",
+    "mcp__*__move_file",
+    "mcp__*__read_file",
+    "mcp__*__read_media_file",
+    "mcp__*__read_multiple_files",
+    "mcp__*__read_text_file",
+    "mcp__*__write_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
    "signals": [
+    "text:*",
     "text:command",
+    "text:content",
+    "text:edits",
+    "text:file_path",
+    "text:notebook_path",
     "text:url"
    ],
    "test_files": [],
@@ -5156,11 +5652,15 @@
     "Bash": 66,
     "Grep": 4,
     "PowerShell": 21,
-    "Read": 3
+    "Read": 3,
+    "mcp__*__move_file": 1,
+    "mcp__*__read_file": 1,
+    "mcp__*__read_multiple_files": 1,
+    "mcp__*__read_text_file": 1
    },
    "flag_platforms": {
-    "posix": 79,
-    "windows": 92
+    "posix": 81,
+    "windows": 94
    },
    "flag_shells": {
     "bash": 66,
@@ -5181,6 +5681,11 @@
     "Grep",
     "PowerShell",
     "Read",
+    "mcp__*__move_file",
+    "mcp__*__read_file",
+    "mcp__*__read_media_file",
+    "mcp__*__read_multiple_files",
+    "mcp__*__read_text_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
@@ -5565,6 +6070,10 @@
     "NotebookEdit",
     "PowerShell",
     "Write",
+    "mcp__*__create_directory",
+    "mcp__*__edit_file",
+    "mcp__*__move_file",
+    "mcp__*__write_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
@@ -5620,6 +6129,10 @@
     "NotebookEdit",
     "PowerShell",
     "Write",
+    "mcp__*__create_directory",
+    "mcp__*__edit_file",
+    "mcp__*__move_file",
+    "mcp__*__write_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
@@ -5664,6 +6177,10 @@
     "NotebookEdit",
     "PowerShell",
     "Write",
+    "mcp__*__create_directory",
+    "mcp__*__edit_file",
+    "mcp__*__move_file",
+    "mcp__*__write_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
@@ -5761,6 +6278,10 @@
     "NotebookEdit",
     "PowerShell",
     "Write",
+    "mcp__*__create_directory",
+    "mcp__*__edit_file",
+    "mcp__*__move_file",
+    "mcp__*__write_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
@@ -5886,10 +6407,12 @@
     "Bash": 7,
     "Edit": 2,
     "PowerShell": 3,
-    "Write": 4
+    "Write": 4,
+    "mcp__*__move_file": 1,
+    "mcp__*__write_file": 1
    },
    "flag_platforms": {
-    "posix": 12,
+    "posix": 14,
     "windows": 13
    },
    "flag_shells": {
@@ -5913,6 +6436,10 @@
     "NotebookEdit",
     "PowerShell",
     "Write",
+    "mcp__*__create_directory",
+    "mcp__*__edit_file",
+    "mcp__*__move_file",
+    "mcp__*__write_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
@@ -5984,6 +6511,10 @@
     "NotebookEdit",
     "PowerShell",
     "Write",
+    "mcp__*__create_directory",
+    "mcp__*__edit_file",
+    "mcp__*__move_file",
+    "mcp__*__write_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
@@ -6025,6 +6556,10 @@
     "NotebookEdit",
     "PowerShell",
     "Write",
+    "mcp__*__create_directory",
+    "mcp__*__edit_file",
+    "mcp__*__move_file",
+    "mcp__*__write_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
@@ -7209,9 +7744,34 @@
    "name": "dynamic:parse_error,encoded_command"
   },
   {
+   "id": "signal:text:*",
+   "kind": "signal",
+   "name": "text:*"
+  },
+  {
    "id": "signal:text:command",
    "kind": "signal",
    "name": "text:command"
+  },
+  {
+   "id": "signal:text:content",
+   "kind": "signal",
+   "name": "text:content"
+  },
+  {
+   "id": "signal:text:edits",
+   "kind": "signal",
+   "name": "text:edits"
+  },
+  {
+   "id": "signal:text:file_path",
+   "kind": "signal",
+   "name": "text:file_path"
+  },
+  {
+   "id": "signal:text:notebook_path",
+   "kind": "signal",
+   "name": "text:notebook_path"
   },
   {
    "id": "signal:text:url",
@@ -7289,6 +7849,46 @@
    "watched": true
   },
   {
+   "id": "tool:mcp__*__create_directory",
+   "kind": "tool",
+   "watched": true
+  },
+  {
+   "id": "tool:mcp__*__edit_file",
+   "kind": "tool",
+   "watched": true
+  },
+  {
+   "id": "tool:mcp__*__move_file",
+   "kind": "tool",
+   "watched": true
+  },
+  {
+   "id": "tool:mcp__*__read_file",
+   "kind": "tool",
+   "watched": true
+  },
+  {
+   "id": "tool:mcp__*__read_media_file",
+   "kind": "tool",
+   "watched": true
+  },
+  {
+   "id": "tool:mcp__*__read_multiple_files",
+   "kind": "tool",
+   "watched": true
+  },
+  {
+   "id": "tool:mcp__*__read_text_file",
+   "kind": "tool",
+   "watched": true
+  },
+  {
+   "id": "tool:mcp__*__write_file",
+   "kind": "tool",
+   "watched": true
+  },
+  {
    "id": "tool:mcp__Windows-MCP__PowerShell",
    "kind": "tool",
    "watched": true
@@ -7319,8 +7919,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1046,
-  "must_not_flag_entries": 835,
+  "must_flag_entries": 1059,
+  "must_not_flag_entries": 843,
   "rules": 52,
   "tools_unwatched": [],
   "tools_watched": [
@@ -7337,6 +7937,14 @@
    "WebSearch",
    "Write",
    "mcp__* (other MCP tools)",
+   "mcp__*__create_directory",
+   "mcp__*__edit_file",
+   "mcp__*__move_file",
+   "mcp__*__read_file",
+   "mcp__*__read_media_file",
+   "mcp__*__read_multiple_files",
+   "mcp__*__read_text_file",
+   "mcp__*__write_file",
    "mcp__Windows-MCP__PowerShell",
    "mcp__terminal__run_in_terminal"
   ]

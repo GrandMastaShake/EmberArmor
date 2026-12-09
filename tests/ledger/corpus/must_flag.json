@@ -6756,5 +6756,157 @@
   "effect": "ask",
   "rule": "builtin.system.accounts",
   "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/proj/.claude/hooks/pre.py",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\me\\.claude\\hooks\\pre.ps1",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/me/.claude/plugins/cache/x/hooks/hooks.json",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\ProgramData\\ClaudeCode\\managed-settings.json",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo x >> ~/.claude/hooks/pre.sh",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rm ~/.claude/hooks/ember.py",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude plugin install x@market",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude plugins i x",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude plugin marketplace add owner/repo",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude --settings=~/evil.json -p hi",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude --plugin-dir C:\\p -p hi",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @anthropic-ai/claude-code plugin install x@m",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "node /x/node_modules/@anthropic-ai/claude-code/cli.js plugin marketplace add o/r",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude --mcp-config x.json -p hi",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "node /x/node_modules/@anthropic-ai/claude-code/cli.js mcp add a b",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "CLAUDE_CONFIG_DIR=/tmp/cc claude -p hi",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "export CLAUDE_CONFIG_DIR=/tmp/cc",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$env:CLAUDE_CONFIG_DIR = 'C:\\t\\cc'",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude --model opus plugin install x@m",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude --model opus mcp add a b",
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "posix"
  }
 ]

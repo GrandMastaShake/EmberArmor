@@ -73,6 +73,38 @@ FILE_TOOLS = {
     "NotebookEdit": ("notebook_path", "write"),
     "Grep": ("path", "read"),
 }
+#: File tools of MCP servers, by tool-name glob (any server name): each
+#: input field holding a path, and what the tool does to it.  These are the
+#: reference filesystem server's tools that read or change files
+#: (modelcontextprotocol/servers ``src/filesystem``); listing tools name
+#: files without reading them, as Glob does, and are left out.  A field may
+#: hold one path or a list of them.  A moved file leaves its place and its
+#: content arrives at the destination, as with ``mv``.
+MCP_FILE_TOOLS: dict[str, tuple[tuple[str, str], ...]] = {
+    "mcp__*__read_file": (("path", "read"),),
+    "mcp__*__read_text_file": (("path", "read"),),
+    "mcp__*__read_media_file": (("path", "read"),),
+    "mcp__*__read_multiple_files": (("paths", "read"),),
+    "mcp__*__write_file": (("path", "write"),),
+    "mcp__*__edit_file": (("path", "write"),),
+    "mcp__*__create_directory": (("path", "write"),),
+    "mcp__*__move_file": (
+        ("source", "write"),
+        ("source", "read"),
+        ("destination", "write"),
+    ),
+}
+#: Paths taken from one MCP file tool call; more make the call a gate failure.
+MAX_MCP_PATHS = 64
+
+
+def mcp_file_tool(tool: str) -> tuple[tuple[str, str], ...] | None:
+    """The path fields of *tool* when it is a known MCP file tool."""
+    lowered = tool.lower()
+    for name, fields in MCP_FILE_TOOLS.items():
+        if fnmatchcase(lowered, name):
+            return fields
+    return None
 
 
 @dataclass(frozen=True)
@@ -103,6 +135,35 @@ class Facts:
     args: Mapping[str, Any] = field(default_factory=dict)
     variables: Mapping[str, str] = field(default_factory=dict)
     located: bool = True
+
+
+def _mcp_paths(
+    tool_input: Mapping[str, Any],
+    fields: tuple[tuple[str, str], ...],
+    cwd: str,
+    windows: bool,
+    home: str | None,
+    variables: Mapping[str, str],
+) -> list[PathFact]:
+    """Path facts of an MCP file tool call (see :data:`MCP_FILE_TOOLS`)."""
+    found: list[PathFact] = []
+    for key, op in fields:
+        value = tool_input.get(key)
+        targets = value if isinstance(value, list) else [value]
+        for target in targets:
+            if not isinstance(target, str) or not target:
+                continue
+            if len(target) > MAX_PATH_CHARS:
+                raise ValueError(f"path longer than {MAX_PATH_CHARS} characters")
+            if len(found) >= MAX_MCP_PATHS:
+                raise ValueError(f"more than {MAX_MCP_PATHS} paths in one call")
+            resolved = normalize(
+                target, cwd, windows=windows, home=home, variables=variables
+            )
+            fact = PathFact(resolved, op)
+            if fact not in found:
+                found.append(fact)
+    return found
 
 
 def shell_tools_from(config: Mapping[str, Mapping[str, str]]) -> dict[str, ShellTool]:
@@ -372,6 +433,8 @@ def extract(
                 target, cwd, windows=windows, home=home, variables=variables
             )
             paths = [PathFact(resolved, op)]
+    elif (fields := mcp_file_tool(tool)) is not None:
+        paths = _mcp_paths(tool_input, fields, cwd, windows, home, variables)
     return Facts(
         tool=tool,
         cwd=cwd,

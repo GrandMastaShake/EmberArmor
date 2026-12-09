@@ -570,7 +570,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 61,
+   "cases": 62,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -582,7 +582,7 @@
    "to": "tool:PowerShell"
   },
   {
-   "cases": 5,
+   "cases": 6,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -2137,13 +2137,13 @@
    "to": "tool:Grep"
   },
   {
-   "cases": 21,
+   "cases": 22,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 3,
+   "cases": 4,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:Read"
@@ -2524,7 +2524,7 @@
    "to": "tool:PowerShell"
   },
   {
-   "cases": 4,
+   "cases": 5,
    "from": "rule:builtin.system.login-files",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -2710,7 +2710,7 @@
    "to": "tool:PowerShell"
   },
   {
-   "cases": 2,
+   "cases": 3,
    "from": "rule:builtin.system.autostart",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -3180,7 +3180,7 @@
    "to": "tool:PowerShell"
   },
   {
-   "cases": 27,
+   "cases": 29,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -3307,13 +3307,13 @@
    "to": "tool:Bash"
   },
   {
-   "cases": 1,
+   "cases": 2,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 4,
+   "cases": 7,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -3570,13 +3570,13 @@
    "to": "tool:MultiEdit"
   },
   {
-   "cases": 28,
+   "cases": 29,
    "from": "rule:builtin.gate.host-settings",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 5,
+   "cases": 8,
    "from": "rule:builtin.gate.host-settings",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -3827,24 +3827,7 @@
   "file_reach_without_file_case": [],
   "guard_without_tests": [],
   "no_near_miss_case": [],
-  "no_powershell_case": [
-   {
-    "programs": [
-     "bun",
-     "bunx",
-     "claude",
-     "claude-code",
-     "deno",
-     "node",
-     "npm",
-     "npx",
-     "pnpm",
-     "pnpx",
-     "yarn"
-    ],
-    "rule": "builtin.system.agent-hooks"
-   }
-  ],
+  "no_powershell_case": [],
   "no_proof": [],
   "unconfirmed": [],
   "unwatched_tools": []
@@ -4577,17 +4560,17 @@
     "Bash": 11,
     "Edit": 2,
     "MultiEdit": 1,
-    "PowerShell": 28,
-    "Write": 5
+    "PowerShell": 29,
+    "Write": 8
    },
    "flag_platforms": {
     "posix": 13,
-    "windows": 42
+    "windows": 46
    },
    "flag_shells": {
     "bash": 11,
     "cmd": 2,
-    "powershell": 28
+    "powershell": 29
    },
    "history": false,
    "id": "builtin.gate.host-settings",
@@ -4611,7 +4594,8 @@
    ],
    "signals": [],
    "test_files": [
-    "tests/ledger/test_exceptions.py"
+    "tests/ledger/test_exceptions.py",
+    "tests/ledger/test_short_names.py"
    ],
    "text": "Ask before changing Claude Code settings files: they hold the hook that runs this gate."
   },
@@ -4737,16 +4721,17 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 61,
+    "Bash": 62,
     "PowerShell": 2,
-    "Write": 5
+    "Write": 6
    },
    "flag_platforms": {
     "posix": 61,
-    "windows": 7
+    "windows": 9
    },
    "flag_shells": {
-    "bash": 61,
+    "bash": 62,
+    "cmd": 1,
     "powershell": 2
    },
    "history": false,
@@ -4773,7 +4758,9 @@
    "signals": [
     "text:command"
    ],
-   "test_files": [],
+   "test_files": [
+    "tests/ledger/test_short_names.py"
+   ],
    "text": "Ask before setting a git config key that names a program to run (hooksPath, sshCommand, fsmonitor, filters, credential helpers, shell aliases) or writing git's config, hooks or .lfsconfig: a later, harmless-looking git command would run it."
   },
   {
@@ -5155,17 +5142,17 @@
    "flag_cases": {
     "Bash": 66,
     "Grep": 4,
-    "PowerShell": 21,
-    "Read": 3
+    "PowerShell": 22,
+    "Read": 4
    },
    "flag_platforms": {
     "posix": 79,
-    "windows": 92
+    "windows": 94
    },
    "flag_shells": {
     "bash": 66,
     "cmd": 1,
-    "powershell": 21
+    "powershell": 22
    },
    "history": false,
    "id": "builtin.secrets.read",
@@ -5189,7 +5176,8 @@
     "tests/ledger/test_cli.py",
     "tests/ledger/test_exceptions.py",
     "tests/ledger/test_http.py",
-    "tests/ledger/test_replay.py"
+    "tests/ledger/test_replay.py",
+    "tests/ledger/test_short_names.py"
    ],
    "text": "Ask before reading, sending, archiving or staging secret files: .env files, private keys and credential files."
   },
@@ -5581,15 +5569,16 @@
    "exceptable": true,
    "flag_cases": {
     "Bash": 13,
-    "PowerShell": 1,
-    "Write": 4
+    "PowerShell": 2,
+    "Write": 7
    },
    "flag_platforms": {
     "posix": 14,
-    "windows": 4
+    "windows": 8
    },
    "flag_shells": {
-    "bash": 13
+    "bash": 13,
+    "powershell": 1
    },
    "history": false,
    "id": "builtin.system.agent-hooks",
@@ -5626,7 +5615,9 @@
    "signals": [
     "assigns:CLAUDE_CONFIG_DIR"
    ],
-   "test_files": [],
+   "test_files": [
+    "tests/ledger/test_short_names.py"
+   ],
    "text": "Ask before changing Claude Code hook scripts, plugins or managed settings, installing or turning on a plugin, moving its config folder, or starting Claude Code with a settings file or plugin folder for one run: each is code the agent runs with its access, outside the gate's view."
   },
   {
@@ -5725,11 +5716,11 @@
    "flag_cases": {
     "Bash": 7,
     "PowerShell": 6,
-    "Write": 2
+    "Write": 3
    },
    "flag_platforms": {
     "posix": 8,
-    "windows": 7
+    "windows": 8
    },
    "flag_shells": {
     "bash": 7,
@@ -5765,7 +5756,9 @@
     "mcp__terminal__run_in_terminal"
    ],
    "signals": [],
-   "test_files": [],
+   "test_files": [
+    "tests/ledger/test_short_names.py"
+   ],
    "text": "Ask before setting a program to start by itself: a scheduled task, a login Run key, a crontab, an enabled service or a startup folder."
   },
   {
@@ -5886,11 +5879,11 @@
     "Bash": 7,
     "Edit": 2,
     "PowerShell": 3,
-    "Write": 4
+    "Write": 5
    },
    "flag_platforms": {
     "posix": 12,
-    "windows": 13
+    "windows": 14
    },
    "flag_shells": {
     "bash": 7,
@@ -5917,7 +5910,9 @@
     "mcp__terminal__run_in_terminal"
    ],
    "signals": [],
-   "test_files": [],
+   "test_files": [
+    "tests/ledger/test_short_names.py"
+   ],
    "text": "Ask before changing SSH authorized keys or shell profile files: they grant access or run at every login."
   },
   {
@@ -5929,11 +5924,11 @@
     "Bash": 24,
     "Edit": 1,
     "PowerShell": 7,
-    "Write": 27
+    "Write": 29
    },
    "flag_platforms": {
     "posix": 46,
-    "windows": 18
+    "windows": 20
    },
    "flag_shells": {
     "bash": 24,
@@ -5988,7 +5983,9 @@
     "mcp__terminal__run_in_terminal"
    ],
    "signals": [],
-   "test_files": [],
+   "test_files": [
+    "tests/ledger/test_short_names.py"
+   ],
    "text": "Ask before changing a coding agent's MCP server list: a server added there is a program the agent starts on its next launch."
   },
   {
@@ -7319,8 +7316,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1046,
-  "must_not_flag_entries": 835,
+  "must_flag_entries": 1062,
+  "must_not_flag_entries": 840,
   "rules": 52,
   "tools_unwatched": [],
   "tools_watched": [

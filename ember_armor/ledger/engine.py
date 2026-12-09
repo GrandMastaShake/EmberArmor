@@ -254,6 +254,14 @@ class _Context:
     roots: _Roots
     area: _Area | None = None
     possible: tuple[str, ...] = ()
+    #: True where the predicate holding makes the rule fire (it is not under
+    #: a ``not``, in a ``require``, or an exception's ``when``).  A path may
+    #: then be matched with its 8.3 short names (``CLAUDE~1``): Windows opens
+    #: the same file by either name, and which long name a short one stands
+    #: for is known only on the disk.  Where holding spares the call, short
+    #: names count for the exceptions inside a path predicate instead.  Either
+    #: way a short name can only make the gate stricter.
+    fires: bool = True
 
 
 # ---------------------------------------------------------------------------
@@ -323,9 +331,14 @@ def _anywhere(pattern: str) -> bool:
     return pattern.startswith("**/")
 
 
-def _under_any(path: str, directories: Iterable[str], windows: bool) -> bool:
+def _under_any(
+    path: str, directories: Iterable[str], windows: bool, short_names: bool = False
+) -> bool:
     """True when *path* is inside one of the resolved *directories*."""
-    return any(is_under(path, directory, windows=windows) for directory in directories)
+    return any(
+        is_under(path, directory, windows=windows, short_names=short_names)
+        for directory in directories
+    )
 
 
 def _beyond(path: str, cwd: str, windows: bool) -> tuple[list[str], int]:
@@ -345,7 +358,13 @@ def _beyond(path: str, cwd: str, windows: bool) -> tuple[list[str], int]:
     return parts, shared
 
 
-def _within(path: str, cwd: str, directories: list[str], windows: bool) -> bool:
+def _within(
+    path: str,
+    cwd: str,
+    directories: list[str],
+    windows: bool,
+    short_names: bool = False,
+) -> bool:
     """True when *path* is, or is inside, one of *directories* seen from *cwd*.
 
     A directory counts only when it is not the working directory and not
@@ -359,7 +378,10 @@ def _within(path: str, cwd: str, directories: list[str], windows: bool) -> bool:
     parts, shared = _beyond(path, cwd, windows)
     for end in range(shared + 1, len(parts) + 1):
         candidate = "/".join(parts[:end])
-        if any(matches_glob(candidate, d, windows=windows) for d in directories):
+        if any(
+            matches_glob(candidate, d, windows=windows, short_names=short_names)
+            for d in directories
+        ):
             return True
     return False
 
@@ -399,11 +421,19 @@ def _spared_beside(
     return False
 
 
-def _path_holds(pred: PathPred, base: str | None, facts: Facts) -> bool:
-    """True when one path of the call satisfies every field of *pred*."""
+def _path_holds(
+    pred: PathPred, base: str | None, facts: Facts, fires: bool = True
+) -> bool:
+    """True when one path of the call satisfies every field of *pred*.
+
+    *fires* is :attr:`_Context.fires`: the fields that name what is matched
+    (``under``, ``glob``) then take 8.3 short names, otherwise the fields that
+    name what is spared (``not_under``, ``not_within``, ``not_glob``) do.
+    """
     if not facts.paths:
         return False
     windows = facts.windows
+    spare = not fires and windows
     under = [_resolve(d, base, facts) for d in pred.under]
     not_under = [_resolve(d, base, facts) for d in pred.not_under]
     not_within = [_resolve(d, base, facts) for d in pred.not_within]
@@ -415,31 +445,32 @@ def _path_holds(pred: PathPred, base: str | None, facts: Facts) -> bool:
             return False
         if pred.recursive is not None and path.recursive != pred.recursive:
             return False
-        if under and not _under_any(path.path, under, windows):
+        if under and not _under_any(path.path, under, windows, fires):
             return False
         # Where a path with an unresolved variable lies is not known, so only
         # an exception that holds anywhere (``**/name``) can apply to it.
         located = "$" not in path.path
         if _under_any(
-            path.path, (d for d in not_under if located or _anywhere(d)), windows
+            path.path, (d for d in not_under if located or _anywhere(d)), windows, spare
         ):
             return False
         local = [d for d in not_within if located or _anywhere(d)]
-        if _within(path.path, facts.cwd, local, windows):
+        if _within(path.path, facts.cwd, local, windows, spare):
             return False
         if pred.spared_beside and _spared_beside(
             path, facts, pred.spared_beside, windows
         ):
             return False
         if any(
-            matches_glob(path.path, glob, windows=windows)
+            matches_glob(path.path, glob, windows=windows, short_names=spare)
             for glob in not_globs
             if located or _anywhere(glob)
         ):
             return False
         # An operand the shell still has to expand may name a matching file.
         if not globs or any(
-            may_match(path.path, glob, windows=windows) for glob in globs
+            may_match(path.path, glob, windows=windows, short_names=fires)
+            for glob in globs
         ):
             return True
         # A folder filled with unknown files (an unpacked archive, a clone)
@@ -447,7 +478,10 @@ def _path_holds(pred: PathPred, base: str | None, facts: Facts) -> bool:
         return (
             path.op == "write"
             and path.recursive
-            and any(tree_reaches(path.path, glob, windows=windows) for glob in globs)
+            and any(
+                tree_reaches(path.path, glob, windows=windows, short_names=fires)
+                for glob in globs
+            )
         )
 
     return any(matches(path) for path in facts.paths)
@@ -595,7 +629,7 @@ def _holds(pred: Predicate, facts: Facts, ctx: _Context) -> bool:
             if command.argv
         )
     if isinstance(pred, PathPred):
-        return _path_holds(pred, ctx.base, facts)
+        return _path_holds(pred, ctx.base, facts, ctx.fires)
     if isinstance(pred, ArgPred):
         return _arg_holds(pred, facts)
     if isinstance(pred, ExprPred):
@@ -615,9 +649,11 @@ def _holds(pred: Predicate, facts: Facts, ctx: _Context) -> bool:
     if isinstance(pred, AnyPred):
         return any(_holds(inner, facts, ctx) for inner in _cheapest_first(pred.of))
     if isinstance(pred, NotPred):
-        return not _holds(pred.of, facts, ctx)
+        return not _holds(pred.of, facts, replace(ctx, fires=not ctx.fires))
     if isinstance(pred, NotPrecededByPred):
-        return not _past_matches(pred.predicate, facts, ctx)
+        return not _past_matches(
+            pred.predicate, facts, replace(ctx, fires=not ctx.fires)
+        )
     if isinstance(pred, CountExceedsPred):
         matches = _past_matches(pred.predicate, facts, ctx)
         if pred.within_seconds is not None:
@@ -954,7 +990,8 @@ def _excepted(
     ]
     if not zones:
         return ()
-    inner = replace(ctx, base=None, area=None)
+    # An exception's ``when`` holding spares the call.
+    inner = replace(ctx, base=None, area=None, fires=False)
     reads = _reads_paths(rule.predicate)
     used: dict[str, None] = {}
 
@@ -1130,7 +1167,15 @@ def evaluate(
                     lenient=True,
                 )
             view, maybe = _view(facts, area, roots)
-            ctx = _Context(rule.base, past, moment, roots, area, ctx_possible)
+            ctx = _Context(
+                rule.base,
+                past,
+                moment,
+                roots,
+                area,
+                ctx_possible,
+                fires=not rule.obligation,
+            )
             if view is None or _holds(rule.predicate, view, ctx) == rule.obligation:
                 # Not fired on what is in scope.  Would it have, where the
                 # directory is not known?

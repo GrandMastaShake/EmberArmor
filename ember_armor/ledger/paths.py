@@ -290,14 +290,119 @@ def _class(body: str) -> str | None:
     return group
 
 
-@lru_cache(maxsize=1024)
-def _glob_regex(pattern: str, windows: bool, under: bool) -> re.Pattern[str]:
-    if under:
-        pattern = pattern.rstrip("/")
+#: Characters an 8.3 short name may hold as they are; others become ``_``.
+_SHORT_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&'()-@^_`{}~")
+#: ``[Xx]``: a class that holds one letter in two cases.
+_ONE_LETTER_RE = re.compile(r"\[([A-Za-z])([A-Za-z])\]")
+#: Digits a short name's ``~N`` tail may have: ``CLAUDE~1`` to ``C~999999``.
+_SHORT_TAIL = range(1, 7)
+
+
+def _short_text(text: str) -> str:
+    """*text* as it goes into an 8.3 short name: upper case, no spaces or dots."""
+    kept = (char for char in text.upper() if char not in " .")
+    return "".join(char if char in _SHORT_CHARS else "_" for char in kept)
+
+
+def _short_stem(base: str, *, exact: bool) -> str:
+    """Regular expression for the part of a short name before its extension.
+
+    With *exact*, *base* is the whole name: Windows keeps up to six of its
+    characters and adds ``~1`` (fewer when the number is longer), or keeps two
+    and adds four hex digits of a hash (``CL1A2B~1``).  Otherwise *base* only
+    starts the name, and the characters after it are not known.
+    """
+    forms: dict[str, None] = {}
+    for digits in _SHORT_TAIL:
+        room = 7 - digits
+        tail = f"~[0-9]{{{digits}}}"
+        if exact or len(base) >= room:
+            forms[re.escape(base[:room]) + tail] = None
+        elif base:
+            forms[f"{re.escape(base)}[^/.]{{0,{room - len(base)}}}{tail}"] = None
+        else:
+            forms[f"[^/.]{{1,{room}}}{tail}"] = None
+    if base:
+        lead = re.escape(base[:2])
+        if not exact and len(base) < 2:
+            lead += "[^/.]"
+        forms[f"{lead}[0-9A-F]{{4}}~[0-9]"] = None
+    return "(?:" + "|".join(forms) + ")"
+
+
+def _one_letter(match: re.Match[str]) -> str:
+    upper, lower = match.groups()
+    return upper if upper.lower() == lower.lower() else match.group(0)
+
+
+def _short_alias(segment: str) -> str | None:
+    """Regular expression for the 8.3 short names of a pattern segment.
+
+    Windows gives a long name a short one (``.claude`` is ``CLAUDE~1``,
+    ``managed-settings.json`` is ``MANAGE~1.JSO``), and a path written with
+    it opens the same file.  ``None`` when the segment is not a name (a
+    drive, ``**``) or says too little of one to know its short form.
+    """
+    # ``[Cc][Ll]`` is one letter in either case, which says it as plainly.
+    segment = _ONE_LETTER_RE.sub(_one_letter, segment)
+    if (
+        not segment
+        or "**" in segment
+        or ":" in segment
+        or NO_PATH in segment
+        or segment in (".", "..")
+    ):
+        return None
+    name = segment.lstrip(". ")
+    if not name:
+        return None
+    stem, dot, ext = name.rpartition(".")
+    if not dot:
+        stem, ext = name, ""
+    if not _WILDCARDS.intersection(name):
+        base = _short_text(stem)
+        if not base:
+            return None
+        extension = _short_text(ext)[:3]
+        return _short_stem(base, exact=True) + (
+            r"\." + re.escape(extension) if extension else ""
+        )
+    if ext and not _WILDCARDS.intersection(ext):
+        cut = next(i for i, char in enumerate(stem) if char in _WILDCARDS)
+        extension = _short_text(ext)[:3]
+        if not extension:
+            return None
+        return (
+            _short_stem(_short_text(stem[:cut]), exact=False)
+            + r"\."
+            + re.escape(extension)
+        )
+    cut = next(i for i, char in enumerate(name) if char in _WILDCARDS)
+    prefix = _short_text(name[:cut])
+    if not prefix:
+        return None
+    return _short_stem(prefix, exact=False) + r"(?:\.[^/.]{1,3})?"
+
+
+def _glob_body(pattern: str, short: bool) -> str:
+    """The regular expression for a glob, without anchors or a tail."""
     out: list[str] = []
     i, n = 0, len(pattern)
+    # The host and share of a UNC root are not names a short name stands for.
+    named_from = 0
+    if short and pattern.startswith("//"):
+        named_from = pattern.find("/", pattern.find("/", 2) + 1) + 1 or n
     while i < n:
         char = pattern[i]
+        if short and i >= named_from and (i == 0 or pattern[i - 1] == "/"):
+            end = pattern.find("/", i)
+            end = n if end == -1 else end
+            segment = pattern[i:end]
+            alias = _short_alias(segment)
+            if alias is not None:
+                out.append(f"(?:{_glob_body(segment, False)}|{alias})")
+                i = end
+                continue
         if pattern.startswith("**/", i):
             out.append("(?:.*/)?")
             i += 3
@@ -320,18 +425,35 @@ def _glob_regex(pattern: str, windows: bool, under: bool) -> re.Pattern[str]:
         else:
             out.append(re.escape(char))
             i += 1
+    return "".join(out)
+
+
+@lru_cache(maxsize=1024)
+def _glob_regex(
+    pattern: str, windows: bool, under: bool, short: bool = False
+) -> re.Pattern[str]:
     if under:
-        out.append("(?:/.*)?")
-    return re.compile("".join(out), re.IGNORECASE | re.DOTALL if windows else re.DOTALL)
+        pattern = pattern.rstrip("/")
+    body = _glob_body(pattern, short and windows)
+    if under:
+        body += "(?:/.*)?"
+    return re.compile(body, re.IGNORECASE | re.DOTALL if windows else re.DOTALL)
 
 
-def matches_glob(path: str, pattern: str, *, windows: bool) -> bool:
+def matches_glob(
+    path: str, pattern: str, *, windows: bool, short_names: bool = False
+) -> bool:
     """True when the whole normalised *path* matches the resolved *pattern*.
 
     ``**`` crosses directory separators; ``*`` and ``?`` do not.  Matching is
-    case-insensitive for the Windows flavour.
+    case-insensitive for the Windows flavour.  With *short_names* (Windows
+    only), a name of the path may also be an 8.3 short name of the name the
+    pattern gives: ``CLAUDE~1/settings.json`` for ``.claude/settings.json``.
+    Which long name a short one stands for is known only on the disk, so
+    this is a may-match: use it where matching more is the stricter answer.
     """
-    return _glob_regex(pattern, windows, False).fullmatch(path) is not None
+    regex = _glob_regex(pattern, windows, False, short_names)
+    return regex.fullmatch(path) is not None
 
 
 def _abbreviates(operand: str, pattern: str) -> bool:
@@ -369,7 +491,9 @@ def _abbreviates(operand: str, pattern: str) -> bool:
     return False
 
 
-def may_match(path: str, pattern: str, *, windows: bool) -> bool:
+def may_match(
+    path: str, pattern: str, *, windows: bool, short_names: bool = False
+) -> bool:
     """True when *path* matches *pattern*, or may once a shell expands it.
 
     A shell operand can still hold wildcards (``cat .env*``).  When its last
@@ -377,22 +501,26 @@ def may_match(path: str, pattern: str, *, windows: bool) -> bool:
     whether that segment abbreviates a name the pattern describes (see
     :func:`_abbreviates`).  A segment that is only an extension (``*.json``)
     or only wildcards is too unspecific to count.  The directory part matches
-    as written.
+    as written.  *short_names* is passed on to :func:`matches_glob`.
     """
-    if matches_glob(path, pattern, windows=windows):
+    if matches_glob(path, pattern, windows=windows, short_names=short_names):
         return True
     directory, _, name = path.rpartition("/")
     if not name or name[0] in _WILDCARDS or not _WILDCARDS.intersection(name):
         return False
     pattern_directory, _, pattern_name = pattern.rpartition("/")
-    if not matches_glob(directory, pattern_directory, windows=windows):
+    if not matches_glob(
+        directory, pattern_directory, windows=windows, short_names=short_names
+    ):
         return False
     if windows:
         name, pattern_name = name.lower(), pattern_name.lower()
     return _abbreviates(name, pattern_name)
 
 
-def tree_reaches(directory: str, pattern: str, *, windows: bool) -> bool:
+def tree_reaches(
+    directory: str, pattern: str, *, windows: bool, short_names: bool = False
+) -> bool:
     """True when filling *directory* with unknown files may write a *pattern* file.
 
     An archive unpacked into a folder, or a repository cloned into it, can
@@ -402,30 +530,36 @@ def tree_reaches(directory: str, pattern: str, *, windows: bool) -> bool:
     or when it is one of the folders on the way there (``git clone u .claude``
     for ``**/.claude/hooks/**``).  A pattern whose folder is only wildcards
     (``**/*.pem``) says nothing about where, so no folder reaches it: every
-    unpacked archive would.
+    unpacked archive would.  *short_names* is as for :func:`matches_glob`.
     """
     parent = pattern.rpartition("/")[0]
     if not parent.rpartition("/")[2].strip("*?"):
         return False
-    if is_under(directory, parent, windows=windows):
+    if is_under(directory, parent, windows=windows, short_names=short_names):
         return True
     name = directory.rstrip("/").rpartition("/")[2]
     if not name:
         return False
     segments = parent.split("/")
     for index, segment in enumerate(segments[:-1]):
-        if not segment.strip("*?") or not matches_glob(name, segment, windows=windows):
+        if not segment.strip("*?") or not matches_glob(
+            name, segment, windows=windows, short_names=short_names
+        ):
             continue
         below = "/".join([directory.rstrip("/"), *segments[index + 1 :]])
-        if is_under(below, parent, windows=windows):
+        if is_under(below, parent, windows=windows, short_names=short_names):
             return True
     return False
 
 
-def is_under(path: str, directory: str, *, windows: bool) -> bool:
+def is_under(
+    path: str, directory: str, *, windows: bool, short_names: bool = False
+) -> bool:
     """True when *path* is *directory* itself or anything inside it.
 
     *directory* is a resolved pattern and may contain wildcards, so
-    ``**/node_modules`` covers every ``node_modules`` tree.
+    ``**/node_modules`` covers every ``node_modules`` tree.  *short_names*
+    is as for :func:`matches_glob`.
     """
-    return _glob_regex(directory, windows, True).fullmatch(path) is not None
+    regex = _glob_regex(directory, windows, True, short_names)
+    return regex.fullmatch(path) is not None

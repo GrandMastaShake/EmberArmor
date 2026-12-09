@@ -7263,5 +7263,152 @@
   "effect": "ask",
   "rule": "builtin.system.mcp-config",
   "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\dev\\CLAUDE~1\\settings.json",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\dev\\CLAUDE~1\\SETTIN~1.JSO",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "CLAUDE~1\\settings.local.json",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\dev\\CLAUDE~1\\hooks\\pre.ps1",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\dev\\CLAUDE~1\\plugins\\x\\index.js",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\PROGRA~1\\CLAUDE~1\\MANAGE~1.JSO",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\dev\\CLAUDE~1.JSO",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "MCP~1.JSO",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.mcp-config",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\dev\\SSH~1\\AUTHOR~1",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.login-files",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "GIT~1\\hooks\\pre-commit",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\dev\\AppData\\Roaming\\MICROS~1\\Windows\\STARTM~1\\Programs\\Startup\\x.bat",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.autostart",
+  "platform": "windows"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "C:\\Users\\dev\\SSH~1\\ID_ED2~1"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Content -Path $env:USERPROFILE\\CLAUDE~1\\settings.json -Value '{}'",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Copy-Item evil.ps1 $HOME\\CLAUDE~1\\hooks\\pre.ps1",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Content $HOME\\SSH~1\\ID_ED2~1",
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cmd /c \"echo x > GIT~1\\hooks\\pre-commit\"",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
  }
 ]

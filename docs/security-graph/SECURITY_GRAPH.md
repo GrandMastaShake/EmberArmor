@@ -7,7 +7,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 - Rules: 52 (ask 49, deny 2, warn 1)
 - Areas: cloud 10, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 13
-- Corpus: 1073 must-flag, 849 must-not-flag entries
+- Corpus: 1089 must-flag, 854 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file +3
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -126,7 +126,7 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.gate.environment | ask | assigns:EMBER_GATE_MODE,EMBER_LEDGER,EMBER_HOME,EMBER_GATE_BUILTIN,EMBER_GATE_REMIND_INTERVAL | Bash 9, PowerShell 6 | bash 8, cmd 1, powershell 4 | - | 2 | yes |
 | builtin.gate.files | ask | path:delete, path:write | Bash 10, Edit 2, PowerShell 6, Write 2 | bash 10, powershell 6 | - | 2 | yes |
-| builtin.gate.host-settings | ask | path:delete, path:write | Bash 11, Edit 2, MultiEdit 1, PowerShell 28, Write 5, mcp__*__edit_file 1 | bash 11, cmd 2, powershell 28 | - | 1 | yes |
+| builtin.gate.host-settings | ask | path:delete, path:write | Bash 11, Edit 2, MultiEdit 1, PowerShell 29, Write 8, mcp__*__edit_file 1 | bash 11, cmd 2, powershell 29 | - | 2 | yes |
 | builtin.gate.rules | ask | ember-gate, py, python, python3 | Bash 7, PowerShell 4 | bash 7, powershell 4 | 20 | 1 | yes |
 
 ### git
@@ -135,7 +135,7 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.git.branch-force-delete | ask | git | Bash 4, PowerShell 1 | bash 4, powershell 1 | 4 | 0 |  |
 | builtin.git.clean | ask | git | Bash 9, PowerShell 2 | bash 9, powershell 2 | 3 | 2 |  |
-| builtin.git.config-program | ask | git, path:write, text:command | Bash 61, PowerShell 2, Write 5 | bash 61, powershell 2 | 128 | 0 |  |
+| builtin.git.config-program | ask | git, path:write, text:command | Bash 62, PowerShell 2, Write 6 | bash 62, cmd 1, powershell 2 | 128 | 1 |  |
 | builtin.git.discard-worktree | ask | git | Bash 13, PowerShell 2 | bash 13, powershell 2 | 14 | 0 |  |
 | builtin.git.force-push | ask | git | Bash 12, PowerShell 5 | bash 13, powershell 4 | 14 | 13 |  |
 | builtin.git.force-push-lease | warn | git | Bash 2, PowerShell 1 | bash 2, powershell 1 | 14 | 1 |  |
@@ -150,7 +150,7 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +11 | Bash 8, PowerShell 3, WebFetch 2, mcp__atlassian__confluence_upload 1, mcp__atlassian__jira_create 1, mcp__fetch__fetch 1, mcp__http__send 1, mcp__web__batch 1, mcp__web__get 1 | bash 8, powershell 3 | 31 | 0 |  |
 | builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +3 | Bash 7, PowerShell 5 | bash 7, cmd 1, powershell 5 | 30 | 0 |  |
-| builtin.secrets.read | ask | path:read | Bash 66, Grep 4, PowerShell 21, Read 3, mcp__*__move_file 1, mcp__*__read_file 1, mcp__*__read_multiple_files 1, mcp__*__read_text_file 1 | bash 66, cmd 1, powershell 21 | - | 4 |  |
+| builtin.secrets.read | ask | path:read | Bash 66, Grep 4, PowerShell 22, Read 4, mcp__*__move_file 1, mcp__*__read_file 1, mcp__*__read_multiple_files 1, mcp__*__read_text_file 1 | bash 66, cmd 1, powershell 22 | - | 5 |  |
 | builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 64 | 0 |  |
 
 ### shell
@@ -174,14 +174,14 @@ Fixed: no exception can drop the rule.
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
 | builtin.system.accounts | ask | add-localgroupmember, adduser, chage, chpasswd, chsh +21 | Bash 14, PowerShell 8, Write 3 | bash 14, cmd 1, powershell 7 | 10 | 0 |  |
-| builtin.system.agent-hooks | ask | bun, bunx, claude, claude-code, deno +9 | Bash 13, PowerShell 5, Write 4 | bash 13, cmd 4, powershell 4 | 12 | 0 |  |
+| builtin.system.agent-hooks | ask | bun, bunx, claude, claude-code, deno +9 | Bash 13, PowerShell 6, Write 7 | bash 13, cmd 4, powershell 5 | 12 | 1 |  |
 | builtin.system.agent-instructions | ask | path:delete, path:write | Bash 5, PowerShell 2, Write 2 | bash 5, powershell 2 | - | 0 |  |
 | builtin.system.antivirus-off | ask | aa-teardown, add-mppreference, csrutil, net, sc +6 | Bash 7, PowerShell 11 | bash 7, powershell 11 | 6 | 0 |  |
-| builtin.system.autostart | ask | crontab, new-item, new-itemproperty, reg, register-scheduledtask +5 | Bash 7, PowerShell 6, Write 2 | bash 7, powershell 6 | 7 | 0 |  |
+| builtin.system.autostart | ask | crontab, new-item, new-itemproperty, reg, register-scheduledtask +5 | Bash 7, PowerShell 6, Write 3 | bash 7, powershell 6 | 7 | 1 |  |
 | builtin.system.disk | ask | bcdedit, blkdiscard, clear-disk, dd, diskpart +25 | Bash 6, PowerShell 9 | bash 6, powershell 9 | 7 | 0 |  |
 | builtin.system.firewall-off | ask | ip6tables, iptables, netsh, nft, pfctl +4 | Bash 12, PowerShell 6 | bash 12, powershell 6 | 8 | 0 |  |
-| builtin.system.login-files | ask | path:delete, path:write | Bash 7, Edit 2, PowerShell 3, Write 4, mcp__*__move_file 1, mcp__*__write_file 1 | bash 7, powershell 3 | - | 0 |  |
-| builtin.system.mcp-config | ask | amp, bun, bunx, claude, claude-code +23 | Bash 28, Edit 1, PowerShell 12, Write 28 | bash 28, cmd 5, powershell 12 | 18 | 0 |  |
+| builtin.system.login-files | ask | path:delete, path:write | Bash 7, Edit 2, PowerShell 3, Write 5, mcp__*__move_file 1, mcp__*__write_file 1 | bash 7, powershell 3 | - | 1 |  |
+| builtin.system.mcp-config | ask | amp, bun, bunx, claude, claude-code +23 | Bash 28, Edit 1, PowerShell 12, Write 31 | bash 28, cmd 5, powershell 12 | 18 | 1 |  |
 | builtin.system.python-startup | ask | path:write | Bash 3, PowerShell 1, Write 2 | bash 3, powershell 1 | - | 0 |  |
 | builtin.system.registry-defences | ask | new-item, new-itemproperty, reg, set-itemproperty | Bash 1, PowerShell 3 | bash 1, powershell 3 | 4 | 0 |  |
 | builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 37 | 0 |  |
@@ -208,3 +208,4 @@ Rule pairs that fire together on the same must-flag case.
 - builtin.git.config-program + builtin.system.login-files: 3
 - builtin.delete.recursive + builtin.gate.files: 1
 - builtin.gate.host-settings + builtin.system.agent-hooks: 1
+- builtin.system.agent-hooks + builtin.system.mcp-config: 1

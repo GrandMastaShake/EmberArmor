@@ -355,6 +355,42 @@ REDACT_TEXT_CASES = [
     ("sessionIdle=30", "sessionIdle=30"),
     ("pr_session_ids.txt", "pr_session_ids.txt"),
     ("the Mcp-Session-Id header is set", "the Mcp-Session-Id header is set"),
+    # Red team, Dec 8: arrows and split separators, a name written with
+    # ``%5F`` in a URL, ``mcp_session`` alone, and XML elements.
+    ("password ==> hunter2xyz", f"password ==> {REDACTED}"),
+    ("password = > hunter2xyz", f"password = > {REDACTED}"),
+    ("password : = hunter2xyz", f"password : = {REDACTED}"),
+    ("password -> hunter2xyz", f"password -> {REDACTED}"),
+    ("password <= hunter2xyz", f"password <= {REDACTED}"),
+    (
+        "curl 'https://x.io/mcp?session%5Fid=abcd1234'",
+        f"curl 'https://x.io/mcp?session%5Fid={REDACTED}'",
+    ),
+    ("Mcp%5FSession%5FId: abc123", f"Mcp%5FSession%5FId: {REDACTED}"),
+    ("MCP_SESSION=abcd1234", f"MCP_SESSION={REDACTED}"),
+    ("mcp-session: abcd1234", f"mcp-session: {REDACTED}"),
+    (
+        "echo '<password>hunter2xyz</password>' > c.xml",
+        f"echo '<password>{REDACTED}</password>' > c.xml",
+    ),
+    ("<api_key>abc</api_key>", f"<api_key>{REDACTED}</api_key>"),
+    ('<x:Token type="t">abc</x:Token>', f'<x:Token type="t">{REDACTED}</x:Token>'),
+    ("<sessionId>abc</sessionId>", f"<sessionId>{REDACTED}</sessionId>"),
+    ("<secret>\n  abc", f"<secret>\n  {REDACTED}"),
+    (
+        '<setting name="db_password" value="hunter2" />',
+        f'<setting name="db_password" value={REDACTED} />',
+    ),
+    # Arrows, elements and names that are not secrets are left alone.
+    ("a -> b", "a -> b"),
+    ("x <= 5", "x <= 5"),
+    ("mcp_session_count=3", "mcp_session_count=3"),
+    ("the session=12 was long", "the session=12 was long"),
+    ("cat <password.txt >out.txt", "cat <password.txt >out.txt"),
+    ('<div class="token">hi</div>', '<div class="token">hi</div>'),
+    ("<keyboard>qwerty</keyboard>", "<keyboard>qwerty</keyboard>"),
+    ("<obsession_id>x</obsession_id>", "<obsession_id>x</obsession_id>"),
+    ('<add key="Color" value="blue"/>', '<add key=[REDACTED] value="blue"/>'),
 ]
 
 
@@ -438,6 +474,20 @@ def test_redact_value_covers_name_and_value_entries() -> None:
         "header": "x-session-id",
         "value": REDACTED,
     }
+    # Red team, Dec 8: form fields, settings lists and other value fields.
+    assert redact_value(
+        [
+            {"field": "api_key", "value": "a1"},
+            {"id": "password", "val": "a1"},
+            {"label": "Auth token", "data": {"v": "a1"}},
+            {"field": "color", "value": "blue"},
+        ]
+    ) == [
+        {"field": "api_key", "value": REDACTED},
+        {"id": "password", "val": REDACTED},
+        {"label": "Auth token", "data": {"v": REDACTED}},
+        {"field": "color", "value": "blue"},
+    ]
     # A name with no value field, or a plain name, keeps everything.
     plain = {"name": "password", "description": "Your password"}
     assert redact_value(plain) == plain

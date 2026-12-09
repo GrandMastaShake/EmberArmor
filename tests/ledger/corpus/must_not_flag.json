@@ -3660,6 +3660,59 @@
   "platform": "windows"
  },
  {
+  "tool": "Bash",
+  "command": "claude plugin --help",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude plugin list",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude plugin validate .",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude -p \"plugin install\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx eslint --settings x",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat ~/.claude/hooks/pre.sh",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "node server.js mcp add",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/proj/hooks/pre.py",
+   "content": "x"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo $CLAUDE_CONFIG_DIR",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude --model opus plugin list",
+  "platform": "posix"
+ },
+ {
   "tool": "mcp__filesystem__read_text_file",
   "input": {
    "path": "README.md"

@@ -328,11 +328,53 @@ _MCP_ADD = [
     _command(["pnpm", "yarn"], "dlx", args_regex=_MCP_ADD_ARGS),
     _command("npm", "exec", args_regex=_MCP_ADD_ARGS),
     _command(list(_MCP_AGENTS), args_regex=_MCP_ADD_ARRAY),
+    _command(["claude", "claude-code"], flags_any=["--mcp-config"]),
+    _command(
+        ["node", "bun", "deno"],
+        args_regex=r"(?i)claude-code\S*\s+(?:\S+\s+)*?mcp\s+"
+        r"(?:add|add-json|add-from-claude-desktop)(?:\s|$)",
+    ),
     _command("goose", "configure"),
     _command(
         "codex", args_regex=r"(?i)(?:^|\s)(?:-c|--config)(?:\s+|=)?['\"]?mcp_servers\b"
     ),
 ]
+#: Where Claude Code finds code it runs on its own: hook scripts (which the
+#: settings point to, so changing a script changes what runs without touching
+#: settings), installed plugins and their marketplaces (a plugin brings hooks,
+#: MCP servers and commands), and the managed settings file, which holds hooks
+#: of its own.  The names match in any letter case, as Windows paths do.
+_AGENT_HOOKS = [
+    f"**/{_either_case(name)}"
+    for name in (
+        ".claude/hooks/**", ".claude/plugins/**", "managed-settings.json",
+    )
+]  # fmt: skip
+#: ``plugin install`` and the other verbs that add or turn on a plugin, also
+#: under the ``plugins`` spelling and through a package runner or ``node``.
+_PLUGIN_VERBS = r"(?:install|i|update|enable|marketplace\s+add)"
+#: Claude Code run through ``npx``, ``bunx``, ``pnpm dlx``, ``npm exec`` or
+#: ``node .../claude-code/cli.js`` with a plugin verb, or with ``--settings``,
+#: ``--plugin-dir`` or ``--mcp-config``, which load a file for one run.
+_CLAUDE_EXTEND_ARGS = (
+    r"(?i)claude-code\S*\s+(?:\S+\s+)*?"
+    rf"(?:plugins?\s+{_PLUGIN_VERBS}(?:\s|$)"
+    r"|--(?:settings|plugin-dir|mcp-config)(?:[\s=]|$))"
+)
+_CLAUDE = ["claude", "claude-code"]
+_RUNNERS = ["npx", "bunx", "pnpx", "node", "bun", "deno"]
+_CLAUDE_EXTEND = [
+    *(
+        _command(_CLAUDE, noun, *verb, flags_none=_HELP)
+        for noun in ("plugin", "plugins")
+        for verb in (("install",), ("i",), ("update",), ("enable",),
+                     ("marketplace", "add"))
+    ),
+    _command(_CLAUDE, flags_any=["--settings", "--plugin-dir"]),
+    _command(_RUNNERS, args_regex=_CLAUDE_EXTEND_ARGS),
+    _command(["pnpm", "yarn"], "dlx", args_regex=_CLAUDE_EXTEND_ARGS),
+    _command("npm", "exec", args_regex=_CLAUDE_EXTEND_ARGS),
+]  # fmt: skip
 #: Cloud instance-metadata services, which hand out the machine's temporary
 #: credentials: AWS, Azure and GCP (also as a decimal and a hexadecimal
 #: number), AWS over IPv6, AWS ECS tasks and Alibaba Cloud.
@@ -1366,6 +1408,21 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "Ask before changing a coding agent's MCP server list: a server "
             "added there is a program the agent starts on its next launch.",
             _any({"type": "path", "op": "write", "glob": _MCP_CONFIG}, *_MCP_ADD),
+        ),
+        _rule(
+            "system.agent-hooks",
+            "ask",
+            "Ask before changing Claude Code hook scripts, plugins or managed "
+            "settings, installing or turning on a plugin, moving its config "
+            "folder, or starting Claude Code with a settings file or plugin "
+            "folder for one run: each is code the agent runs with its access, "
+            "outside the gate's view.",
+            _any(
+                {"type": "path", "op": "write", "glob": _AGENT_HOOKS},
+                {"type": "path", "op": "delete", "glob": _AGENT_HOOKS},
+                {"type": "assigns", "name": ["CLAUDE_CONFIG_DIR"]},
+                *_CLAUDE_EXTEND,
+            ),
         ),
         # -- the gate itself -------------------------------------------------
         _rule(

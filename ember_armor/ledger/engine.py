@@ -97,6 +97,17 @@ _CASELESS_PROGRAMS = frozenset(
 _GLOBAL_VALUE_FLAGS["oc"] = _GLOBAL_VALUE_FLAGS["kubectl"]
 _GLOBAL_VALUE_FLAGS["vc"] = _GLOBAL_VALUE_FLAGS["vercel"]
 _GLOBAL_VALUE_FLAGS["pnpm"] = frozenset({"-C", "--dir", "-F", "--filter"})
+#: Claude Code's flags that always take a value (not ``--debug`` or
+#: ``--resume``, whose value is optional): ``claude --model x plugin install``.
+_GLOBAL_VALUE_FLAGS["claude"] = frozenset(
+    {"--model", "--fallback-model", "--settings", "--setting-sources",
+     "--mcp-config", "--permission-mode", "--permission-prompt-tool",
+     "--system-prompt", "--append-system-prompt", "--add-dir",
+     "--output-format", "--input-format", "--max-turns", "--session-id",
+     "--agent", "--agents", "--plugin-dir", "--allowedTools",
+     "--allowed-tools", "--disallowedTools", "--disallowed-tools", "--betas"}
+)  # fmt: skip
+_GLOBAL_VALUE_FLAGS["claude-code"] = _GLOBAL_VALUE_FLAGS["claude"]
 
 
 @dataclass(frozen=True)

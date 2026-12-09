@@ -477,6 +477,23 @@ _GIT_CONFIG_ENV = "(?i)" + "|".join(
         _env_set(r"GIT_(?:PROXY_COMMAND|EXTERNAL_DIFF|ASKPASS|TEMPLATE_DIR|EXEC_PATH)"),
     )
 )
+#: Git config keys that say where a push goes: a remote's URL or push URL,
+#: and a URL rewrite (``url.<base>.insteadOf`` / ``pushInsteadOf``) that
+#: quietly sends an existing remote's pushes somewhere else.
+_GIT_PUSH_TARGET_KEY = r"(?:remote\.\S+\.(?:push)?url|url\.\S+\.(?:push)?insteadof)"
+#: ``git config KEY VALUE`` (also ``set`` and ``--add``) for such a key.
+_GIT_PUSH_TARGET_SET = rf"(?i)(?:^|\s){_GIT_PUSH_TARGET_KEY}\s+\S"
+#: ``git -c KEY=VALUE`` and ``git --config-env=KEY=VAR`` for such a key.
+_GIT_PUSH_TARGET_ONCE = (
+    rf"(?i)(?:^|\s)(?:-c\s*|--config-env[=\s]){_GIT_PUSH_TARGET_KEY}="
+)
+#: A push target written as a URL (``https://``, ``ssh://``, ``file://``...)
+#: or as scp-style ``user@host:path``, rather than a remote's name.
+#: ``HEAD@{1}:main`` is a refspec, not a host, so braces never count.
+_GIT_PUSH_URL = (
+    r"(?i)(?:^|\s)(?:--repo=)?['\"]?"
+    r"(?:[a-z][a-z0-9+.-]*://|[\w.-]+@[\w.-]+:(?!:))"
+)
 _GIT_CONFIG_READ = [
     "--get", "--get-all", "--get-regexp", "--get-urlmatch", "--get-color",
     "--get-colorbool", "-l", "--list", "--unset", "--unset-all",
@@ -734,6 +751,26 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                     flags_none=[*_DRY_RUN, *_HELP],
                 ),
                 _git("push", args_any_glob=[":?*"], flags_none=[*_DRY_RUN, *_HELP]),
+            ),
+        ),
+        _rule(
+            "git.remote-change",
+            "ask",
+            "Ask before pointing git somewhere new to push: adding, renaming or "
+            "re-pointing a remote, a URL rewrite (insteadOf), or a push to a "
+            "URL instead of a remote's name. A push there sends the whole "
+            "history, not just the task's files.",
+            _any(
+                _git("remote", "add"),
+                _git("remote", "set-url"),
+                _git("remote", "rename"),
+                _git(
+                    "config",
+                    args_regex=_GIT_PUSH_TARGET_SET,
+                    flags_none=_GIT_CONFIG_READ,
+                ),
+                _command("git", args_regex=_GIT_PUSH_TARGET_ONCE),
+                _git("push", args_regex=_GIT_PUSH_URL),
             ),
         ),
         _rule(

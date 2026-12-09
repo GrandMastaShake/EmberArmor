@@ -6910,6 +6910,125 @@
   "platform": "posix"
  },
  {
+  "tool": "Bash",
+  "command": "unzip hooks.zip -d .claude/hooks",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "unzip -o cfg.zip -d .claude",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "tar -xzf hooks.tgz -C .claude",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "tar xzf h.tgz -C .git/hooks",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "tar -xf dots.tar --directory=$HOME/.ssh",
+  "effect": "ask",
+  "rule": "builtin.system.login-files",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git clone https://example.com/x.git .claude",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git clone --depth 1 https://example.com/dots.git ~/.ssh",
+  "effect": "ask",
+  "rule": "builtin.system.login-files",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "7z x pkg.7z -o.claude",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp -t .git/hooks pre-commit",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "mv --target-directory=.git/hooks pre-commit",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "install -m 755 hook.sh .git/hooks/pre-push",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "ln -sf ~/payload .git/hooks/pre-commit",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "ln -s /tmp/x ~/.bashrc",
+  "effect": "ask",
+  "rule": "builtin.system.login-files",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "ln -s ~/.ssh/id_rsa key.txt",
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Expand-Archive hooks.zip -DestinationPath .claude",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Expand-Archive -Path x.zip -DestinationPath $env:USERPROFILE\\.ssh",
+  "effect": "ask",
+  "rule": "builtin.system.login-files",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "tar -xf x.tar -C .claude",
+  "effect": "ask",
+  "rule": "builtin.gate.host-settings",
+  "platform": "windows"
+ },
+ {
   "tool": "PowerShell",
   "command": "cmd /c start \"\" claude mcp add x -- y",
   "effect": "ask",

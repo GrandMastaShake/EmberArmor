@@ -3713,6 +3713,41 @@
   "platform": "posix"
  },
  {
+  "tool": "Bash",
+  "command": "unzip -q pkg.zip -d build",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "tar -xzf a.tar.gz -C build",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "git clone --depth 1 -b main https://github.com/acme/app.git vendor/app",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "ln -s ../shared/config.json config.json",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "install -m 755 build/app ./bin/app",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp -t dist a.js b.js",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Expand-Archive x.zip -DestinationPath out",
+  "platform": "windows"
+ },
+ {
   "tool": "PowerShell",
   "command": "cmd /c start \"\" notepad readme.txt",
   "platform": "windows"

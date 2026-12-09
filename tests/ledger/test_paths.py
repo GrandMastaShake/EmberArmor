@@ -10,6 +10,7 @@ from ember_armor.ledger.paths import (
     matches_glob,
     normalize,
     resolve_pattern,
+    tree_reaches,
 )
 
 WIN_HOME = "C:/Users/dev"
@@ -163,6 +164,29 @@ UNDER_CASES = [
 @pytest.mark.parametrize(("path", "directory", "windows", "expected"), UNDER_CASES)
 def test_is_under(path: str, directory: str, windows: bool, expected: bool) -> None:
     assert is_under(path, directory, windows=windows) is expected
+
+
+TREE_CASES = [
+    # folder filled with unknown files, pattern, windows, expected
+    ("/w/app/.claude/hooks", "**/.claude/hooks/**", False, True),
+    ("/w/app/.claude", "**/.claude/settings.json", False, True),
+    ("/w/app/.claude", "**/.claude/hooks/**", False, True),
+    ("/w/app/.claude/hooks/x", "**/.claude/hooks/**", False, True),
+    ("/home/dev/.ssh", "/home/dev/.ssh/config", False, True),
+    ("/home/dev", "/home/dev/.bashrc", False, True),
+    ("C:/W/App/.CLAUDE", "**/.claude/settings.json", True, True),
+    ("/w/app/build", "**/.claude/settings.json", False, False),
+    ("/w/app/vendor/x", "**/.claude/hooks/**", False, False),
+    ("/w/app", "**/.claude/settings.json", False, False),
+    ("/w/app/certs", "**/*.pem", False, False),
+    ("/etc", "/etc/**/sudoers", False, False),
+    ("/W/App/.Claude", "**/.claude/settings.json", False, False),
+]
+
+
+@pytest.mark.parametrize(("folder", "pattern", "windows", "expected"), TREE_CASES)
+def test_tree_reaches(folder: str, pattern: str, windows: bool, expected: bool) -> None:
+    assert tree_reaches(folder, pattern, windows=windows) is expected
 
 
 PATTERN_CASES = [

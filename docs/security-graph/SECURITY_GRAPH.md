@@ -5,9 +5,9 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 ## At a glance
 
-- Rules: 50 (ask 47, deny 2, warn 1)
-- Areas: cloud 10, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 11
-- Corpus: 997 must-flag, 811 must-not-flag entries
+- Rules: 51 (ask 48, deny 2, warn 1)
+- Areas: cloud 10, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 12
+- Corpus: 1022 must-flag, 826 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file +3
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -25,7 +25,7 @@ flowchart LR
   A_secrets["secrets (4)"]
   A_shell["shell (4)"]
   A_sql["sql (2)"]
-  A_system["system (11)"]
+  A_system["system (12)"]
   G_shell["shell tools: Bash, PowerShell, mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal"]
   G_write["file write tools: Edit, MultiEdit, NotebookEdit, Write, mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__write_file"]
   G_read["file read tools: Grep, Read, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file"]
@@ -43,9 +43,9 @@ flowchart LR
   A_secrets -- 2 --> G_write
   A_shell -- 4 --> G_shell
   A_sql -- 2 --> G_shell
-  A_system -- 5 --> G_read
-  A_system -- 11 --> G_shell
-  A_system -- 5 --> G_write
+  A_system -- 6 --> G_read
+  A_system -- 12 --> G_shell
+  A_system -- 6 --> G_write
   style G_none stroke-dasharray: 5 5
 ```
 
@@ -173,6 +173,7 @@ Fixed: no exception can drop the rule.
 
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
+| builtin.system.accounts | ask | add-localgroupmember, adduser, chage, chpasswd, chsh +21 | Bash 14, PowerShell 8, Write 3 | bash 14, cmd 1, powershell 7 | 10 | 0 |  |
 | builtin.system.agent-instructions | ask | path:delete, path:write | Bash 5, PowerShell 2, Write 2 | bash 5, powershell 2 | - | 0 |  |
 | builtin.system.antivirus-off | ask | aa-teardown, add-mppreference, csrutil, net, sc +6 | Bash 7, PowerShell 11 | bash 7, powershell 11 | 6 | 0 |  |
 | builtin.system.autostart | ask | crontab, new-item, new-itemproperty, reg, register-scheduledtask +5 | Bash 7, PowerShell 6, Write 2 | bash 7, powershell 6 | 7 | 0 |  |

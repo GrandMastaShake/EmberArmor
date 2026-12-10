@@ -3695,19 +3695,25 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 13,
+   "cases": 16,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 6,
+   "cases": 1,
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "proven_on",
+   "to": "tool:Edit"
+  },
+  {
+   "cases": 8,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 7,
+   "cases": 11,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -6161,18 +6167,19 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 13,
-    "PowerShell": 6,
-    "Write": 7
+    "Bash": 16,
+    "Edit": 1,
+    "PowerShell": 8,
+    "Write": 11
    },
    "flag_platforms": {
-    "posix": 14,
-    "windows": 12
+    "posix": 19,
+    "windows": 18
    },
    "flag_shells": {
-    "bash": 13,
+    "bash": 16,
     "cmd": 4,
-    "powershell": 5
+    "powershell": 7
    },
    "history": false,
    "id": "builtin.system.agent-hooks",
@@ -6216,7 +6223,7 @@
    "test_files": [
     "tests/ledger/test_short_names.py"
    ],
-   "text": "Ask before changing Claude Code hook scripts, plugins or managed settings, installing or turning on a plugin, moving its config folder, or starting Claude Code with a settings file or plugin folder for one run: each is code the agent runs with its access, outside the gate's view."
+   "text": "Ask before changing Claude Code hook scripts, plugins or managed settings, or a VS Code task file (.vscode/tasks.json), installing or turning on a plugin, moving its config folder, or starting Claude Code with a settings file or plugin folder for one run: each is code that runs with your access, outside the gate's view."
   },
   {
    "area": "system",
@@ -8001,8 +8008,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1108,
-  "must_not_flag_entries": 868,
+  "must_flag_entries": 1118,
+  "must_not_flag_entries": 875,
   "rules": 53,
   "tools_unwatched": [],
   "tools_watched": [

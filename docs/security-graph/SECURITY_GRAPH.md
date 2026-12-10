@@ -7,7 +7,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 - Rules: 53 (ask 50, deny 2, warn 1)
 - Areas: cloud 10, delete 5, gate 4, git 11, secrets 4, shell 4, sql 2, system 13
-- Corpus: 1108 must-flag, 868 must-not-flag entries
+- Corpus: 1118 must-flag, 875 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file +3
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -175,7 +175,7 @@ Fixed: no exception can drop the rule.
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
 | builtin.system.accounts | ask | add-localgroupmember, adduser, chage, chpasswd, chsh +21 | Bash 14, PowerShell 8, Write 3 | bash 14, cmd 1, powershell 7 | 10 | 0 |  |
-| builtin.system.agent-hooks | ask | bun, bunx, claude, claude-code, deno +9 | Bash 13, PowerShell 6, Write 7 | bash 13, cmd 4, powershell 5 | 12 | 1 |  |
+| builtin.system.agent-hooks | ask | bun, bunx, claude, claude-code, deno +9 | Bash 16, Edit 1, PowerShell 8, Write 11 | bash 16, cmd 4, powershell 7 | 12 | 1 |  |
 | builtin.system.agent-instructions | ask | path:delete, path:write | Bash 5, PowerShell 2, Write 2 | bash 5, powershell 2 | - | 0 |  |
 | builtin.system.antivirus-off | ask | aa-teardown, add-mppreference, csrutil, net, sc +6 | Bash 7, PowerShell 11 | bash 7, powershell 11 | 6 | 0 |  |
 | builtin.system.autostart | ask | crontab, new-item, new-itemproperty, reg, register-scheduledtask +5 | Bash 7, PowerShell 6, Write 3 | bash 7, powershell 6 | 7 | 1 |  |

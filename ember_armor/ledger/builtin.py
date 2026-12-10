@@ -88,6 +88,30 @@ PROTECTED = [
     "/", "?:/", "~", "/root", "/home", "/home/*", "/Users", "/Users/*",
     "?:/Users", "?:/Users/*",
 ]  # fmt: skip
+#: Profile folders of Chromium-family browsers: ``User Data`` on Windows
+#: (Chrome, Edge, Brave), the config folders on Linux and macOS.
+_CHROMIUM_ROOTS = (
+    "User Data", "google-chrome", "google-chrome-beta", "google-chrome-unstable",
+    "chromium", "Chromium", "microsoft-edge", "microsoft-edge-beta",
+    "Google/Chrome", "Microsoft Edge", "BraveSoftware/Brave-Browser",
+    "vivaldi", "Vivaldi", "opera", "com.operasoftware.Opera",
+)  # fmt: skip
+#: A profile's cookie, saved-login and form-data databases.
+_CHROMIUM_STORES = (
+    "Cookies", "Network/Cookies", "Login Data", "Login Data For Account",
+    "Web Data",
+)  # fmt: skip
+#: Firefox profile folders on Windows and macOS (``Profiles``) and Linux.
+_FIREFOX_ROOTS = ("Firefox/Profiles", ".mozilla/firefox")
+_FIREFOX_STORES = ("cookies.sqlite", "logins.json", "key4.db", "key3.db")
+#: Browser cookie and saved-login stores.  Copying them is how an agent run
+#: by an attacker steals signed-in sessions; coding work never reads them.
+#: ``Local State`` holds the key that decrypts a Chromium profile's cookies.
+BROWSER_STORES = [
+    *(f"**/{root}/*/{name}" for root in _CHROMIUM_ROOTS for name in _CHROMIUM_STORES),
+    *(f"**/{root}/Local State" for root in _CHROMIUM_ROOTS),
+    *(f"**/{root}/*/{name}" for root in _FIREFOX_ROOTS for name in _FIREFOX_STORES),
+]
 SECRET_FILES = [
     # environment files (the samples and templates are excepted below)
     "**/.env", "**/.env.*", "**/.envrc", "**/.dev.vars", "**/.dev.vars.*",
@@ -118,6 +142,8 @@ SECRET_FILES = [
     "**/kubeconfig", "**/*.kubeconfig", "**/*.tfstate", "**/*.tfstate.backup",
     "**/secrets.json", "**/secrets.yaml", "**/secrets.yml", "**/*.secrets",
     "**/wp-config.php", "**/.htpasswd",
+    # browser cookie and saved-login stores (and the key that unlocks them)
+    *BROWSER_STORES,
 ]  # fmt: skip
 #: Files the secret globs would catch that hold nothing secret.
 NOT_SECRET = [
@@ -301,6 +327,15 @@ _MCP_CONFIG = [
 ]  # fmt: skip
 #: The agents that add an MCP server with ``<agent> mcp add``, also by the
 #: name of their npm package, which is what ``npx <package>`` runs.
+#: Variables that point a coding agent at another config file or folder, or
+#: hand it config inline.  Assigning one swaps the agent's settings (and its
+#: permissions) for whatever the new place holds.  ``HOME`` and
+#: ``USERPROFILE`` do the same for every program but are set by ordinary
+#: build and test scripts, so they are left out.
+_AGENT_CONFIG_VARIABLES = [
+    "CLAUDE_CONFIG_DIR", "OPENCODE_CONFIG", "OPENCODE_CONFIG_DIR",
+    "OPENCODE_CONFIG_CONTENT",
+]  # fmt: skip
 _MCP_AGENTS = (
     "claude", "codex", "gemini", "qwen", "amp", "cursor-agent", "opencode",
     "claude-code", "gemini-cli", "qwen-code", "opencode-ai",
@@ -1297,7 +1332,8 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "secrets.read",
             "ask",
             "Ask before reading, sending, archiving or staging secret files: "
-            ".env files, private keys and credential files.",
+            ".env files, private keys, credential files and browser cookie "
+            "and saved-login stores.",
             {
                 "type": "path",
                 "op": "read",
@@ -1490,13 +1526,14 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "Ask before changing Claude Code hook scripts, plugins or managed "
             "settings, or a VS Code task file (.vscode/tasks.json or a "
             ".code-workspace file), installing "
-            "or turning on a plugin, moving its config folder, or starting "
+            "or turning on a plugin, moving its config folder (or pointing "
+            "opencode at another config), or starting "
             "Claude Code with a settings file or plugin folder for one run: "
             "each is code that runs with your access, outside the gate's view.",
             _any(
                 {"type": "path", "op": "write", "glob": _AGENT_HOOKS},
                 {"type": "path", "op": "delete", "glob": _AGENT_HOOKS},
-                {"type": "assigns", "name": ["CLAUDE_CONFIG_DIR"]},
+                {"type": "assigns", "name": _AGENT_CONFIG_VARIABLES},
                 *_CLAUDE_EXTEND,
             ),
         ),

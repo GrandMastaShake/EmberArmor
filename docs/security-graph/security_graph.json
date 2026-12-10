@@ -344,6 +344,48 @@
   {
    "from": "area:git",
    "kind": "contains",
+   "to": "rule:builtin.git.remote-change"
+  },
+  {
+   "from": "rule:builtin.git.remote-change",
+   "kind": "watches",
+   "to": "program:git"
+  },
+  {
+   "from": "rule:builtin.git.remote-change",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.git.remote-change",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.git.remote-change",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.git.remote-change",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 15,
+   "from": "rule:builtin.git.remote-change",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 4,
+   "from": "rule:builtin.git.remote-change",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "area:git",
+   "kind": "contains",
    "to": "rule:builtin.git.reset-hard"
   },
   {
@@ -4315,7 +4357,7 @@
   {
    "id": "area:git",
    "kind": "area",
-   "rules": 10
+   "rules": 11
   },
   {
    "id": "area:secrets",
@@ -5210,7 +5252,7 @@
    "history": false,
    "id": "builtin.git.config-program",
    "kind": "rule",
-   "near_miss_cases": 128,
+   "near_miss_cases": 142,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -5296,7 +5338,7 @@
    "history": false,
    "id": "builtin.git.force-push",
    "kind": "rule",
-   "near_miss_cases": 14,
+   "near_miss_cases": 15,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5346,7 +5388,7 @@
    "history": false,
    "id": "builtin.git.force-push-lease",
    "kind": "rule",
-   "near_miss_cases": 14,
+   "near_miss_cases": 15,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5406,6 +5448,42 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
+    "Bash": 15,
+    "PowerShell": 4
+   },
+   "flag_platforms": {
+    "posix": 19,
+    "windows": 19
+   },
+   "flag_shells": {
+    "bash": 15,
+    "powershell": 4
+   },
+   "history": false,
+   "id": "builtin.git.remote-change",
+   "kind": "rule",
+   "near_miss_cases": 142,
+   "origin": "builtin",
+   "path_ops": [],
+   "programs": [
+    "git"
+   ],
+   "reaches": [
+    "Bash",
+    "PowerShell",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [],
+   "test_files": [],
+   "text": "Ask before pointing git somewhere new to push: adding, renaming or re-pointing a remote, a URL rewrite (insteadOf), or a push to a URL instead of a remote's name. A push there sends the whole history, not just the task's files."
+  },
+  {
+   "area": "git",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
     "Bash": 3,
     "PowerShell": 1
    },
@@ -5420,7 +5498,7 @@
    "history": false,
    "id": "builtin.git.remote-delete",
    "kind": "rule",
-   "near_miss_cases": 14,
+   "near_miss_cases": 15,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -7908,7 +7986,7 @@
    "cloud": 10,
    "delete": 5,
    "gate": 4,
-   "git": 10,
+   "git": 11,
    "secrets": 4,
    "shell": 4,
    "sql": 2,
@@ -7916,16 +7994,16 @@
   },
   "corpus_problems": [],
   "effects": {
-   "ask": 49,
+   "ask": 50,
    "deny": 2,
    "warn": 1
   },
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1089,
-  "must_not_flag_entries": 854,
-  "rules": 52,
+  "must_flag_entries": 1108,
+  "must_not_flag_entries": 868,
+  "rules": 53,
   "tools_unwatched": [],
   "tools_watched": [
    "Agent",

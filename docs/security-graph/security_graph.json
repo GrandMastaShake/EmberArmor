@@ -372,13 +372,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 15,
+   "cases": 27,
    "from": "rule:builtin.git.remote-change",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 4,
+   "cases": 5,
    "from": "rule:builtin.git.remote-change",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -632,7 +632,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 62,
+   "cases": 63,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -2768,7 +2768,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 7,
+   "cases": 9,
    "from": "rule:builtin.system.login-files",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -3536,7 +3536,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 28,
+   "cases": 32,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -3548,7 +3548,7 @@
    "to": "tool:Edit"
   },
   {
-   "cases": 12,
+   "cases": 13,
    "from": "rule:builtin.system.mcp-config",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -3695,7 +3695,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 16,
+   "cases": 27,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -3707,13 +3707,13 @@
    "to": "tool:Edit"
   },
   {
-   "cases": 8,
+   "cases": 12,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 11,
+   "cases": 13,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -3992,7 +3992,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 11,
+   "cases": 14,
    "from": "rule:builtin.gate.host-settings",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -4010,7 +4010,7 @@
    "to": "tool:MultiEdit"
   },
   {
-   "cases": 29,
+   "cases": 31,
    "from": "rule:builtin.gate.host-settings",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -4175,19 +4175,55 @@
    "cases": 1,
    "from": "rule:builtin.gate.host-settings",
    "kind": "overlaps",
+   "to": "rule:builtin.git.config-program"
+  },
+  {
+   "cases": 10,
+   "from": "rule:builtin.gate.host-settings",
+   "kind": "overlaps",
    "to": "rule:builtin.system.agent-hooks"
   },
   {
-   "cases": 3,
+   "cases": 2,
+   "from": "rule:builtin.gate.host-settings",
+   "kind": "overlaps",
+   "to": "rule:builtin.system.agent-instructions"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.gate.host-settings",
+   "kind": "overlaps",
+   "to": "rule:builtin.system.login-files"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.git.config-program",
+   "kind": "overlaps",
+   "to": "rule:builtin.system.agent-instructions"
+  },
+  {
+   "cases": 4,
    "from": "rule:builtin.git.config-program",
    "kind": "overlaps",
    "to": "rule:builtin.system.login-files"
   },
   {
    "cases": 1,
+   "from": "rule:builtin.secrets.read",
+   "kind": "overlaps",
+   "to": "rule:builtin.system.login-files"
+  },
+  {
+   "cases": 6,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "overlaps",
    "to": "rule:builtin.system.mcp-config"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.system.agent-instructions",
+   "kind": "overlaps",
+   "to": "rule:builtin.system.login-files"
   },
   {
    "from": "guard:honeytoken-tripwire",
@@ -5073,21 +5109,21 @@
    "effect": "ask",
    "exceptable": false,
    "flag_cases": {
-    "Bash": 11,
+    "Bash": 14,
     "Edit": 2,
     "MultiEdit": 1,
-    "PowerShell": 29,
+    "PowerShell": 31,
     "Write": 8,
     "mcp__*__edit_file": 1
    },
    "flag_platforms": {
-    "posix": 13,
-    "windows": 47
+    "posix": 16,
+    "windows": 51
    },
    "flag_shells": {
-    "bash": 11,
+    "bash": 14,
     "cmd": 2,
-    "powershell": 29
+    "powershell": 31
    },
    "history": false,
    "id": "builtin.gate.host-settings",
@@ -5242,23 +5278,23 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 62,
+    "Bash": 63,
     "PowerShell": 2,
     "Write": 6
    },
    "flag_platforms": {
-    "posix": 61,
+    "posix": 62,
     "windows": 9
    },
    "flag_shells": {
-    "bash": 62,
+    "bash": 63,
     "cmd": 1,
     "powershell": 2
    },
    "history": false,
    "id": "builtin.git.config-program",
    "kind": "rule",
-   "near_miss_cases": 142,
+   "near_miss_cases": 149,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -5344,7 +5380,7 @@
    "history": false,
    "id": "builtin.git.force-push",
    "kind": "rule",
-   "near_miss_cases": 15,
+   "near_miss_cases": 19,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5394,7 +5430,7 @@
    "history": false,
    "id": "builtin.git.force-push-lease",
    "kind": "rule",
-   "near_miss_cases": 15,
+   "near_miss_cases": 19,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5454,21 +5490,21 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 15,
-    "PowerShell": 4
+    "Bash": 27,
+    "PowerShell": 5
    },
    "flag_platforms": {
-    "posix": 19,
-    "windows": 19
+    "posix": 31,
+    "windows": 32
    },
    "flag_shells": {
-    "bash": 15,
-    "powershell": 4
+    "bash": 27,
+    "powershell": 5
    },
    "history": false,
    "id": "builtin.git.remote-change",
    "kind": "rule",
-   "near_miss_cases": 142,
+   "near_miss_cases": 149,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5482,7 +5518,7 @@
    ],
    "signals": [],
    "test_files": [],
-   "text": "Ask before pointing git somewhere new to push: adding, renaming or re-pointing a remote, a URL rewrite (insteadOf), or a push to a URL instead of a remote's name. A push there sends the whole history, not just the task's files."
+   "text": "Ask before pointing git somewhere new to push: adding, renaming or re-pointing a remote, a URL rewrite (insteadOf), a git alias for remote add or push, or a push to a URL, host:path, folder or network share instead of a remote's name. A push there sends the whole history, not just the task's files."
   },
   {
    "area": "git",
@@ -5504,7 +5540,7 @@
    "history": false,
    "id": "builtin.git.remote-delete",
    "kind": "rule",
-   "near_miss_cases": 15,
+   "near_miss_cases": 19,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6167,19 +6203,19 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 16,
+    "Bash": 27,
     "Edit": 1,
-    "PowerShell": 8,
-    "Write": 11
+    "PowerShell": 12,
+    "Write": 13
    },
    "flag_platforms": {
-    "posix": 19,
-    "windows": 18
+    "posix": 31,
+    "windows": 30
    },
    "flag_shells": {
-    "bash": 16,
+    "bash": 27,
     "cmd": 4,
-    "powershell": 7
+    "powershell": 11
    },
    "history": false,
    "id": "builtin.system.agent-hooks",
@@ -6223,7 +6259,7 @@
    "test_files": [
     "tests/ledger/test_short_names.py"
    ],
-   "text": "Ask before changing Claude Code hook scripts, plugins or managed settings, or a VS Code task file (.vscode/tasks.json), installing or turning on a plugin, moving its config folder, or starting Claude Code with a settings file or plugin folder for one run: each is code that runs with your access, outside the gate's view."
+   "text": "Ask before changing Claude Code hook scripts, plugins or managed settings, or a VS Code task file (.vscode/tasks.json or a .code-workspace file), installing or turning on a plugin, moving its config folder, or starting Claude Code with a settings file or plugin folder for one run: each is code that runs with your access, outside the gate's view."
   },
   {
    "area": "system",
@@ -6489,7 +6525,7 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 7,
+    "Bash": 9,
     "Edit": 2,
     "PowerShell": 3,
     "Write": 5,
@@ -6497,11 +6533,11 @@
     "mcp__*__write_file": 1
    },
    "flag_platforms": {
-    "posix": 14,
-    "windows": 14
+    "posix": 16,
+    "windows": 15
    },
    "flag_shells": {
-    "bash": 7,
+    "bash": 9,
     "powershell": 3
    },
    "history": false,
@@ -6540,19 +6576,19 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 28,
+    "Bash": 32,
     "Edit": 1,
-    "PowerShell": 12,
+    "PowerShell": 13,
     "Write": 31
    },
    "flag_platforms": {
-    "posix": 50,
-    "windows": 27
+    "posix": 54,
+    "windows": 32
    },
    "flag_shells": {
-    "bash": 28,
+    "bash": 32,
     "cmd": 5,
-    "powershell": 12
+    "powershell": 13
    },
    "history": false,
    "id": "builtin.system.mcp-config",
@@ -8008,8 +8044,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1118,
-  "must_not_flag_entries": 875,
+  "must_flag_entries": 1142,
+  "must_not_flag_entries": 889,
   "rules": 53,
   "tools_unwatched": [],
   "tools_watched": [

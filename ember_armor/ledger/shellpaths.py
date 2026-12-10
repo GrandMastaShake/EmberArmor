@@ -50,7 +50,9 @@ class _Native:
     ``name_flags`` carry a file-name pattern the program looks for below
     its operands (``grep --include``, ``rg -g``).  ``target_flags`` name
     the destination folder (``cp -t dir a b``): every operand is then a
-    source, and none of them is the destination.
+    source, and none of them is the destination.  ``tree_flags`` make the
+    copy take whole folders (``cp -r``): the destination then receives a
+    tree of unknown files.  A move always may.
     """
 
     op: str
@@ -61,6 +63,7 @@ class _Native:
     write_flags: tuple[str, ...] = ()
     name_flags: tuple[str, ...] = ()
     target_flags: tuple[str, ...] = ()
+    tree_flags: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, eq=False, repr=False)
@@ -96,6 +99,18 @@ _INTO = "into"
 #: ``Expand-Archive x.zip dir``) or a repository cloned into it.  It is a
 #: recursive write of the folder.
 _TREE = "tree"
+#: Operation of the destination of a copy or move that may take whole
+#: folders (``cp -r``, ``mv``, ``Copy-Item -Recurse``).  The source's
+#: files are not known, so the destination, and the source's name inside
+#: it, are recursive writes: ``cp -r kit/.vscode .`` may write
+#: ``.vscode/tasks.json`` and ``cp -r kit .claude`` may fill ``.claude/hooks``.
+_INTO_TREE = "into-tree"
+#: The same for a move.  A move takes a folder as readily as a file, with no
+#: flag to say which, so only a source named like a folder (``kit``,
+#: ``.vscode``, not ``notes.json``) makes the destination a tree.
+_MOVE_TREE = "move-tree"
+#: ``cp`` flags that copy folders with everything in them.
+_COPY_TREE = ("-r", "-R", "-a", "--recursive", "--archive")
 #: ``cp``, ``mv``, ``ln`` and ``install``: ``-t dir`` names the destination.
 _TARGET = ("-t", "--target-directory")
 _COPY_VALUES = frozenset({"-t", "--target-directory", "-S", "--suffix"})
@@ -129,7 +144,9 @@ _BASH: dict[str, _Native] = {
     "rm": _Native("delete", recursive=("-r", "-R", "--recursive")),
     "rmdir": _Native("delete"),
     "unlink": _Native("delete"),
-    "cp": _Native("read", _COPY_VALUES, last=_INTO, target_flags=_TARGET),
+    "cp": _Native(
+        "read", _COPY_VALUES, last=_INTO, target_flags=_TARGET, tree_flags=_COPY_TREE
+    ),
     "mv": _Native(_MOVE, _COPY_VALUES, last=_INTO, target_flags=_TARGET),
     # A link makes its target readable under a new name, so the target
     # counts as read and the link as written (``ln -s ~/.ssh/id_rsa k``).
@@ -543,10 +560,15 @@ def _native_paths(command: SimpleCommand, spec: _Native) -> list[tuple[str, str,
         item.partition("\0")[2]
         for item in _option_values(command, dict.fromkeys(spec.target_flags, ""))
     ]
+    into = spec.last
+    if into == _INTO and spec.op == _MOVE:
+        into = _MOVE_TREE
+    elif into == _INTO and any(has_flag(command, flag) for flag in spec.tree_flags):
+        into = _INTO_TREE
     if folders:
-        found += [(folder, _INTO, False) for folder in folders]
-    elif spec.last and len(found) >= 2:
-        found[-1] = (found[-1][0], spec.last, False)
+        found += [(folder, into or _INTO, False) for folder in folders]
+    elif into and len(found) >= 2:
+        found[-1] = (found[-1][0], into, False)
     for name in _named_below(command, spec.name_flags):
         roots = [root.rstrip("/") for root in targets or ["."]]
         found += [(f"{root}/**/{name}", op, False) for root in roots]
@@ -610,6 +632,9 @@ def _cmdlet_paths(command: SimpleCommand, spec: _Cmdlet) -> list[tuple[str, str,
             found = [(target, spec.rest) for target in targets]
     if _MOVE in (spec.rest, *spec.positional) and command.upstream:
         found = _piped_sources(command, found)
+    if recursive or spec.rest == _MOVE:
+        tree = _MOVE_TREE if spec.rest == _MOVE else _INTO_TREE
+        found = [(path, tree if op == _INTO else op) for path, op in found]
     return [(path, op, recursive and op == "delete") for path, op in found if op]
 
 
@@ -860,9 +885,16 @@ def _renamed(found: list[tuple[str, str, bool]]) -> list[tuple[str, str, bool]]:
         if op == _TREE:
             result.append((path, "write", True))
             continue
-        if op == _INTO:
-            result.append((path, "write", False))
-            result += [(_inside(path, source), "write", False) for source in copied]
+        if op in (_INTO, _INTO_TREE, _MOVE_TREE):
+            trees = [
+                op == _INTO_TREE or (op == _MOVE_TREE and _folder_like(source))
+                for source in copied
+            ]
+            result.append((path, "write", any(trees)))
+            result += [
+                (_inside(path, source), "write", tree)
+                for source, tree in zip(copied, trees, strict=True)
+            ]
             continue
         if op != _RENAME:
             result.append((path, op, recursive))
@@ -947,6 +979,13 @@ def _new_name(value: str) -> str | None:
             return literal
         return None if stripped.startswith("{") else value
     return value
+
+
+def _folder_like(source: str) -> bool:
+    """True when *source* has no dot after its first letter, as a folder name."""
+    name = source.rstrip("/\\")
+    name = name[max(name.rfind("/"), name.rfind("\\")) + 1 :]
+    return "." not in name[1:]
 
 
 def _inside(folder: str, source: str) -> str:

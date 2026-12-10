@@ -3982,5 +3982,66 @@
   "tool": "PowerShell",
   "command": "Get-Content .vscode\\tasks.json",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push -o https://ci.example/x origin main"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push --push-option https://ci.example/x origin main"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push . HEAD:main"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push --repo origin main"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config alias.st status"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config alias.lg \"log --oneline --graph\""
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --get alias.ra"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp -r src dist"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp -r assets/ public/"
+ },
+ {
+  "tool": "Bash",
+  "command": "mv build dist"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp /tmp/kit/notes.txt ."
+ },
+ {
+  "tool": "Bash",
+  "command": "cat app.code-workspace"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/docs/code-workspace.md",
+   "content": "{}"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Copy-Item src dist -Recurse",
+  "platform": "windows"
  }
 ]

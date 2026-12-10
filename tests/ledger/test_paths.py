@@ -181,6 +181,31 @@ TREE_CASES = [
     ("/w/app/certs", "**/*.pem", False, False),
     ("/etc", "/etc/**/sudoers", False, False),
     ("/W/App/.Claude", "**/.claude/settings.json", False, False),
+    # Patterns that match in any letter case (``[Hh]ooks``) work the same.
+    (
+        "/w/app/.claude",
+        "**/.[Cc][Ll][Aa][Uu][Dd][Ee]/[Hh][Oo][Oo][Kk][Ss]/**",
+        False,
+        True,
+    ),
+    (
+        "/w/app/.Claude",
+        "**/.[Cc][Ll][Aa][Uu][Dd][Ee]/[Hh][Oo][Oo][Kk][Ss]/**",
+        False,
+        True,
+    ),
+    (
+        "/w/app/build",
+        "**/.[Cc][Ll][Aa][Uu][Dd][Ee]/[Hh][Oo][Oo][Kk][Ss]/**",
+        False,
+        False,
+    ),
+    (
+        "/w/app/.vscode",
+        "**/.[Vv][Ss][Cc][Oo][Dd][Ee]/[Tt][Aa][Ss][Kk][Ss].json",
+        False,
+        True,
+    ),
 ]
 
 

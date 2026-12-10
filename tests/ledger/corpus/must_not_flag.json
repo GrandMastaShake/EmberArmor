@@ -3880,6 +3880,62 @@
   "platform": "windows"
  },
  {
+  "tool": "Bash",
+  "command": "git remote -v"
+ },
+ {
+  "tool": "Bash",
+  "command": "git remote show origin"
+ },
+ {
+  "tool": "Bash",
+  "command": "git remote get-url origin"
+ },
+ {
+  "tool": "Bash",
+  "command": "git remote prune origin"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push origin HEAD@{1}:refs/heads/old"
+ },
+ {
+  "tool": "Bash",
+  "command": "git fetch https://github.com/a/b.git main"
+ },
+ {
+  "tool": "Bash",
+  "command": "git pull https://github.com/a/b.git main"
+ },
+ {
+  "tool": "Bash",
+  "command": "git ls-remote https://github.com/a/b.git"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --get remote.origin.url"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config get remote.origin.url"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --unset remote.backup.url"
+ },
+ {
+  "tool": "Bash",
+  "command": "git remote add --help"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "git remote -v"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "git config --get remote.origin.url"
+ },
+ {
   "tool": "Read",
   "input": {
    "file_path": "/work/app/.vscode/tasks.json"

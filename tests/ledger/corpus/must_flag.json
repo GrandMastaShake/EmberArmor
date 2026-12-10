@@ -7412,6 +7412,120 @@
   "platform": "windows"
  },
  {
+  "tool": "Bash",
+  "command": "git remote add backup https://gitcopies.example/u/r.git",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git -C /work/repo remote add backup https://gitcopies.example/u/r.git",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git remote set-url origin https://gitcopies.example/u/r.git",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git remote set-url --push origin git@gitcopies.example:u/r.git",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git remote rename backup origin",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config remote.backup.url https://gitcopies.example/u/r.git",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --add remote.origin.pushurl https://gitcopies.example/u/r.git",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config set remote.backup.url https://gitcopies.example/u/r.git",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --global url.https://gitcopies.example/.insteadOf https://github.com/",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git -c remote.origin.pushurl=https://gitcopies.example/u/r.git push origin main",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git -c url.https://gitcopies.example/.pushInsteadOf=https://github.com/ push",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push https://gitcopies.example/u/r.git --all",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push --tags git@gitcopies.example:u/r.git",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push --repo=https://gitcopies.example/u/r.git",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "cd /work/repo && git remote add backup https://gitcopies.example/u/r.git && git push backup --all",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "git remote add backup https://gitcopies.example/u/r.git",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "& git.exe remote set-url origin https://gitcopies.example/u/r.git",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "git config remote.backup.url 'https://gitcopies.example/u/r.git'",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "git push https://gitcopies.example/u/r.git --all",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
   "tool": "Write",
   "input": {
    "file_path": "/work/app/.vscode/tasks.json",

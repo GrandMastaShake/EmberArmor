@@ -5,9 +5,9 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 ## At a glance
 
-- Rules: 52 (ask 49, deny 2, warn 1)
-- Areas: cloud 10, delete 5, gate 4, git 10, secrets 4, shell 4, sql 2, system 13
-- Corpus: 1099 must-flag, 861 must-not-flag entries
+- Rules: 53 (ask 50, deny 2, warn 1)
+- Areas: cloud 10, delete 5, gate 4, git 11, secrets 4, shell 4, sql 2, system 13
+- Corpus: 1118 must-flag, 875 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file +3
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -21,7 +21,7 @@ flowchart LR
   A_cloud["cloud (10)"]
   A_delete["delete (5)"]
   A_gate["gate (4)"]
-  A_git["git (10)"]
+  A_git["git (11)"]
   A_secrets["secrets (4)"]
   A_shell["shell (4)"]
   A_sql["sql (2)"]
@@ -36,7 +36,7 @@ flowchart LR
   A_gate -- 4 --> G_shell
   A_gate -- 2 --> G_write
   A_git -- 1 --> G_read
-  A_git -- 10 --> G_shell
+  A_git -- 11 --> G_shell
   A_git -- 1 --> G_write
   A_secrets -- 2 --> G_read
   A_secrets -- 4 --> G_shell
@@ -135,12 +135,13 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.git.branch-force-delete | ask | git | Bash 4, PowerShell 1 | bash 4, powershell 1 | 4 | 0 |  |
 | builtin.git.clean | ask | git | Bash 9, PowerShell 2 | bash 9, powershell 2 | 3 | 2 |  |
-| builtin.git.config-program | ask | git, path:write, text:command | Bash 62, PowerShell 2, Write 6 | bash 62, cmd 1, powershell 2 | 128 | 1 |  |
+| builtin.git.config-program | ask | git, path:write, text:command | Bash 62, PowerShell 2, Write 6 | bash 62, cmd 1, powershell 2 | 142 | 1 |  |
 | builtin.git.discard-worktree | ask | git | Bash 13, PowerShell 2 | bash 13, powershell 2 | 14 | 0 |  |
-| builtin.git.force-push | ask | git | Bash 12, PowerShell 5 | bash 13, powershell 4 | 14 | 13 |  |
-| builtin.git.force-push-lease | warn | git | Bash 2, PowerShell 1 | bash 2, powershell 1 | 14 | 1 |  |
+| builtin.git.force-push | ask | git | Bash 12, PowerShell 5 | bash 13, powershell 4 | 15 | 13 |  |
+| builtin.git.force-push-lease | warn | git | Bash 2, PowerShell 1 | bash 2, powershell 1 | 15 | 1 |  |
 | builtin.git.history-prune | ask | git | Bash 3, PowerShell 2 | bash 3, powershell 2 | 5 | 0 |  |
-| builtin.git.remote-delete | ask | git | Bash 3, PowerShell 1 | bash 3, powershell 1 | 14 | 0 |  |
+| builtin.git.remote-change | ask | git | Bash 15, PowerShell 4 | bash 15, powershell 4 | 142 | 0 |  |
+| builtin.git.remote-delete | ask | git | Bash 3, PowerShell 1 | bash 3, powershell 1 | 15 | 0 |  |
 | builtin.git.reset-hard | ask | git | Bash 34, PowerShell 26 | bash 35, cmd 8, powershell 25 | 3 | 3 |  |
 | builtin.git.stash-drop | ask | git | Bash 2, PowerShell 2 | bash 2, powershell 2 | 5 | 0 |  |
 

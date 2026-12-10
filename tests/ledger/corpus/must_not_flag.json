@@ -4043,5 +4043,65 @@
   "tool": "PowerShell",
   "command": "Copy-Item src dist -Recurse",
   "platform": "windows"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/proj/cookies.py"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/proj/docs/Cookies.md"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "C:\\work\\app\\tests\\fixtures\\cookies.json"
+  },
+  "platform": "windows"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/src/chromium/net/cookies/cookie_util.cc"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "C:\\work\\app\\User Data\\README.md"
+  },
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "ls ~/.config/google-chrome/Default",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "google-chrome --user-data-dir=/tmp/p https://example.com",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo $OPENCODE_CONFIG",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "opencode run hello",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Write-Output $env:OPENCODE_CONFIG_DIR",
+  "platform": "windows"
  }
 ]

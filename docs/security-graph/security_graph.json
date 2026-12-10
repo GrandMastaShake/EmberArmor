@@ -2212,7 +2212,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 66,
+   "cases": 68,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -2224,13 +2224,13 @@
    "to": "tool:Grep"
   },
   {
-   "cases": 22,
+   "cases": 24,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 4,
+   "cases": 13,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:Read"
@@ -3632,7 +3632,7 @@
   {
    "from": "rule:builtin.system.agent-hooks",
    "kind": "watches",
-   "to": "signal:assigns:CLAUDE_CONFIG_DIR"
+   "to": "signal:assigns:CLAUDE_CONFIG_DIR,OPENCODE_CONFIG,OPENCODE_CONFIG_DIR,OPENCODE_CONFIG_CONTENT"
   },
   {
    "from": "rule:builtin.system.agent-hooks",
@@ -3695,7 +3695,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 27,
+   "cases": 31,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -3707,7 +3707,7 @@
    "to": "tool:Edit"
   },
   {
-   "cases": 12,
+   "cases": 14,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -5762,23 +5762,23 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 66,
+    "Bash": 68,
     "Grep": 4,
-    "PowerShell": 22,
-    "Read": 4,
+    "PowerShell": 24,
+    "Read": 13,
     "mcp__*__move_file": 1,
     "mcp__*__read_file": 1,
     "mcp__*__read_multiple_files": 1,
     "mcp__*__read_text_file": 1
    },
    "flag_platforms": {
-    "posix": 81,
-    "windows": 96
+    "posix": 88,
+    "windows": 102
    },
    "flag_shells": {
-    "bash": 66,
+    "bash": 68,
     "cmd": 1,
-    "powershell": 22
+    "powershell": 24
    },
    "history": false,
    "id": "builtin.secrets.read",
@@ -5810,7 +5810,7 @@
     "tests/ledger/test_replay.py",
     "tests/ledger/test_short_names.py"
    ],
-   "text": "Ask before reading, sending, archiving or staging secret files: .env files, private keys and credential files."
+   "text": "Ask before reading, sending, archiving or staging secret files: .env files, private keys, credential files and browser cookie and saved-login stores."
   },
   {
    "area": "secrets",
@@ -5833,7 +5833,7 @@
    "history": false,
    "id": "builtin.secrets.variable",
    "kind": "rule",
-   "near_miss_cases": 64,
+   "near_miss_cases": 66,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6203,17 +6203,17 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 27,
+    "Bash": 31,
     "Edit": 1,
-    "PowerShell": 12,
+    "PowerShell": 14,
     "Write": 13
    },
    "flag_platforms": {
-    "posix": 31,
-    "windows": 30
+    "posix": 35,
+    "windows": 32
    },
    "flag_shells": {
-    "bash": 27,
+    "bash": 31,
     "cmd": 4,
     "powershell": 11
    },
@@ -6254,12 +6254,12 @@
     "mcp__terminal__run_in_terminal"
    ],
    "signals": [
-    "assigns:CLAUDE_CONFIG_DIR"
+    "assigns:CLAUDE_CONFIG_DIR,OPENCODE_CONFIG,OPENCODE_CONFIG_DIR,OPENCODE_CONFIG_CONTENT"
    ],
    "test_files": [
     "tests/ledger/test_short_names.py"
    ],
-   "text": "Ask before changing Claude Code hook scripts, plugins or managed settings, or a VS Code task file (.vscode/tasks.json or a .code-workspace file), installing or turning on a plugin, moving its config folder, or starting Claude Code with a settings file or plugin folder for one run: each is code that runs with your access, outside the gate's view."
+   "text": "Ask before changing Claude Code hook scripts, plugins or managed settings, or a VS Code task file (.vscode/tasks.json or a .code-workspace file), installing or turning on a plugin, moving its config folder (or pointing opencode at another config), or starting Claude Code with a settings file or plugin folder for one run: each is code that runs with your access, outside the gate's view."
   },
   {
    "area": "system",
@@ -6593,7 +6593,7 @@
    "history": false,
    "id": "builtin.system.mcp-config",
    "kind": "rule",
-   "near_miss_cases": 18,
+   "near_miss_cases": 19,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -7849,9 +7849,9 @@
    "name": "zpool"
   },
   {
-   "id": "signal:assigns:CLAUDE_CONFIG_DIR",
+   "id": "signal:assigns:CLAUDE_CONFIG_DIR,OPENCODE_CONFIG,OPENCODE_CONFIG_DIR,OPENCODE_CONFIG_CONTENT",
    "kind": "signal",
-   "name": "assigns:CLAUDE_CONFIG_DIR"
+   "name": "assigns:CLAUDE_CONFIG_DIR,OPENCODE_CONFIG,OPENCODE_CONFIG_DIR,OPENCODE_CONFIG_CONTENT"
   },
   {
    "id": "signal:assigns:EMBER_GATE_MODE,EMBER_LEDGER,EMBER_HOME,EMBER_GATE_BUILTIN,EMBER_GATE_REMIND_INTERVAL",
@@ -8044,8 +8044,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1142,
-  "must_not_flag_entries": 889,
+  "must_flag_entries": 1161,
+  "must_not_flag_entries": 899,
   "rules": 53,
   "tools_unwatched": [],
   "tools_watched": [

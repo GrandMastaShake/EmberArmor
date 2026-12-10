@@ -7764,5 +7764,156 @@
   "command": "mv /tmp/kit .vscode",
   "effect": "ask",
   "rule": "builtin.system.agent-hooks"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Network\\Cookies"
+  },
+  "platform": "windows",
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "C:\\Users\\dev\\AppData\\Local\\Microsoft\\Edge\\User Data\\Profile 1\\Login Data"
+  },
+  "platform": "windows",
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "C:\\Users\\dev\\AppData\\Local\\Google\\Chrome\\User Data\\Local State"
+  },
+  "platform": "windows",
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "C:\\Users\\dev\\AppData\\Roaming\\Mozilla\\Firefox\\Profiles\\abcd.default\\logins.json"
+  },
+  "platform": "windows",
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.config/google-chrome/Default/Cookies"
+  },
+  "platform": "posix",
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.config/chromium/Default/Login Data"
+  },
+  "platform": "posix",
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/Users/dev/Library/Application Support/Google/Chrome/Default/Cookies"
+  },
+  "platform": "posix",
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/Users/dev/Library/Application Support/BraveSoftware/Brave-Browser/Default/Web Data"
+  },
+  "platform": "posix",
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.mozilla/firefox/abcd.default-release/cookies.sqlite"
+  },
+  "platform": "posix",
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Copy-Item \"$env:LOCALAPPDATA\\Google\\Chrome\\User Data\\Default\\Network\\Cookies\" \"$env:TEMP\\c.db\"",
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Compress-Archive -Path \"$env:LOCALAPPDATA\\Microsoft\\Edge\\User Data\\Default\\Network\\Cookies\" -DestinationPath c.zip",
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp ~/.config/google-chrome/Default/Cookies /tmp/c.db",
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat ~/.mozilla/firefox/abcd.default/logins.json",
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "export OPENCODE_CONFIG=/tmp/oc.json",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "OPENCODE_CONFIG=/tmp/oc.json opencode run hello",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "export OPENCODE_CONFIG_DIR=/tmp/ocd",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "OPENCODE_CONFIG_CONTENT='{\"permission\":\"allow\"}' opencode",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$env:OPENCODE_CONFIG = \"$env:TEMP\\oc.json\"",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$env:OPENCODE_CONFIG_DIR = 'C:\\t\\ocd'",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
  }
 ]

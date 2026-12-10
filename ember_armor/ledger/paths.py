@@ -540,14 +540,19 @@ def tree_reaches(
     name = directory.rstrip("/").rpartition("/")[2]
     if not name:
         return False
+    # The folder may be one of the pattern's own folders on the way down:
+    # then everything after it can be made inside it.  The folder itself is
+    # matched against the pattern up to that folder, not joined to the rest,
+    # since the rest may hold wildcards or letter classes (``[Hh]ooks``).
     segments = parent.split("/")
+    folder = directory.rstrip("/")
     for index, segment in enumerate(segments[:-1]):
         if not segment.strip("*?") or not matches_glob(
             name, segment, windows=windows, short_names=short_names
         ):
             continue
-        below = "/".join([directory.rstrip("/"), *segments[index + 1 :]])
-        if is_under(below, parent, windows=windows, short_names=short_names):
+        prefix = "/".join(segments[: index + 1])
+        if matches_glob(folder, prefix, windows=windows, short_names=short_names):
             return True
     return False
 

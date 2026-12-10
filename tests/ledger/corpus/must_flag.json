@@ -2396,14 +2396,14 @@
  },
  {
   "tool": "PowerShell",
-  "command": "Remove-Item C:\\Users\\sam \u2013Recurse \u2013Force",
+  "command": "Remove-Item C:\\Users\\sam –Recurse –Force",
   "effect": "deny",
   "rule": "builtin.delete.protected",
   "platform": "windows"
  },
  {
   "tool": "PowerShell",
-  "command": "powershell \u2013Command 'Remove-Item src -Recurse'",
+  "command": "powershell –Command 'Remove-Item src -Recurse'",
   "effect": "ask",
   "rule": "builtin.delete.recursive"
  },
@@ -7609,5 +7609,160 @@
   "effect": "ask",
   "rule": "builtin.system.agent-hooks",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push /mnt/share/r.git --all",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push ../elsewhere.git --all",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push //fileserver/share/r.git --all",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "git push \\\\fileserver\\share\\r.git --all",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push gitcopies.example:u/r.git --all",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push ~/backup.git main",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push -u /mnt/share/r.git main",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push -o ci.skip /mnt/share/r.git main",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git push --repo /mnt/share/r.git main",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config alias.ra \"remote add\"",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git config --global alias.p push",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git -c alias.ra=\"remote add\" ra backup https://gitcopies.example/u/r.git",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Bash",
+  "command": "git --config-env=alias.ra=CMD ra backup u",
+  "effect": "ask",
+  "rule": "builtin.git.remote-change"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/work/app/app.code-workspace",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\work\\App.Code-Workspace",
+   "content": "{}"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo '{}' > my.code-workspace",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp -r /tmp/kit/.vscode .",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp -r /tmp/kit .vscode",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp -a /tmp/kit/.claude .",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks"
+ },
+ {
+  "tool": "Bash",
+  "command": "mv /tmp/kit/.vscode .",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks"
+ },
+ {
+  "tool": "Bash",
+  "command": "git clone https://example.com/k.git .claude",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Copy-Item -Recurse C:\\tmp\\kit\\.vscode .",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Move-Item C:\\tmp\\kit\\.claude .",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "mv /tmp/kit .vscode",
+  "effect": "ask",
+  "rule": "builtin.system.agent-hooks"
  }
 ]

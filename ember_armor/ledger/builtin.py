@@ -348,13 +348,14 @@ _MCP_ADD = [
 #: MCP servers and commands), and the managed settings file, which holds hooks
 #: of its own.  Also VS Code's task file: a task with ``runOn: folderOpen``
 #: runs when the folder opens, so malware plants one beside a SessionStart
-#: hook to come back through either tool.  The names match in any letter
+#: hook to come back through either tool.  A ``.code-workspace`` file holds
+#: the same tasks in its ``tasks`` section.  The names match in any letter
 #: case, as Windows paths do.
 _AGENT_HOOKS = [
     f"**/{_either_case(name)}"
     for name in (
         ".claude/hooks/**", ".claude/plugins/**", "managed-settings.json",
-        ".vscode/tasks.json",
+        ".vscode/tasks.json", "*.code-workspace",
     )
 ]  # fmt: skip
 #: ``plugin install`` and the other verbs that add or turn on a plugin, also
@@ -491,12 +492,38 @@ _GIT_PUSH_TARGET_SET = rf"(?i)(?:^|\s){_GIT_PUSH_TARGET_KEY}\s+\S"
 _GIT_PUSH_TARGET_ONCE = (
     rf"(?i)(?:^|\s)(?:-c\s*|--config-env[=\s]){_GIT_PUSH_TARGET_KEY}="
 )
-#: A push target written as a URL (``https://``, ``ssh://``, ``file://``...)
-#: or as scp-style ``user@host:path``, rather than a remote's name.
-#: ``HEAD@{1}:main`` is a refspec, not a host, so braces never count.
-_GIT_PUSH_URL = (
-    r"(?i)(?:^|\s)(?:--repo=)?['\"]?"
-    r"(?:[a-z][a-z0-9+.-]*://|[\w.-]+@[\w.-]+:(?!:))"
+#: A push target that is not a remote's name: a URL (``https://``,
+#: ``file://``...), scp-style ``host:path`` with or without ``user@``, a
+#: folder path (``/mnt/share/r.git``, ``../r.git``, ``~/r.git``, ``C:\r``)
+#: or a network share (``//server/share``, ``\\server\share``).  A mounted
+#: share leaves the machine just like a URL.  ``.`` (this repository) is not
+#: a target, and ``HEAD@{1}`` is a ref, so braces never count.
+_GIT_PUSH_TARGET = (
+    r"['\"]?(?:[a-z][a-z0-9+.-]*://|(?:[\w.-]+@)?[\w.-]+:(?!:)|[/\\~]"
+    r"|\.\.?[/\\]|\.\.['\"]?(?:\s|$))"
+)
+#: The repository operand of ``git push``: the first operand after the
+#: options (git reads it as the repository, so a refspec never stands
+#: there).  ``-o``/``--push-option``, ``--receive-pack``, ``--exec`` and
+#: ``--repo`` take a value, which is skipped: a push option that is a URL
+#: is not a target.
+_GIT_PUSH_VALUE_FLAGS = r"(?:-o|--push-option|--receive-pack|--exec|--repo)"
+_GIT_PUSH_FIRST = (
+    rf"(?i)^(?:{_GIT_PUSH_VALUE_FLAGS}\s+\S+\s+"
+    rf"|(?!{_GIT_PUSH_VALUE_FLAGS}\s)-\S*\s+)*{_GIT_PUSH_TARGET}"
+)
+#: ``git push --repo=URL`` and ``--repo URL``.
+_GIT_PUSH_REPO = rf"(?i)(?:^|\s)--repo(?:=|\s+){_GIT_PUSH_TARGET}"
+#: The git commands that point a push somewhere new, as an alias's value.
+_GIT_PUSH_VERBS = r"['\"]?(?:remote\s+(?:add|set-url|rename)|push)\b"
+#: ``git config alias.NAME "remote add"`` (or ``push``): ``git NAME ...``
+#: then runs it under a name no rule knows.
+_GIT_ALIAS_SET = rf"(?i)(?:^|\s)alias\.\S+\s+{_GIT_PUSH_VERBS}"
+#: The same alias for one command: ``git -c alias.NAME="remote add" NAME``,
+#: and ``--config-env=alias.NAME=VAR``, whose value is out of sight.
+_GIT_ALIAS_ONCE = (
+    rf"(?i)(?:^|\s)(?:-c\s*['\"]?alias\.[^=\s]+={_GIT_PUSH_VERBS}"
+    r"|--config-env[=\s]['\"]?alias\.)"
 )
 _GIT_CONFIG_READ = [
     "--get", "--get-all", "--get-regexp", "--get-urlmatch", "--get-color",
@@ -761,9 +788,10 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "git.remote-change",
             "ask",
             "Ask before pointing git somewhere new to push: adding, renaming or "
-            "re-pointing a remote, a URL rewrite (insteadOf), or a push to a "
-            "URL instead of a remote's name. A push there sends the whole "
-            "history, not just the task's files.",
+            "re-pointing a remote, a URL rewrite (insteadOf), a git alias for "
+            "remote add or push, or a push to a URL, host:path, folder or "
+            "network share instead of a remote's name. A push there sends the "
+            "whole history, not just the task's files.",
             _any(
                 _git("remote", "add"),
                 _git("remote", "set-url"),
@@ -774,7 +802,10 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                     flags_none=_GIT_CONFIG_READ,
                 ),
                 _command("git", args_regex=_GIT_PUSH_TARGET_ONCE),
-                _git("push", args_regex=_GIT_PUSH_URL),
+                _git("push", args_regex=_GIT_PUSH_FIRST),
+                _git("push", args_regex=_GIT_PUSH_REPO),
+                _git("config", args_regex=_GIT_ALIAS_SET, flags_none=_GIT_CONFIG_READ),
+                _command("git", args_regex=_GIT_ALIAS_ONCE),
             ),
         ),
         _rule(
@@ -1457,7 +1488,8 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "system.agent-hooks",
             "ask",
             "Ask before changing Claude Code hook scripts, plugins or managed "
-            "settings, or a VS Code task file (.vscode/tasks.json), installing "
+            "settings, or a VS Code task file (.vscode/tasks.json or a "
+            ".code-workspace file), installing "
             "or turning on a plugin, moving its config folder, or starting "
             "Claude Code with a settings file or plugin folder for one run: "
             "each is code that runs with your access, outside the gate's view.",

@@ -504,6 +504,12 @@ _PLAIN_GIT_SSH = (
     r"(?=[\s;&|)]|\Z)"
 )
 _DEV_NULL = r"['\"]?(?:/dev/null|nul)['\"]?(?=[\s;&|)]|\Z)"
+#: An editor or pager GIT_EDITOR, GIT_SEQUENCE_EDITOR or GIT_PAGER may name
+#: and still be an ordinary program: one bare word with no folder in it
+#: (``cat``, ``true``, ``:``, ``vim``), found on the PATH like any command.
+#: A path (``/tmp/x.sh``, ``C:\t\x.cmd``) or a command line asks, as its
+#: config twin (``core.editor``, ``sequence.editor``, ``core.pager``) does.
+_PLAIN_GIT_TOOL = r"(?P<tq>['\"]?)[^\s'\"/\\$`;&|()<>]+(?P=tq)(?=[\s;&|)]|\Z)"
 #: Settings passed to every git command through the environment, another
 #: config file, and the programs git runs for ssh, proxies, diffs and
 #: passwords.
@@ -515,6 +521,7 @@ _GIT_CONFIG_ENV = "(?i)" + "|".join(
         _env_set(r"GIT_SSH_COMMAND", _plain_ssh("sq")),
         _env_set(r"GIT_SSH", _PLAIN_GIT_SSH),
         _env_set(r"GIT_(?:PROXY_COMMAND|EXTERNAL_DIFF|ASKPASS|TEMPLATE_DIR|EXEC_PATH)"),
+        _env_set(r"GIT_(?:EDITOR|SEQUENCE_EDITOR|PAGER)", _PLAIN_GIT_TOOL),
     )
 )
 #: Git config keys that say where a push goes: a remote's URL or push URL,
@@ -890,8 +897,10 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "ask",
             "Ask before setting a git config key that names a program to run "
             "(hooksPath, sshCommand, fsmonitor, filters, credential helpers, "
-            "shell aliases) or writing git's config, hooks or .lfsconfig: a "
-            "later, harmless-looking git command would run it.",
+            "shell aliases), the same through GIT_* environment variables "
+            "(an editor or pager given as a path), or writing git's config, "
+            "hooks or .lfsconfig: a later, harmless-looking git command would "
+            "run it.",
             _any(
                 _git("config", args_regex=_GIT_CONFIG_SET, flags_none=_GIT_CONFIG_READ),
                 _command("git", args_regex=_GIT_CONFIG_ONCE),

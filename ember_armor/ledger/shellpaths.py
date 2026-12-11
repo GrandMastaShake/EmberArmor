@@ -52,7 +52,9 @@ class _Native:
     the destination folder (``cp -t dir a b``): every operand is then a
     source, and none of them is the destination.  ``tree_flags`` make the
     copy take whole folders (``cp -r``): the destination then receives a
-    tree of unknown files.  A move always may.
+    tree of unknown files.  A move always may.  ``take`` keeps only that
+    many operands after ``skip``: ``sqlite3 DB SQL`` opens one file, and the
+    SQL text after it is not a path.
     """
 
     op: str
@@ -64,6 +66,7 @@ class _Native:
     name_flags: tuple[str, ...] = ()
     target_flags: tuple[str, ...] = ()
     tree_flags: tuple[str, ...] = ()
+    take: int | None = None
 
 
 @dataclass(frozen=True, eq=False, repr=False)
@@ -130,6 +133,13 @@ _RSYNC_VALUES = frozenset(
      "-T", "--temp-dir", "--compare-dest", "--copy-dest", "--link-dest",
      "--partial-dir", "--password-file", "-B", "--block-size"}
 )  # fmt: skip
+#: ``sqlite3`` options that take a value; the first operand is the database.
+_SQLITE_VALUES = frozenset(
+    flag
+    for name in ("cmd", "init", "separator", "newline", "nullvalue", "vfs", "mmap",
+                 "lookaside", "pagecache", "heap", "maxsize", "escape")
+    for flag in (f"-{name}", f"--{name}")
+)  # fmt: skip
 _BASH: dict[str, _Native] = {
     **{name: _Native("read") for name in _READERS},
     "head": _Native("read", frozenset({"-n", "-c"})),
@@ -152,6 +162,7 @@ _BASH: dict[str, _Native] = {
     # counts as read and the link as written (``ln -s ~/.ssh/id_rsa k``).
     "ln": _Native("read", _LN_VALUES, last=_INTO, target_flags=_TARGET),
     "install": _Native("read", _INSTALL_VALUES, last=_INTO, target_flags=_TARGET),
+    "sqlite3": _Native("read", _SQLITE_VALUES, take=1),
     "tee": _Native("write"),
     "touch": _Native("write", frozenset({"-d", "-t", "-r"})),
     "truncate": _Native("write", frozenset({"-s", "-r"})),
@@ -549,6 +560,8 @@ def _named_below(command: SimpleCommand, flags: Sequence[str]) -> list[str]:
 def _native_paths(command: SimpleCommand, spec: _Native) -> list[tuple[str, str, bool]]:
     slash = command.shell == "cmd"
     targets = operands(command, spec.value_flags, slash_flags=slash)[spec.skip :]
+    if spec.take is not None:
+        targets = targets[: spec.take]
     recursive = any(has_flag(command, flag) for flag in spec.recursive)
     op = spec.op
     if any(has_flag(command, flag) for flag in spec.write_flags):

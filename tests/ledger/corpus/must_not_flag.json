@@ -4103,5 +4103,42 @@
   "tool": "PowerShell",
   "command": "Write-Output $env:OPENCODE_CONFIG_DIR",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_PAGER=cat git log -5"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=true git commit --amend"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SEQUENCE_EDITOR=: git rebase -i HEAD~3"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=vim git commit"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=\"vim\" git commit"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$env:GIT_PAGER = 'cat'",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "sqlite3 app.db \"select * from users\""
+ },
+ {
+  "tool": "Bash",
+  "command": "sqlite3 data/app.db \".tables\""
+ },
+ {
+  "tool": "Bash",
+  "command": "sqlite3 app.db \"select * from x where p='/home/u/.ssh/id_rsa'\""
  }
 ]

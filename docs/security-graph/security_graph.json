@@ -632,13 +632,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 63,
+   "cases": 67,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 2,
+   "cases": 4,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -2212,7 +2212,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 68,
+   "cases": 71,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -2224,7 +2224,7 @@
    "to": "tool:Grep"
   },
   {
-   "cases": 24,
+   "cases": 25,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -5278,23 +5278,23 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 63,
-    "PowerShell": 2,
+    "Bash": 67,
+    "PowerShell": 4,
     "Write": 6
    },
    "flag_platforms": {
-    "posix": 62,
-    "windows": 9
+    "posix": 66,
+    "windows": 15
    },
    "flag_shells": {
-    "bash": 63,
+    "bash": 67,
     "cmd": 1,
     "powershell": 2
    },
    "history": false,
    "id": "builtin.git.config-program",
    "kind": "rule",
-   "near_miss_cases": 149,
+   "near_miss_cases": 154,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -5322,7 +5322,7 @@
    "test_files": [
     "tests/ledger/test_short_names.py"
    ],
-   "text": "Ask before setting a git config key that names a program to run (hooksPath, sshCommand, fsmonitor, filters, credential helpers, shell aliases) or writing git's config, hooks or .lfsconfig: a later, harmless-looking git command would run it."
+   "text": "Ask before setting a git config key that names a program to run (hooksPath, sshCommand, fsmonitor, filters, credential helpers, shell aliases), the same through GIT_* environment variables (an editor or pager given as a path), or writing git's config, hooks or .lfsconfig: a later, harmless-looking git command would run it."
   },
   {
    "area": "git",
@@ -5504,7 +5504,7 @@
    "history": false,
    "id": "builtin.git.remote-change",
    "kind": "rule",
-   "near_miss_cases": 149,
+   "near_miss_cases": 154,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5762,9 +5762,9 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 68,
+    "Bash": 71,
     "Grep": 4,
-    "PowerShell": 24,
+    "PowerShell": 25,
     "Read": 13,
     "mcp__*__move_file": 1,
     "mcp__*__read_file": 1,
@@ -5772,13 +5772,13 @@
     "mcp__*__read_text_file": 1
    },
    "flag_platforms": {
-    "posix": 88,
-    "windows": 102
+    "posix": 91,
+    "windows": 106
    },
    "flag_shells": {
-    "bash": 68,
+    "bash": 71,
     "cmd": 1,
-    "powershell": 24
+    "powershell": 25
    },
    "history": false,
    "id": "builtin.secrets.read",
@@ -6040,7 +6040,7 @@
    "history": false,
    "id": "builtin.sql.destructive",
    "kind": "rule",
-   "near_miss_cases": 34,
+   "near_miss_cases": 37,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6092,7 +6092,7 @@
    "history": false,
    "id": "builtin.sql.file-export",
    "kind": "rule",
-   "near_miss_cases": 35,
+   "near_miss_cases": 38,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -8044,8 +8044,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1161,
-  "must_not_flag_entries": 899,
+  "must_flag_entries": 1171,
+  "must_not_flag_entries": 908,
   "rules": 53,
   "tools_unwatched": [],
   "tools_watched": [

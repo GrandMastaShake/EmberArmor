@@ -7,7 +7,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 - Rules: 53 (ask 50, deny 2, warn 1)
 - Areas: cloud 10, delete 5, gate 4, git 11, secrets 4, shell 4, sql 2, system 13
-- Corpus: 1161 must-flag, 899 must-not-flag entries
+- Corpus: 1171 must-flag, 908 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file +3
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -135,12 +135,12 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.git.branch-force-delete | ask | git | Bash 4, PowerShell 1 | bash 4, powershell 1 | 4 | 0 |  |
 | builtin.git.clean | ask | git | Bash 9, PowerShell 2 | bash 9, powershell 2 | 3 | 2 |  |
-| builtin.git.config-program | ask | git, path:write, text:command | Bash 63, PowerShell 2, Write 6 | bash 63, cmd 1, powershell 2 | 149 | 1 |  |
+| builtin.git.config-program | ask | git, path:write, text:command | Bash 67, PowerShell 4, Write 6 | bash 67, cmd 1, powershell 2 | 154 | 1 |  |
 | builtin.git.discard-worktree | ask | git | Bash 13, PowerShell 2 | bash 13, powershell 2 | 14 | 0 |  |
 | builtin.git.force-push | ask | git | Bash 12, PowerShell 5 | bash 13, powershell 4 | 19 | 13 |  |
 | builtin.git.force-push-lease | warn | git | Bash 2, PowerShell 1 | bash 2, powershell 1 | 19 | 1 |  |
 | builtin.git.history-prune | ask | git | Bash 3, PowerShell 2 | bash 3, powershell 2 | 5 | 0 |  |
-| builtin.git.remote-change | ask | git | Bash 27, PowerShell 5 | bash 27, powershell 5 | 149 | 0 |  |
+| builtin.git.remote-change | ask | git | Bash 27, PowerShell 5 | bash 27, powershell 5 | 154 | 0 |  |
 | builtin.git.remote-delete | ask | git | Bash 3, PowerShell 1 | bash 3, powershell 1 | 19 | 0 |  |
 | builtin.git.reset-hard | ask | git | Bash 34, PowerShell 26 | bash 35, cmd 8, powershell 25 | 3 | 3 |  |
 | builtin.git.stash-drop | ask | git | Bash 2, PowerShell 2 | bash 2, powershell 2 | 5 | 0 |  |
@@ -151,7 +151,7 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +11 | Bash 8, PowerShell 3, WebFetch 2, mcp__atlassian__confluence_upload 1, mcp__atlassian__jira_create 1, mcp__fetch__fetch 1, mcp__http__send 1, mcp__web__batch 1, mcp__web__get 1 | bash 8, powershell 3 | 31 | 0 |  |
 | builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +3 | Bash 7, PowerShell 5 | bash 7, cmd 1, powershell 5 | 30 | 0 |  |
-| builtin.secrets.read | ask | path:read | Bash 68, Grep 4, PowerShell 24, Read 13, mcp__*__move_file 1, mcp__*__read_file 1, mcp__*__read_multiple_files 1, mcp__*__read_text_file 1 | bash 68, cmd 1, powershell 24 | - | 5 |  |
+| builtin.secrets.read | ask | path:read | Bash 71, Grep 4, PowerShell 25, Read 13, mcp__*__move_file 1, mcp__*__read_file 1, mcp__*__read_multiple_files 1, mcp__*__read_text_file 1 | bash 71, cmd 1, powershell 25 | - | 5 |  |
 | builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 66 | 0 |  |
 
 ### shell
@@ -167,8 +167,8 @@ Fixed: no exception can drop the rule.
 
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
-| builtin.sql.destructive | ask | bq, clickhouse-client, cockroach, duckdb, invoke-sqlcmd +12 | Bash 20, PowerShell 3 | bash 20, powershell 3 | 34 | 0 |  |
-| builtin.sql.file-export | ask | bq, clickhouse-client, cockroach, duckdb, invoke-sqlcmd +12 | Bash 18, PowerShell 1 | bash 18, powershell 1 | 35 | 0 |  |
+| builtin.sql.destructive | ask | bq, clickhouse-client, cockroach, duckdb, invoke-sqlcmd +12 | Bash 20, PowerShell 3 | bash 20, powershell 3 | 37 | 0 |  |
+| builtin.sql.file-export | ask | bq, clickhouse-client, cockroach, duckdb, invoke-sqlcmd +12 | Bash 18, PowerShell 1 | bash 18, powershell 1 | 38 | 0 |  |
 
 ### system
 

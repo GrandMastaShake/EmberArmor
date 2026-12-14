@@ -632,13 +632,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 77,
+   "cases": 80,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 7,
+   "cases": 13,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -685,7 +685,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 19,
+   "cases": 20,
    "from": "rule:builtin.shell.rsync-remote-shell",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -2899,6 +2899,99 @@
   {
    "from": "area:system",
    "kind": "contains",
+   "to": "rule:builtin.system.ci-workflows"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "watches",
+   "to": "path:delete"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "watches",
+   "to": "path:write"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "reaches",
+   "to": "tool:Edit"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "reaches",
+   "to": "tool:MultiEdit"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "reaches",
+   "to": "tool:NotebookEdit"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "reaches",
+   "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "reaches",
+   "to": "tool:mcp__*__create_directory"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "reaches",
+   "to": "tool:mcp__*__edit_file"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "reaches",
+   "to": "tool:mcp__*__write_file"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 3,
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 2,
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
+   "cases": 3,
+   "from": "rule:builtin.system.ci-workflows",
+   "kind": "proven_on",
+   "to": "tool:Write"
+  },
+  {
+   "from": "area:system",
+   "kind": "contains",
    "to": "rule:builtin.system.autostart"
   },
   {
@@ -4419,7 +4512,7 @@
   {
    "id": "area:system",
    "kind": "area",
-   "rules": 13
+   "rules": 14
   },
   {
    "area": "cloud",
@@ -5278,23 +5371,23 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 77,
-    "PowerShell": 7,
+    "Bash": 80,
+    "PowerShell": 13,
     "Write": 6
    },
    "flag_platforms": {
-    "posix": 76,
-    "windows": 28
+    "posix": 79,
+    "windows": 34
    },
    "flag_shells": {
-    "bash": 77,
+    "bash": 80,
     "cmd": 1,
-    "powershell": 2
+    "powershell": 7
    },
    "history": false,
    "id": "builtin.git.config-program",
    "kind": "rule",
-   "near_miss_cases": 158,
+   "near_miss_cases": 160,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -5504,7 +5597,7 @@
    "history": false,
    "id": "builtin.git.remote-change",
    "kind": "rule",
-   "near_miss_cases": 158,
+   "near_miss_cases": 160,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5833,7 +5926,7 @@
    "history": false,
    "id": "builtin.secrets.variable",
    "kind": "rule",
-   "near_miss_cases": 66,
+   "near_miss_cases": 67,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5908,15 +6001,15 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 19,
+    "Bash": 20,
     "PowerShell": 1
    },
    "flag_platforms": {
-    "posix": 18,
+    "posix": 19,
     "windows": 2
    },
    "flag_shells": {
-    "bash": 19,
+    "bash": 20,
     "powershell": 1
    },
    "history": false,
@@ -6374,7 +6467,7 @@
    "history": false,
    "id": "builtin.system.autostart",
    "kind": "rule",
-   "near_miss_cases": 7,
+   "near_miss_cases": 8,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -6409,6 +6502,52 @@
     "tests/ledger/test_short_names.py"
    ],
    "text": "Ask before setting a program to start by itself: a scheduled task, a login Run key, a crontab, an enabled service or a startup folder."
+  },
+  {
+   "area": "system",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
+    "Bash": 3,
+    "PowerShell": 2,
+    "Write": 3
+   },
+   "flag_platforms": {
+    "posix": 5,
+    "windows": 3
+   },
+   "flag_shells": {
+    "bash": 3,
+    "powershell": 2
+   },
+   "history": false,
+   "id": "builtin.system.ci-workflows",
+   "kind": "rule",
+   "near_miss_cases": 0,
+   "origin": "builtin",
+   "path_ops": [
+    "delete",
+    "write"
+   ],
+   "programs": [],
+   "reaches": [
+    "Bash",
+    "Edit",
+    "MultiEdit",
+    "NotebookEdit",
+    "PowerShell",
+    "Write",
+    "mcp__*__create_directory",
+    "mcp__*__edit_file",
+    "mcp__*__move_file",
+    "mcp__*__write_file",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [],
+   "test_files": [],
+   "text": "Ask before changing CI workflow or action files outside the working folder: a planted workflow runs with that project's secrets on its next push, which is how repository worms spread."
   },
   {
    "area": "system",
@@ -6712,7 +6851,7 @@
    "history": false,
    "id": "builtin.system.registry-defences",
    "kind": "rule",
-   "near_miss_cases": 4,
+   "near_miss_cases": 5,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -8033,20 +8172,20 @@
    "secrets": 4,
    "shell": 4,
    "sql": 2,
-   "system": 13
+   "system": 14
   },
   "corpus_problems": [],
   "effects": {
-   "ask": 50,
+   "ask": 51,
    "deny": 2,
    "warn": 1
   },
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1187,
-  "must_not_flag_entries": 915,
-  "rules": 53,
+  "must_flag_entries": 1205,
+  "must_not_flag_entries": 926,
+  "rules": 54,
   "tools_unwatched": [],
   "tools_watched": [
    "Agent",

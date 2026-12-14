@@ -4169,5 +4169,66 @@
  {
   "tool": "Bash",
   "command": "sqlite3 -pagecache 1024 8 -readonly app.db"
+ },
+ {
+  "tool": "Bash",
+  "command": "bash -c 'GIT_PAGER=less git log'",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "bash -c \"GIT_SSH_COMMAND='ssh -i key' git fetch\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Item env:GIT_PAGER 'less'",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "${env:GIT_EDITOR} = 'notepad'",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item -Path Env:GIT_EDITOR -Value code",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Item env:MY_VAR 'C:\\t\\x.cmd'",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "grep -r \"GIT_PAGER\" .",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": ".github/workflows/ci.yml",
+   "content": "x"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo x > .github/workflows/ci.yml",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat ../other/.github/workflows/ci.yml",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/u/other/.github/dependabot.yml",
+   "content": "x"
+  },
+  "platform": "posix"
  }
 ]

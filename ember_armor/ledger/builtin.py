@@ -242,6 +242,13 @@ _AGENT_INSTRUCTIONS = [
     *(f"**/.claude/{folder}{rest}" for folder in ("skills", "agents", "commands")
       for rest in ("", "/**")),
 ]  # fmt: skip
+#: GitHub Actions workflows and local actions.  Asked about only outside the
+#: working folder: a project edits its own CI, while a workflow written into
+#: another checkout runs with that project's secrets on its next push.
+_CI_WORKFLOWS = [
+    "**/.github/workflows", "**/.github/workflows/**",
+    "**/.github/actions", "**/.github/actions/**",
+]  # fmt: skip
 #: Places whose files start a program by themselves: at login, at boot or on
 #: a schedule.
 _AUTOSTART_FILES = [
@@ -465,11 +472,19 @@ _GIT_CONFIG_ONCE = (
 def _env_set(names: str, plain: str = r"(?!)") -> str:
     """Setting an environment variable in ``names`` to a value that ``plain``
     does not match: ``NAME=``, ``export NAME=``, ``$env:NAME =``, ``setx
-    NAME`` and ``SetEnvironmentVariable('NAME', ...)``.  No ``(?i)``, so the
-    pieces can be joined; the caller adds it."""
+    NAME`` and ``SetEnvironmentVariable('NAME', ...)``; also an assignment
+    that opens a quoted script (``bash -c 'NAME=...'``) and PowerShell's
+    provider forms (``${env:NAME} =``, ``Set-Item env:NAME ...``,
+    ``New-Item -Path Env:NAME -Value ...``).  No ``(?i)``, so the pieces can
+    be joined; the caller adds it."""
     return (
         rf"(?:(?:^|[\s;&|(]|\$env:)(?:{names})\s*=|['\"](?:{names})['\"]\s*,"
-        rf"|\bsetx\s+['\"]?(?:{names})['\"]?\s)(?!\s*(?:{plain}))"
+        rf"|\bsetx\s+['\"]?(?:{names})['\"]?\s"
+        rf"|(?<=['\"])(?:{names})=(?=[^\s'\"])"
+        rf"|\$\{{env:(?:{names})\}}\s*="
+        rf"|(?:^|[\s;&|(])(?:Set-Item|New-Item|Set-Content|si|ni|sc)\s+"
+        rf"(?:-Path\s+|-LiteralPath\s+)?['\"]?env:[\\/]?(?:{names})['\"]?\s+(?:-Value\s+)?)"
+        rf"(?!\s*(?:{plain}))"
     )
 
 
@@ -1460,6 +1475,27 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                     "type": "path",
                     "op": "delete",
                     "glob": _AGENT_INSTRUCTIONS,
+                    "not_under": ["."],
+                },
+            ),
+        ),
+        _rule(
+            "system.ci-workflows",
+            "ask",
+            "Ask before changing CI workflow or action files outside the "
+            "working folder: a planted workflow runs with that project's "
+            "secrets on its next push, which is how repository worms spread.",
+            _any(
+                {
+                    "type": "path",
+                    "op": "write",
+                    "glob": _CI_WORKFLOWS,
+                    "not_under": ["."],
+                },
+                {
+                    "type": "path",
+                    "op": "delete",
+                    "glob": _CI_WORKFLOWS,
                     "not_under": ["."],
                 },
             ),

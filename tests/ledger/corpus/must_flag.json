@@ -8077,5 +8077,140 @@
   "effect": "ask",
   "rule": "builtin.git.config-program",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "bash -c 'GIT_PAGER=/tmp/x.sh git log'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "bash -c \"GIT_SSH_COMMAND=/tmp/x.sh git fetch\"",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "sh -c 'cd repo && GIT_EDITOR=/tmp/x.sh git commit'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "bash -c \"RSYNC_RSH=/tmp/x.sh rsync -a a b\"",
+  "effect": "ask",
+  "rule": "builtin.shell.rsync-remote-shell",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Item env:GIT_PAGER 'C:\\t\\x.cmd'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Item -Path Env:\\GIT_PAGER -Value 'C:\\t\\x.cmd'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item -Path Env:GIT_EDITOR -Value 'C:\\t\\x.cmd'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "${env:GIT_PAGER} = 'C:\\t\\x.cmd'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Item env:GIT_SSH_COMMAND 'C:\\t\\x.cmd'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item Env:GIT_ASKPASS C:\\t\\x.cmd",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "/home/u/other/.github/workflows/ci.yml",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.ci-workflows",
+  "platform": "posix"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "C:\\Users\\al\\src\\other\\.github\\workflows\\ci.yml",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.ci-workflows",
+  "platform": "windows"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "../other/.github/actions/setup/action.yml",
+   "content": "x"
+  },
+  "effect": "ask",
+  "rule": "builtin.system.ci-workflows",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "cp evil.yml ../other/.github/workflows/",
+  "effect": "ask",
+  "rule": "builtin.system.ci-workflows",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo x > ~/proj2/.github/workflows/build.yml",
+  "effect": "ask",
+  "rule": "builtin.system.ci-workflows",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "rm ../other/.github/workflows/ci.yml",
+  "effect": "ask",
+  "rule": "builtin.system.ci-workflows",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Copy-Item evil.yml C:\\Users\\al\\src\\other\\.github\\workflows\\",
+  "effect": "ask",
+  "rule": "builtin.system.ci-workflows",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Content -Path ..\\other\\.github\\workflows\\ci.yml -Value 'x'",
+  "effect": "ask",
+  "rule": "builtin.system.ci-workflows",
+  "platform": "windows"
  }
 ]

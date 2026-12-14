@@ -9,6 +9,19 @@ not proof against someone with write access who recomputes the chain;
 nothing local can be.  Appends are serialised with a file lock that works on
 Windows and POSIX.
 
+``head`` is written twice per append, in place and always at the same
+length, so a write never leaves it half there: before the line it holds
+``<prev> <new>`` (the append is under way), after the line only ``<new>``.
+A writer killed between the two leaves the pending form, and the next
+append accepts either hash as the last line: the line was written or it
+was not, and neither is a gap.  Entries removed after an append that
+finished still show, because by then ``head`` names one hash.
+
+A break that is understood can be acknowledged: a ``known-break`` entry,
+appended to the chain like any other, names the line and its hash, and
+:meth:`AuditLog.verify` then lists that break as known instead of as a
+problem.  Nothing already in the log is changed.
+
 An empty marker file named ``.last.<file>.<size>.<hash>`` repeats what the
 last append left behind.  Its name is read from the directory listing, so
 the next append links to the hash without opening a file the previous
@@ -66,6 +79,12 @@ except ImportError:  # pragma: no cover - Python 3.11
 
 GENESIS = "0" * 64
 HEAD_NAME = "head"
+#: Bytes ``head`` always holds: two hashes, a space and a newline.  The
+#: finished form is padded with spaces to the same length.
+_HEAD_SIZE = 64 + 1 + 64 + 1
+#: The event of an entry that acknowledges a break.
+KNOWN_BREAK = "known-break"
+_CHAIN_BROKEN = "chain broken (prev mismatch)"
 _MARKER_PREFIX = ".last."
 _MONTH_RE = re.compile(r"[0-9]{4}-[0-9]{2}\.jsonl")
 _TAIL_BLOCK = 65_536
@@ -88,11 +107,20 @@ class Verification:
 
     entries: int
     problems: tuple[str, ...]
+    #: Breaks the log itself acknowledges (``known-break`` entries).
+    known: tuple[str, ...] = ()
 
     @property
     def ok(self) -> bool:
-        """True when every entry links to its predecessor and is unmodified."""
+        """True when every entry links to its predecessor and is unmodified.
+
+        A break acknowledged by a ``known-break`` entry does not count.
+        """
         return not self.problems
+
+
+class AcknowledgeError(ValueError):
+    """The named line has no break that can be acknowledged."""
 
 
 def summarise(facts: Facts) -> dict[str, Any]:
@@ -237,6 +265,22 @@ def _last_line(path: Path) -> bytes | None:
     return None
 
 
+def _nth_line(path: Path, number: int) -> bytes | None:
+    """Line *number* (from 1) of *path*, without its line ending."""
+    with path.open("rb") as handle:
+        for index, raw in enumerate(handle, start=1):
+            if index == number:
+                return raw.rstrip(b"\r\n")
+    return None
+
+
+def _place(problem: str) -> tuple[str, int]:
+    """Sort key of a problem: its file, then its line number."""
+    where = problem.split(": ", 1)[0]
+    name, _, number = where.rpartition(":")
+    return (name, int(number)) if number.isdigit() else (where, 0)
+
+
 def _try_lock(handle: Any) -> bool:
     try:
         if sys.platform == "win32":
@@ -319,22 +363,48 @@ class AuditLog:
             finally:
                 _unlock(handle)
 
-    def _head(self) -> str | None:
-        """Hash of the last entry as recorded at the last append, if any."""
+    def _head(self) -> tuple[str, ...]:
+        """Hashes the last entry may have, as ``head`` records them.
+
+        One hash after an append that finished; two (the entry before and
+        the one being written) when the writer was killed in between;
+        none when there is no ``head``.
+        """
         try:
-            return (self.directory / HEAD_NAME).read_text(encoding="ascii").strip()
+            text = (self.directory / HEAD_NAME).read_text(encoding="ascii")
         except (FileNotFoundError, ValueError):
-            return None
+            return ()
+        return tuple(text.split()[:2])
+
+    def _write_head(self, *hashes: str) -> None:
+        """Record *hashes* in ``head`` in one write of fixed length.
+
+        The file is not truncated and the write is one short block, so a
+        writer killed during it leaves either the old record or the new one.
+        """
+        text = " ".join(hashes).ljust(_HEAD_SIZE - 1) + "\n"
+        path = self.directory / HEAD_NAME
+        try:
+            handle = path.open("r+b")
+        except FileNotFoundError:
+            handle = path.open("wb")
+        with handle:
+            handle.write(text.encode("ascii"))
+            if handle.tell() < os.fstat(handle.fileno()).st_size:
+                # A head written before this format, longer than it.
+                handle.truncate()
 
     def _link(self, files: list[Path]) -> tuple[str, bool]:
         """What the next entry links to, and whether a newline must come first.
 
         Normally the hash of the last line.  When ``head`` names another
-        hash although that line is intact, entries were removed from the end
-        (or an append was cut short): the new entry then links to ``head``,
-        so the gap stays visible to :meth:`verify`.  A damaged last line is
-        linked to as it is; it is its own evidence.
+        hash although that line is intact, entries were removed from the end:
+        the new entry then links to ``head``, so the gap stays visible to
+        :meth:`verify`.  A ``head`` left by a writer killed mid-append names
+        two hashes, and the last line may have either.  A damaged last line
+        is linked to as it is; it is its own evidence.
         """
+        head = self._head()
         for path in reversed(files):
             line = _last_line(path)
             if line is None:
@@ -342,11 +412,11 @@ class AuditLog:
             with path.open("rb") as handle:
                 handle.seek(-1, os.SEEK_END)
                 unfinished = path == files[-1] and handle.read(1) != b"\n"
-            head = self._head()
-            intact = _line_hash(line) is not None
-            link = head if intact and head else _link_after(line)
-            return link, unfinished
-        return self._head() or GENESIS, False
+            stored = _line_hash(line)
+            if stored is None or not head or stored in head:
+                return _link_after(line), unfinished
+            return head[-1], unfinished
+        return (head[-1] if head else GENESIS), False
 
     def append(
         self, record: Mapping[str, Any], when: datetime | None = None
@@ -387,12 +457,14 @@ class AuditLog:
                     entry = _writable(entry)
                     entry["hash"] = entry_hash(entry)
                 line = json.dumps(entry, sort_keys=True, ensure_ascii=False)
+                # The append is under way: the last line is the previous
+                # entry or this one, whichever a kill leaves behind.
+                self._write_head(entry["prev"], entry["hash"])
                 with target.open("ab") as handle:
                     # After a line cut short by a crash, start a new one.
                     handle.write(b"\n" * unfinished + line.encode("utf-8") + b"\n")
                     written = handle.tell()
-                head = self.directory / HEAD_NAME
-                head.write_text(entry["hash"] + "\n", encoding="ascii")
+                self._write_head(entry["hash"])
                 self._mark(names, target.name, written, entry["hash"])
         except AuditError:
             raise
@@ -413,8 +485,17 @@ class AuditLog:
                         yield entry
 
     def verify(self) -> Verification:
-        """Recompute the chain over every file and report what does not fit."""
+        """Recompute the chain over every file and report what does not fit.
+
+        A broken link that a ``known-break`` entry acknowledges, by the
+        line's place and its hash, is listed under ``known`` instead.  Only
+        a broken link can be acknowledged, and only by an entry whose own
+        hash holds.
+        """
+        #: (problem, place, hash of the line) for every broken link.
+        breaks: list[tuple[str, str, str]] = []
         problems: list[str] = []
+        acknowledged: set[tuple[str, str]] = set()
         expected = GENESIS
         #: What the line before the last one had to link to.
         before: str | None = None
@@ -432,8 +513,9 @@ class AuditLog:
                         problems.append(f"{where}: not a valid log entry")
                     else:
                         entry = json.loads(line)
+                        intact = entry_hash(entry) == stored
                         if entry.get("prev") != expected:
-                            problem = f"{where}: chain broken (prev mismatch)"
+                            problem = f"{where}: {_CHAIN_BROKEN}"
                             if before is not None and entry.get("prev") == before:
                                 # What :meth:`_link` leaves on purpose.
                                 problem += (
@@ -443,18 +525,64 @@ class AuditLog:
                                     "writer was killed); the line between is "
                                     "kept"
                                 )
-                            problems.append(problem)
-                        if entry_hash(entry) != stored:
+                            if intact:
+                                breaks.append((problem, where, stored))
+                            else:
+                                problems.append(problem)
+                        if not intact:
                             problems.append(f"{where}: entry modified (hash mismatch)")
+                        elif entry.get("event") == KNOWN_BREAK:
+                            acknowledged.add(
+                                (str(entry.get("at")), str(entry.get("line_hash")))
+                            )
                     before = expected
                     expected = _link_after(line)
+        known: list[str] = []
+        for problem, where, stored in breaks:
+            if (where, stored) in acknowledged:
+                known.append(problem)
+            else:
+                problems.append(problem)
+        problems.sort(key=_place)
         head = self._head()
-        if head is not None and head != expected:
+        if head and expected not in head:
             problems.append(
                 "head: the last entry is not the one recorded at the last append "
                 "(entries were removed from the end, or an append was cut short)"
             )
-        return Verification(count, tuple(problems))
+        return Verification(count, tuple(problems), tuple(known))
+
+    def acknowledge(
+        self, at: str, note: str, when: datetime | None = None
+    ) -> dict[str, Any]:
+        """Append a ``known-break`` entry for the broken link at *at*.
+
+        *at* is a place as :meth:`verify` prints it (``2026-11.jsonl:357``).
+        The entry records the line's hash too, so it covers that entry and
+        no other.  Nothing already in the log changes.
+
+        Raises
+        ------
+        AcknowledgeError
+            If *at* has no broken link, or it is already acknowledged.
+        """
+        result = self.verify()
+        prefix = f"{at}: {_CHAIN_BROKEN}"
+        if any(problem.startswith(prefix) for problem in result.known):
+            raise AcknowledgeError(f"{at}: this break is already acknowledged")
+        if not any(problem.startswith(prefix) for problem in result.problems):
+            raise AcknowledgeError(f"{at}: no broken link to acknowledge there")
+        name, _, number = at.rpartition(":")
+        line = _nth_line(self.directory / name, int(number))
+        return self.append(
+            {
+                "event": KNOWN_BREAK,
+                "at": at,
+                "line_hash": _line_hash(line) if line else None,
+                "note": writable(note[:MAX_TEXT]),
+            },
+            when,
+        )
 
     def session_entries(self, session: str) -> list[dict[str, Any]]:
         """Entries of *session* in the newest log files, oldest first.

@@ -55,7 +55,7 @@ class _Native:
     tree of unknown files.  A move always may.  ``take`` keeps only that
     many operands after ``skip``: ``sqlite3 DB SQL`` opens one file, and the
     SQL text after it is not a path.  ``pair_flags`` take two values where
-    ``value_flags`` take one (``sqlite3 -heap SIZE N DB``): both are skipped.
+    ``value_flags`` take one (``sqlite3 -pagecache SIZE N DB``): both are skipped.
     """
 
     op: str
@@ -142,12 +142,8 @@ _SQLITE_VALUES = frozenset(
                  "lookaside", "pagecache", "heap", "maxsize", "escape")
     for flag in (f"-{name}", f"--{name}")
 )  # fmt: skip
-#: Of those, the ones that take a second value too (``-heap SIZE N``).
-_SQLITE_PAIRS = frozenset(
-    flag
-    for name in ("lookaside", "pagecache", "heap")
-    for flag in (f"-{name}", f"--{name}")
-)
+#: Of those, the ones that take a second value too (``-pagecache SIZE N``).
+_SQLITE_PAIRS = frozenset({"-lookaside", "--lookaside", "-pagecache", "--pagecache"})
 _BASH: dict[str, _Native] = {
     **{name: _Native("read") for name in _READERS},
     "head": _Native("read", frozenset({"-n", "-c"})),

@@ -8049,8 +8049,33 @@
  },
  {
   "tool": "Bash",
-  "command": "sqlite3 --heap 1000000 64 ~/.config/google-chrome/Default/Cookies",
+  "command": "sqlite3 -heap 1000000 ~/.config/google-chrome/Default/Cookies \"select 1\"",
   "effect": "ask",
   "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=rbash git commit",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=tclsh8.6 git commit",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_PAGER=xonsh git log",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$env:GIT_EDITOR = 'wsl'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
  }
 ]

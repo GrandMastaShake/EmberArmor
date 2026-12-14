@@ -632,13 +632,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 74,
+   "cases": 77,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 6,
+   "cases": 7,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -5278,16 +5278,16 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 74,
-    "PowerShell": 6,
+    "Bash": 77,
+    "PowerShell": 7,
     "Write": 6
    },
    "flag_platforms": {
-    "posix": 73,
-    "windows": 24
+    "posix": 76,
+    "windows": 28
    },
    "flag_shells": {
-    "bash": 74,
+    "bash": 77,
     "cmd": 1,
     "powershell": 2
    },
@@ -8044,7 +8044,7 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1183,
+  "must_flag_entries": 1187,
   "must_not_flag_entries": 915,
   "rules": 53,
   "tools_unwatched": [],

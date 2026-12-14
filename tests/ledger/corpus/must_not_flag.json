@@ -4164,10 +4164,10 @@
  },
  {
   "tool": "Bash",
-  "command": "sqlite3 -heap 1000000 64 app.db \"select 1\""
+  "command": "sqlite3 -heap 1000000 app.db \"select 1\""
  },
  {
   "tool": "Bash",
-  "command": "sqlite3 -heap 1000000 64 -readonly app.db"
+  "command": "sqlite3 -pagecache 1024 8 -readonly app.db"
  }
 ]

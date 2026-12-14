@@ -513,10 +513,11 @@ _DEV_NULL = r"['\"]?(?:/dev/null|nul)['\"]?(?=[\s;&|)]|\Z)"
 #: git hands the editor a file it then runs as a script (the commit message,
 #: the rebase todo list), and pipes the pager text an attacker can plant.
 _SCRIPT_RUNNERS = (
-    r"(?i:sh|bash|zsh|dash|ksh|mksh|ash|fish|csh|tcsh|busybox|env|exec|command"
-    r"|source|\.|python[0-9.]*|pythonw|py|pypy[0-9.]*|node|nodejs|deno|bun"
-    r"|perl|ruby|php|lua|tclsh|pwsh|powershell|cmd|wscript|cscript|mshta"
-    r"|osascript|sudo|doas|nohup)(?:\.exe)?"
+    r"(?i:sh|r?bash|zsh|dash|ksh|mksh|ash|yash|fish|csh|tcsh|elvish|nu|xonsh"
+    r"|busybox|env|exec|command|source|\.|python[0-9.]*|pythonw|i?python[0-9.]*"
+    r"|py|pypy[0-9.]*|node|nodejs|deno|bun|perl[0-9.]*|ruby|php[0-9.]*|lua[0-9.]*"
+    r"|tclsh[0-9.]*|wish[0-9.]*|rscript|julia|pwsh|powershell|cmd|wsl|wscript"
+    r"|cscript|mshta|osascript|sudo|doas|nohup)(?:\.exe)?"
 )
 _PLAIN_GIT_TOOL = (
     rf"(?P<tq>['\"]?)(?!{_SCRIPT_RUNNERS}(?P=tq)(?=[\s;&|)]|\Z))"

@@ -360,6 +360,12 @@ def _cmd_log_tail(args: argparse.Namespace) -> int:
         if args.json:
             print(json.dumps(entry, ensure_ascii=True))
             continue
+        if entry.get("event") == "known-break":
+            print(
+                f"{entry.get('ts', '?')}  known-break  {entry.get('at', '?')}  "
+                f"{entry.get('note', '')}"
+            )
+            continue
         if "event" in entry:
             # A summary printed at the start of a session, not an evaluation.
             announced = ",".join(entry.get("announced", [])) or "-"
@@ -381,11 +387,27 @@ def _cmd_log_tail(args: argparse.Namespace) -> int:
 
 def _cmd_log_verify(args: argparse.Namespace) -> int:
     result = audit_log(os.environ).verify()
+    for problem in result.known:
+        print(f"known: {problem}")
     for problem in result.problems:
         print(problem)
     status = "ok" if result.ok else f"{len(result.problems)} problem(s)"
+    if result.known:
+        status += f" ({len(result.known)} known break(s))"
     print(f"{result.entries} entries checked: {status}")
     return EXIT_OK if result.ok else EXIT_ERROR
+
+
+def _cmd_log_acknowledge(args: argparse.Namespace) -> int:
+    from ember_armor.ledger.audit import AcknowledgeError
+
+    try:
+        entry = audit_log(os.environ).acknowledge(args.at, args.note)
+    except AcknowledgeError as exc:
+        print(f"ember-gate: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    print(f"acknowledged {entry['at']} (entry {entry['hash'][:12]})")
+    return EXIT_OK
 
 
 def _since(text: str) -> datetime:
@@ -767,6 +789,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_tail.set_defaults(func=_cmd_log_tail)
     p_verify = log_commands.add_parser("verify", help="recompute the hash chain")
     p_verify.set_defaults(func=_cmd_log_verify)
+    p_ack = log_commands.add_parser(
+        "acknowledge",
+        help="record a broken link as known (appends an entry; changes nothing "
+        "already in the log)",
+    )
+    p_ack.add_argument("at", help="the place verify prints, e.g. 2026-11.jsonl:357")
+    p_ack.add_argument("--note", required=True, help="why the break is understood")
+    p_ack.set_defaults(func=_cmd_log_acknowledge)
     p_stats = log_commands.add_parser("stats", help="count decisions, tools and rules")
     p_stats.add_argument("--json", action="store_true", help="print JSON")
     p_stats.add_argument(

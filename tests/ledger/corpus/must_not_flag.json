@@ -4140,5 +4140,34 @@
  {
   "tool": "Bash",
   "command": "sqlite3 app.db \"select * from x where p='/home/u/.ssh/id_rsa'\""
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=nvim git commit"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=shed git commit"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_PAGER=bat git log"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_PAGER=python-pager git log"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$env:GIT_EDITOR = 'notepad'",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "sqlite3 -heap 1000000 64 app.db \"select 1\""
+ },
+ {
+  "tool": "Bash",
+  "command": "sqlite3 -heap 1000000 64 -readonly app.db"
  }
 ]

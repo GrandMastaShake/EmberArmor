@@ -54,7 +54,8 @@ class _Native:
     copy take whole folders (``cp -r``): the destination then receives a
     tree of unknown files.  A move always may.  ``take`` keeps only that
     many operands after ``skip``: ``sqlite3 DB SQL`` opens one file, and the
-    SQL text after it is not a path.
+    SQL text after it is not a path.  ``pair_flags`` take two values where
+    ``value_flags`` take one (``sqlite3 -heap SIZE N DB``): both are skipped.
     """
 
     op: str
@@ -67,6 +68,7 @@ class _Native:
     target_flags: tuple[str, ...] = ()
     tree_flags: tuple[str, ...] = ()
     take: int | None = None
+    pair_flags: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True, eq=False, repr=False)
@@ -140,6 +142,12 @@ _SQLITE_VALUES = frozenset(
                  "lookaside", "pagecache", "heap", "maxsize", "escape")
     for flag in (f"-{name}", f"--{name}")
 )  # fmt: skip
+#: Of those, the ones that take a second value too (``-heap SIZE N``).
+_SQLITE_PAIRS = frozenset(
+    flag
+    for name in ("lookaside", "pagecache", "heap")
+    for flag in (f"-{name}", f"--{name}")
+)
 _BASH: dict[str, _Native] = {
     **{name: _Native("read") for name in _READERS},
     "head": _Native("read", frozenset({"-n", "-c"})),
@@ -162,7 +170,7 @@ _BASH: dict[str, _Native] = {
     # counts as read and the link as written (``ln -s ~/.ssh/id_rsa k``).
     "ln": _Native("read", _LN_VALUES, last=_INTO, target_flags=_TARGET),
     "install": _Native("read", _INSTALL_VALUES, last=_INTO, target_flags=_TARGET),
-    "sqlite3": _Native("read", _SQLITE_VALUES, take=1),
+    "sqlite3": _Native("read", _SQLITE_VALUES, take=1, pair_flags=_SQLITE_PAIRS),
     "tee": _Native("write"),
     "touch": _Native("write", frozenset({"-d", "-t", "-r"})),
     "truncate": _Native("write", frozenset({"-s", "-r"})),
@@ -559,7 +567,13 @@ def _named_below(command: SimpleCommand, flags: Sequence[str]) -> list[str]:
 
 def _native_paths(command: SimpleCommand, spec: _Native) -> list[tuple[str, str, bool]]:
     slash = command.shell == "cmd"
-    targets = operands(command, spec.value_flags, slash_flags=slash)[spec.skip :]
+    positions = operand_positions(command, spec.value_flags, slash_flags=slash)
+    if spec.pair_flags:
+        argv = command.argv
+        positions = [
+            i for i in positions if i < 2 or argv[i - 2] not in spec.pair_flags
+        ]
+    targets = [command.argv[i] for i in positions][spec.skip :]
     if spec.take is not None:
         targets = targets[: spec.take]
     recursive = any(has_flag(command, flag) for flag in spec.recursive)

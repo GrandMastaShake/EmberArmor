@@ -632,13 +632,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 67,
+   "cases": 74,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 4,
+   "cases": 6,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -2212,7 +2212,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 71,
+   "cases": 74,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -5278,23 +5278,23 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 67,
-    "PowerShell": 4,
+    "Bash": 74,
+    "PowerShell": 6,
     "Write": 6
    },
    "flag_platforms": {
-    "posix": 66,
-    "windows": 15
+    "posix": 73,
+    "windows": 24
    },
    "flag_shells": {
-    "bash": 67,
+    "bash": 74,
     "cmd": 1,
     "powershell": 2
    },
    "history": false,
    "id": "builtin.git.config-program",
    "kind": "rule",
-   "near_miss_cases": 154,
+   "near_miss_cases": 158,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -5504,7 +5504,7 @@
    "history": false,
    "id": "builtin.git.remote-change",
    "kind": "rule",
-   "near_miss_cases": 154,
+   "near_miss_cases": 158,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5762,7 +5762,7 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 71,
+    "Bash": 74,
     "Grep": 4,
     "PowerShell": 25,
     "Read": 13,
@@ -5772,11 +5772,11 @@
     "mcp__*__read_text_file": 1
    },
    "flag_platforms": {
-    "posix": 91,
-    "windows": 106
+    "posix": 94,
+    "windows": 109
    },
    "flag_shells": {
-    "bash": 71,
+    "bash": 74,
     "cmd": 1,
     "powershell": 25
    },
@@ -6040,7 +6040,7 @@
    "history": false,
    "id": "builtin.sql.destructive",
    "kind": "rule",
-   "near_miss_cases": 37,
+   "near_miss_cases": 39,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6092,7 +6092,7 @@
    "history": false,
    "id": "builtin.sql.file-export",
    "kind": "rule",
-   "near_miss_cases": 38,
+   "near_miss_cases": 40,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -8044,8 +8044,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1171,
-  "must_not_flag_entries": 908,
+  "must_flag_entries": 1183,
+  "must_not_flag_entries": 915,
   "rules": 53,
   "tools_unwatched": [],
   "tools_watched": [

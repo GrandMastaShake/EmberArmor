@@ -509,7 +509,20 @@ _DEV_NULL = r"['\"]?(?:/dev/null|nul)['\"]?(?=[\s;&|)]|\Z)"
 #: (``cat``, ``true``, ``:``, ``vim``), found on the PATH like any command.
 #: A path (``/tmp/x.sh``, ``C:\t\x.cmd``) or a command line asks, as its
 #: config twin (``core.editor``, ``sequence.editor``, ``core.pager``) does.
-_PLAIN_GIT_TOOL = r"(?P<tq>['\"]?)[^\s'\"/\\$`;&|()<>]+(?P=tq)(?=[\s;&|)]|\Z)"
+#: So does a bare shell, interpreter or launcher (``sh``, ``python3``, ``.``):
+#: git hands the editor a file it then runs as a script (the commit message,
+#: the rebase todo list), and pipes the pager text an attacker can plant.
+_SCRIPT_RUNNERS = (
+    r"(?i:sh|r?bash|zsh|dash|ksh|mksh|ash|yash|fish|csh|tcsh|elvish|nu|xonsh"
+    r"|busybox|env|exec|command|source|\.|python[0-9.]*|pythonw|i?python[0-9.]*"
+    r"|py|pypy[0-9.]*|node|nodejs|deno|bun|perl[0-9.]*|ruby|php[0-9.]*|lua[0-9.]*"
+    r"|tclsh[0-9.]*|wish[0-9.]*|rscript|julia|pwsh|powershell|cmd|wsl|wscript"
+    r"|cscript|mshta|osascript|sudo|doas|nohup)(?:\.exe)?"
+)
+_PLAIN_GIT_TOOL = (
+    rf"(?P<tq>['\"]?)(?!{_SCRIPT_RUNNERS}(?P=tq)(?=[\s;&|)]|\Z))"
+    r"[^\s'\"/\\$`;&|()<>]+(?P=tq)(?=[\s;&|)]|\Z)"
+)
 #: Settings passed to every git command through the environment, another
 #: config file, and the programs git runs for ssh, proxies, diffs and
 #: passwords.

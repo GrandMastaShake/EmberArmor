@@ -7978,5 +7978,104 @@
   "effect": "ask",
   "rule": "builtin.secrets.read",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=sh git commit -e -m 'echo hi'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_SEQUENCE_EDITOR=bash git rebase -i HEAD~2",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_PAGER=sh git log -1",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=python3.12 git commit",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=. git commit",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=\"sh\" git commit",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "Bash",
+  "command": "export GIT_PAGER=node",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$env:GIT_EDITOR = 'powershell.exe'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$env:GIT_PAGER = 'CMD'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "sqlite3 -lookaside 64 64 ~/.config/google-chrome/Default/Cookies \"select 1\"",
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Bash",
+  "command": "sqlite3 -pagecache 1024 8 ~/.config/google-chrome/Default/Cookies \"select 1\"",
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Bash",
+  "command": "sqlite3 -heap 1000000 ~/.config/google-chrome/Default/Cookies \"select 1\"",
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=rbash git commit",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_EDITOR=tclsh8.6 git commit",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "Bash",
+  "command": "GIT_PAGER=xonsh git log",
+  "effect": "ask",
+  "rule": "builtin.git.config-program"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$env:GIT_EDITOR = 'wsl'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
  }
 ]

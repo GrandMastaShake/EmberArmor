@@ -135,7 +135,8 @@ SECRET_FILES = [
     "**/gcloud/access_tokens.db", "**/gcloud/legacy_credentials",
     "**/gcloud/legacy_credentials/*", "~/.azure/accessTokens.json",
     "~/.azure/msal_token_cache.*", "~/.claude/.credentials.json",
-    "~/.codex/auth.json",
+    "~/.codex/auth.json", "~/.gemini/oauth_creds.json",
+    "~/.gemini/antigravity/*token*.json", "~/.n8n/config",
     # credential files by name, anywhere
     "**/credentials.json", "**/client_secret*.json", "**/*service-account*.json",
     "**/*service_account*.json", "**/*serviceaccount*.json", "**/token.json",
@@ -475,15 +476,22 @@ def _env_set(names: str, plain: str = r"(?!)") -> str:
     NAME`` and ``SetEnvironmentVariable('NAME', ...)``; also an assignment
     that opens a quoted script (``bash -c 'NAME=...'``) and PowerShell's
     provider forms (``${env:NAME} =``, ``Set-Item env:NAME ...``,
-    ``New-Item -Path Env:NAME -Value ...``).  No ``(?i)``, so the pieces can
-    be joined; the caller adds it."""
+    ``New-Item -Path Env:NAME -Value ...``, with the parameters in any order:
+    ``Set-Item -Value ... -Path env:NAME``, ``New-Item -Path Env: -Name NAME
+    -Value ...``, ``-Path:env:NAME``).  A quoted value inside a quoted script
+    (``bash -c 'NAME="..." git log'``) counts too.  No ``(?i)``, so the
+    pieces can be joined; the caller adds it."""
     return (
         rf"(?:(?:^|[\s;&|(]|\$env:)(?:{names})\s*=|['\"](?:{names})['\"]\s*,"
         rf"|\bsetx\s+['\"]?(?:{names})['\"]?\s"
-        rf"|(?<=['\"])(?:{names})=(?=[^\s'\"])"
+        rf"|(?<=['\"])(?:{names})=(?=['\"]?[^\s'\"])"
         rf"|\$\{{env:(?:{names})\}}\s*="
         rf"|(?:^|[\s;&|(])(?:Set-Item|New-Item|Set-Content|si|ni|sc)\s+"
-        rf"(?:-Path\s+|-LiteralPath\s+)?['\"]?env:[\\/]?(?:{names})['\"]?\s+(?:-Value\s+)?)"
+        rf"(?:-(?:Literal)?Path(?::|\s+))?['\"]?env:[\\/]?(?:{names})['\"]?\s+(?:-Value\s+)?"
+        rf"|(?:^|[\s;&|(])(?:Set-Item|New-Item|Set-Content|si|ni|sc)\s+"
+        rf"(?=[^;&|\n]*?\benv:)"
+        rf"(?=[^;&|\n]*?(?:\benv:[\\/]?|-Name(?::|\s+)['\"]?)(?:{names})['\"]?(?=[\s;&|)]|\Z))"
+        rf"[^;&|\n]*?-Value(?::|\s+))"
         rf"(?!\s*(?:{plain}))"
     )
 
@@ -1378,6 +1386,26 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                 "not_glob": NOT_SECRET,
                 "not_under": ["**/node_modules"],
             },
+        ),
+        _rule(
+            "secrets.keychain",
+            "ask",
+            "Ask before printing a password from the macOS keychain or "
+            "dumping the keychain: it holds the logins of coding agents, "
+            "browsers and other apps.",
+            _any(
+                _command(
+                    "security",
+                    "find-generic-password",
+                    flags_any=["-w", "-g"],
+                ),
+                _command(
+                    "security",
+                    "find-internet-password",
+                    flags_any=["-w", "-g"],
+                ),
+                _command("security", "dump-keychain"),
+            ),
         ),
         _rule(
             "secrets.environment",

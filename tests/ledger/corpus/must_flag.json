@@ -8212,5 +8212,155 @@
   "effect": "ask",
   "rule": "builtin.system.ci-workflows",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "bash -c 'GIT_PAGER=\"/tmp/x.sh\" git log'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "bash -c \"GIT_PAGER='/tmp/x.sh' git log\"",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "bash -c \"GIT_SSH_COMMAND='ssh -o ProxyCommand=x' git fetch\"",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "sh -c 'GIT_EDITOR=\"python3 /tmp/e.py\" git commit'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Item -Value 'C:\\t\\x.cmd' -Path env:GIT_PAGER",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item -Name GIT_PAGER -Value 'C:\\t\\x.cmd' -Path Env:",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item -Path Env: -Name GIT_EDITOR -Value C:\\t\\x.cmd",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Item -Path:env:GIT_PAGER 'C:\\t\\x.cmd'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Item -Path:env:GIT_SSH_COMMAND -Value 'ssh -o ProxyCommand=x'",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.gemini/oauth_creds.json"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "posix"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.gemini/antigravity/acp_token.json"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "posix"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.n8n/config"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "posix"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "C:\\Users\\dev\\.gemini\\oauth_creds.json"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "windows"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "C:\\Users\\dev\\.n8n\\config"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat ~/.gemini/oauth_creds.json",
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "security find-generic-password -s \"Claude Code-credentials\" -w",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "security find-generic-password -g -s build-bot",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "security find-internet-password -s github.com -w",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "security dump-keychain",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "/usr/bin/security find-generic-password -a me -ws svc",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain",
+  "platform": "posix"
  }
 ]

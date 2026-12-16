@@ -4296,5 +4296,58 @@
   "tool": "Bash",
   "command": "security find-certificate -a -c Apple",
   "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item -Path Env: -N GIT_PAGER -Va less",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "security export -t certs -o /tmp/c.pem"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude -p \"fix\" --permission-mode plan"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude -p \"fix\" --permission-mode acceptEdits"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -a on-request exec \"fix\""
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -s workspace-write exec \"fix\""
+ },
+ {
+  "tool": "Bash",
+  "command": "gemini --approval-mode auto_edit -p \"fix\""
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @anthropic-ai/claude-code -p hi"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude -p \"why does --yolo exist?\""
+ },
+ {
+  "tool": "Bash",
+  "command": "claude -p \"explain the -a never flag\""
+ },
+ {
+  "tool": "Bash",
+  "command": "grep -r -- --dangerously-skip-permissions docs/"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx eslint --fix -s danger-full-access"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude --help --dangerously-skip-permissions"
  }
 ]

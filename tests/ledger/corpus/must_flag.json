@@ -8362,5 +8362,122 @@
   "effect": "ask",
   "rule": "builtin.secrets.keychain",
   "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item -Path Env: -N GIT_PAGER -Va C:\\t\\x.cmd",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Item -Path env:GIT_PAGER -Val C:\\t\\x.cmd",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "security export -t identities -f pkcs12 -o /tmp/k.p12",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain"
+ },
+ {
+  "tool": "Bash",
+  "command": "security export -k login.keychain",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude --dangerously-skip-permissions -p \"fix tests\"",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude -p \"fix\" --permission-mode bypassPermissions",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude -p \"fix\" --permission-mode=bypassPermissions",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex --dangerously-bypass-approvals-and-sandbox exec \"fix\"",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex exec --yolo \"fix\"",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -a never -s danger-full-access exec \"fix\"",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex --ask-for-approval=never exec \"fix\"",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -c approval_policy=never exec \"fix\"",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "gemini --approval-mode yolo -p \"fix\"",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "cursor-agent --force -p \"fix\"",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx -y @anthropic-ai/claude-code --dangerously-skip-permissions -p hi",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "pnpm dlx @google/gemini-cli --yolo -p hi",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -a never exec fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "node /usr/lib/node_modules/@anthropic-ai/claude-code/cli.js --dangerously-skip-permissions",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Start-Process claude -ArgumentList \"--dangerously-skip-permissions\",\"-p\",\"hi\"",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended",
+  "platform": "windows"
  }
 ]

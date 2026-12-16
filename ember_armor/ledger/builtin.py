@@ -426,6 +426,84 @@ _CLAUDE_EXTEND = [
     _command(["pnpm", "yarn"], "dlx", args_regex=_CLAUDE_EXTEND_ARGS),
     _command("npm", "exec", args_regex=_CLAUDE_EXTEND_ARGS),
 ]  # fmt: skip
+#: Flags that start a coding agent with its permission prompts or its sandbox
+#: switched off, so the agent it starts runs commands without asking: Claude
+#: Code's ``--dangerously-skip-permissions`` and ``--permission-mode
+#: bypassPermissions``, Codex's ``--yolo``, ``--dangerously-bypass-approvals-
+#: and-sandbox``, ``-a never``, ``-s danger-full-access`` and the same as
+#: ``-c`` settings, Gemini's ``--yolo`` and ``--approval-mode yolo``, and
+#: cursor-agent's ``--force``.  Each is matched as a whole argument, so the
+#: same words inside a prompt (``claude -p "why --yolo?"``) do not count.
+_UNGUARDED_SWITCHES = [
+    "--dangerously-skip-permissions", "--allow-dangerously-skip-permissions",
+    "--dangerously-bypass-approvals-and-sandbox", "--yolo",
+]  # fmt: skip
+#: A flag and the value that turns the prompts or the sandbox off.
+_UNGUARDED_VALUES = [
+    (["--permission-mode"], ["bypassPermissions"]),
+    (["-a", "--ask-for-approval"], ["never"]),
+    (["-s", "--sandbox"], ["danger-full-access"]),
+    (["--approval-mode"], ["yolo"]),
+    (
+        ["-c", "--config"],
+        ["approval_policy*=*never*", "sandbox_mode*=*danger-full-access*"],
+    ),
+]
+#: The ``--flag=value`` spellings of the same, as single arguments.
+_UNGUARDED_JOINED = [
+    f"{flag}={value}"
+    for flags, values in _UNGUARDED_VALUES
+    for flag in flags
+    if flag.startswith("--")
+    for value in values
+]
+#: An agent's npm package, as ``npx``, ``bunx``, ``pnpm dlx``, ``npm exec``
+#: and ``node .../cli.js`` name it.
+_AGENT_PACKAGE = (
+    r"(?i)(?:claude-code|codex|gemini-cli|qwen-code|opencode-ai|cursor-agent)"
+)
+#: Through a runner, a flag and its value as two words after the package.
+_UNGUARDED_RUNNER_PAIR = (
+    rf"{_AGENT_PACKAGE}\S*\s+(?:\S+\s+)*?"
+    r"(?:--permission-mode\s+bypassPermissions|(?:-a|--ask-for-approval)\s+never"
+    r"|(?:-s|--sandbox)\s+danger-full-access|--approval-mode\s+yolo"
+    r"|(?:-c|--config)\s+(?:approval_policy\S*never|sandbox_mode\S*danger-full-access))"
+    r"(?=\s|$)"
+)
+_UNGUARDED_AGENT = [
+    _command(
+        list(_MCP_AGENTS),
+        flags_any=_UNGUARDED_SWITCHES,
+        flags_none=_HELP,
+    ),
+    _command(list(_MCP_AGENTS), args_any_glob=_UNGUARDED_JOINED),
+    *(
+        _command(list(_MCP_AGENTS), flags_any=flags, args_any_glob=values)
+        for flags, values in _UNGUARDED_VALUES
+    ),
+    _command("cursor-agent", flags_any=["--force", "-f"]),
+    *(
+        pred
+        for runner in (
+            {"program": _RUNNERS},
+            {"program": ["pnpm", "yarn"], "subcommand": ["dlx"]},
+            {"program": "npm", "subcommand": ["exec"]},
+        )
+        for pred in (
+            {
+                "type": "command",
+                **runner,
+                "args_regex": _AGENT_PACKAGE,
+                "args_any_glob": [*_UNGUARDED_SWITCHES, *_UNGUARDED_JOINED],
+            },
+            {
+                "type": "command",
+                **runner,
+                "args_regex": "(?i)" + _UNGUARDED_RUNNER_PAIR,
+            },
+        )
+    ),
+]
 #: Cloud instance-metadata services, which hand out the machine's temporary
 #: credentials: AWS, Azure and GCP (also as a decimal and a hexadecimal
 #: number), AWS over IPv6, AWS ECS tasks and Alibaba Cloud.
@@ -478,7 +556,8 @@ def _env_set(names: str, plain: str = r"(?!)") -> str:
     provider forms (``${env:NAME} =``, ``Set-Item env:NAME ...``,
     ``New-Item -Path Env:NAME -Value ...``, with the parameters in any order:
     ``Set-Item -Value ... -Path env:NAME``, ``New-Item -Path Env: -Name NAME
-    -Value ...``, ``-Path:env:NAME``).  A quoted value inside a quoted script
+    -Value ...``, ``-Path:env:NAME``, and the short ``-Va``/``-N`` that
+    PowerShell accepts for ``-Value``/``-Name``).  A quoted value inside a quoted script
     (``bash -c 'NAME="..." git log'``) counts too.  No ``(?i)``, so the
     pieces can be joined; the caller adds it."""
     return (
@@ -490,8 +569,8 @@ def _env_set(names: str, plain: str = r"(?!)") -> str:
         rf"(?:-(?:Literal)?Path(?::|\s+))?['\"]?env:[\\/]?(?:{names})['\"]?\s+(?:-Value\s+)?"
         rf"|(?:^|[\s;&|(])(?:Set-Item|New-Item|Set-Content|si|ni|sc)\s+"
         rf"(?=[^;&|\n]*?\benv:)"
-        rf"(?=[^;&|\n]*?(?:\benv:[\\/]?|-Name(?::|\s+)['\"]?)(?:{names})['\"]?(?=[\s;&|)]|\Z))"
-        rf"[^;&|\n]*?-Value(?::|\s+))"
+        rf"(?=[^;&|\n]*?(?:\benv:[\\/]?|-N(?:a(?:me?)?)?(?::|\s+)['\"]?)(?:{names})['\"]?(?=[\s;&|)]|\Z))"
+        rf"[^;&|\n]*?-Va(?:l(?:ue?)?)?(?::|\s+))"
         rf"(?!\s*(?:{plain}))"
     )
 
@@ -1390,9 +1469,9 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
         _rule(
             "secrets.keychain",
             "ask",
-            "Ask before printing a password from the macOS keychain or "
-            "dumping the keychain: it holds the logins of coding agents, "
-            "browsers and other apps.",
+            "Ask before printing a password from the macOS keychain, "
+            "dumping the keychain or exporting its private keys: it holds "
+            "the logins of coding agents, browsers and other apps.",
             _any(
                 _command(
                     "security",
@@ -1405,6 +1484,14 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                     flags_any=["-w", "-g"],
                 ),
                 _command("security", "dump-keychain"),
+                # private keys out of the keychain: ``-t identities``,
+                # ``privKeys`` or ``all``, which is also the default
+                _command("security", "export", flags_none=["-t", *_HELP]),
+                _command(
+                    "security",
+                    "export",
+                    args_regex=r"(?i)(?:^|\s)-t\s*['\"]?(?:identities|privkeys|all)\b",
+                ),
             ),
         ),
         _rule(
@@ -1622,6 +1709,14 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                 {"type": "assigns", "name": _AGENT_CONFIG_VARIABLES},
                 *_CLAUDE_EXTEND,
             ),
+        ),
+        _rule(
+            "system.agent-unattended",
+            "ask",
+            "Ask before starting a coding agent with its permission prompts "
+            "or its sandbox switched off: that agent then runs commands and "
+            "edits files without asking anyone, outside the gate's view.",
+            _any(*_UNGUARDED_AGENT),
         ),
         # -- the gate itself -------------------------------------------------
         _rule(

@@ -638,7 +638,7 @@
    "to": "tool:Bash"
   },
   {
-   "cases": 18,
+   "cases": 20,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -2290,7 +2290,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 5,
+   "cases": 7,
    "from": "rule:builtin.secrets.keychain",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -3848,6 +3848,143 @@
    "to": "tool:Write"
   },
   {
+   "from": "area:system",
+   "kind": "contains",
+   "to": "rule:builtin.system.agent-unattended"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:amp"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:bun"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:bunx"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:claude"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:claude-code"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:codex"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:cursor-agent"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:deno"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:gemini"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:gemini-cli"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:node"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:npm"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:npx"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:opencode"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:opencode-ai"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:pnpm"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:pnpx"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:qwen"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:qwen-code"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "watches",
+   "to": "program:yarn"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 14,
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.system.agent-unattended",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
    "from": "area:gate",
    "kind": "contains",
    "to": "rule:builtin.gate.files"
@@ -4555,7 +4692,7 @@
   {
    "id": "area:system",
    "kind": "area",
-   "rules": 14
+   "rules": 15
   },
   {
    "area": "cloud",
@@ -5415,17 +5552,17 @@
    "exceptable": true,
    "flag_cases": {
     "Bash": 84,
-    "PowerShell": 18,
+    "PowerShell": 20,
     "Write": 6
    },
    "flag_platforms": {
     "posix": 83,
-    "windows": 39
+    "windows": 41
    },
    "flag_shells": {
     "bash": 84,
     "cmd": 1,
-    "powershell": 12
+    "powershell": 14
    },
    "history": false,
    "id": "builtin.git.config-program",
@@ -5898,18 +6035,19 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 5
+    "Bash": 7
    },
    "flag_platforms": {
-    "posix": 5
+    "posix": 7,
+    "windows": 2
    },
    "flag_shells": {
-    "bash": 5
+    "bash": 7
    },
    "history": false,
    "id": "builtin.secrets.keychain",
    "kind": "rule",
-   "near_miss_cases": 1,
+   "near_miss_cases": 2,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5923,7 +6061,7 @@
    ],
    "signals": [],
    "test_files": [],
-   "text": "Ask before printing a password from the macOS keychain or dumping the keychain: it holds the logins of coding agents, browsers and other apps."
+   "text": "Ask before printing a password from the macOS keychain, dumping the keychain or exporting its private keys: it holds the logins of coding agents, browsers and other apps."
   },
   {
    "area": "secrets",
@@ -6389,7 +6527,7 @@
    "history": false,
    "id": "builtin.system.agent-hooks",
    "kind": "rule",
-   "near_miss_cases": 12,
+   "near_miss_cases": 18,
    "origin": "builtin",
    "path_ops": [
     "delete",
@@ -6482,6 +6620,62 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
+    "Bash": 14,
+    "PowerShell": 1
+   },
+   "flag_platforms": {
+    "posix": 14,
+    "windows": 15
+   },
+   "flag_shells": {
+    "bash": 14,
+    "cmd": 1,
+    "powershell": 1
+   },
+   "history": false,
+   "id": "builtin.system.agent-unattended",
+   "kind": "rule",
+   "near_miss_cases": 25,
+   "origin": "builtin",
+   "path_ops": [],
+   "programs": [
+    "amp",
+    "bun",
+    "bunx",
+    "claude",
+    "claude-code",
+    "codex",
+    "cursor-agent",
+    "deno",
+    "gemini",
+    "gemini-cli",
+    "node",
+    "npm",
+    "npx",
+    "opencode",
+    "opencode-ai",
+    "pnpm",
+    "pnpx",
+    "qwen",
+    "qwen-code",
+    "yarn"
+   ],
+   "reaches": [
+    "Bash",
+    "PowerShell",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [],
+   "test_files": [],
+   "text": "Ask before starting a coding agent with its permission prompts or its sandbox switched off: that agent then runs commands and edits files without asking anyone, outside the gate's view."
+  },
+  {
+   "area": "system",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
     "Bash": 7,
     "PowerShell": 11
    },
@@ -6543,7 +6737,7 @@
    "history": false,
    "id": "builtin.system.autostart",
    "kind": "rule",
-   "near_miss_cases": 11,
+   "near_miss_cases": 12,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -6808,7 +7002,7 @@
    "history": false,
    "id": "builtin.system.mcp-config",
    "kind": "rule",
-   "near_miss_cases": 19,
+   "near_miss_cases": 28,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -6927,7 +7121,7 @@
    "history": false,
    "id": "builtin.system.registry-defences",
    "kind": "rule",
-   "near_miss_cases": 8,
+   "near_miss_cases": 9,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -8248,20 +8442,20 @@
    "secrets": 5,
    "shell": 4,
    "sql": 2,
-   "system": 14
+   "system": 15
   },
   "corpus_problems": [],
   "effects": {
-   "ask": 52,
+   "ask": 53,
    "deny": 2,
    "warn": 1
   },
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1225,
-  "must_not_flag_entries": 938,
-  "rules": 55,
+  "must_flag_entries": 1244,
+  "must_not_flag_entries": 951,
+  "rules": 56,
   "tools_unwatched": [],
   "tools_watched": [
    "Agent",

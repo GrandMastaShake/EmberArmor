@@ -4230,5 +4230,71 @@
    "content": "x"
   },
   "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "bash -c 'GIT_PAGER=\"less\" git log'",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "bash -c \"GIT_SSH_COMMAND='ssh -i ~/.ssh/key' git fetch\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Item -Value less -Path env:GIT_PAGER",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item -Name GIT_PAGER -Value less -Path Env:",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item -Path Env: -Name MY_TOOL -Value 'C:\\t\\x.cmd'",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item -Path C:\\work\\notes -Name GIT_PAGER -Value draft",
+  "platform": "windows"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.gemini/settings.json"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.gemini/antigravity/settings.json"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.n8n/nodes/package.json"
+  },
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "security find-generic-password -s \"Claude Code-credentials\"",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "security list-keychains",
+  "platform": "posix"
+ },
+ {
+  "tool": "Bash",
+  "command": "security find-certificate -a -c Apple",
+  "platform": "posix"
  }
 ]

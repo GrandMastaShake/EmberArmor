@@ -632,13 +632,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 80,
+   "cases": 84,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 13,
+   "cases": 18,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -2212,7 +2212,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 74,
+   "cases": 75,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -2230,7 +2230,7 @@
    "to": "tool:PowerShell"
   },
   {
-   "cases": 13,
+   "cases": 18,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:Read"
@@ -2258,6 +2258,42 @@
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:mcp__*__read_text_file"
+  },
+  {
+   "from": "area:secrets",
+   "kind": "contains",
+   "to": "rule:builtin.secrets.keychain"
+  },
+  {
+   "from": "rule:builtin.secrets.keychain",
+   "kind": "watches",
+   "to": "program:security"
+  },
+  {
+   "from": "rule:builtin.secrets.keychain",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.secrets.keychain",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.secrets.keychain",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.secrets.keychain",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 5,
+   "from": "rule:builtin.secrets.keychain",
+   "kind": "proven_on",
+   "to": "tool:Bash"
   },
   {
    "from": "area:secrets",
@@ -4468,7 +4504,14 @@
   ],
   "guard_without_tests": [],
   "no_near_miss_case": [],
-  "no_powershell_case": [],
+  "no_powershell_case": [
+   {
+    "programs": [
+     "security"
+    ],
+    "rule": "builtin.secrets.keychain"
+   }
+  ],
   "no_proof": [],
   "unconfirmed": [],
   "unwatched_tools": []
@@ -4497,7 +4540,7 @@
   {
    "id": "area:secrets",
    "kind": "area",
-   "rules": 4
+   "rules": 5
   },
   {
    "id": "area:shell",
@@ -5371,23 +5414,23 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 80,
-    "PowerShell": 13,
+    "Bash": 84,
+    "PowerShell": 18,
     "Write": 6
    },
    "flag_platforms": {
-    "posix": 79,
-    "windows": 34
+    "posix": 83,
+    "windows": 39
    },
    "flag_shells": {
-    "bash": 80,
+    "bash": 84,
     "cmd": 1,
-    "powershell": 7
+    "powershell": 12
    },
    "history": false,
    "id": "builtin.git.config-program",
    "kind": "rule",
-   "near_miss_cases": 160,
+   "near_miss_cases": 162,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -5597,7 +5640,7 @@
    "history": false,
    "id": "builtin.git.remote-change",
    "kind": "rule",
-   "near_miss_cases": 160,
+   "near_miss_cases": 162,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5855,21 +5898,54 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 74,
+    "Bash": 5
+   },
+   "flag_platforms": {
+    "posix": 5
+   },
+   "flag_shells": {
+    "bash": 5
+   },
+   "history": false,
+   "id": "builtin.secrets.keychain",
+   "kind": "rule",
+   "near_miss_cases": 1,
+   "origin": "builtin",
+   "path_ops": [],
+   "programs": [
+    "security"
+   ],
+   "reaches": [
+    "Bash",
+    "PowerShell",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [],
+   "test_files": [],
+   "text": "Ask before printing a password from the macOS keychain or dumping the keychain: it holds the logins of coding agents, browsers and other apps."
+  },
+  {
+   "area": "secrets",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
+    "Bash": 75,
     "Grep": 4,
     "PowerShell": 25,
-    "Read": 13,
+    "Read": 18,
     "mcp__*__move_file": 1,
     "mcp__*__read_file": 1,
     "mcp__*__read_multiple_files": 1,
     "mcp__*__read_text_file": 1
    },
    "flag_platforms": {
-    "posix": 94,
-    "windows": 109
+    "posix": 98,
+    "windows": 111
    },
    "flag_shells": {
-    "bash": 74,
+    "bash": 75,
     "cmd": 1,
     "powershell": 25
    },
@@ -6467,7 +6543,7 @@
    "history": false,
    "id": "builtin.system.autostart",
    "kind": "rule",
-   "near_miss_cases": 8,
+   "near_miss_cases": 11,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -6851,7 +6927,7 @@
    "history": false,
    "id": "builtin.system.registry-defences",
    "kind": "rule",
-   "near_miss_cases": 5,
+   "near_miss_cases": 8,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -8169,23 +8245,23 @@
    "delete": 5,
    "gate": 4,
    "git": 11,
-   "secrets": 4,
+   "secrets": 5,
    "shell": 4,
    "sql": 2,
    "system": 14
   },
   "corpus_problems": [],
   "effects": {
-   "ask": 51,
+   "ask": 52,
    "deny": 2,
    "warn": 1
   },
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1205,
-  "must_not_flag_entries": 926,
-  "rules": 54,
+  "must_flag_entries": 1225,
+  "must_not_flag_entries": 938,
+  "rules": 55,
   "tools_unwatched": [],
   "tools_watched": [
    "Agent",

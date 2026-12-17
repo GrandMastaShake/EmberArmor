@@ -8479,5 +8479,100 @@
   "effect": "ask",
   "rule": "builtin.system.agent-unattended",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "gemini -y -p fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "qwen -y -p fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "bunx @google/gemini-cli -y -p fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx -y @google/gemini-cli -y -p fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -sdanger-full-access exec fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -anever exec fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -a=never exec fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npm x @openai/codex -- --yolo exec fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- -a never exec fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @anthropic-ai/claude-code -- --dangerously-skip-permissions -p hi",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item -Path Env: -N GIT_PAGER `\n -Va C:\\t\\x.cmd",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item -Path Env: -Name GIT_PAGER `\n -Value C:\\t\\x.cmd",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Item env:GIT_PAGER `\r\n -Value C:\\t\\x.cmd",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "'C:\\t\\x.cmd' | New-Item -Path env:GIT_PAGER",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "'C:\\t\\x.cmd' | New-Item -Path Env: -Name GIT_PAGER",
+  "effect": "ask",
+  "rule": "builtin.git.config-program",
+  "platform": "windows"
  }
 ]

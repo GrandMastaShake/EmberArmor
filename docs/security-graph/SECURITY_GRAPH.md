@@ -7,7 +7,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 - Rules: 56 (ask 53, deny 2, warn 1)
 - Areas: cloud 10, delete 5, gate 4, git 11, secrets 5, shell 4, sql 2, system 15
-- Corpus: 1244 must-flag, 951 must-not-flag entries
+- Corpus: 1259 must-flag, 966 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file +3
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -135,12 +135,12 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.git.branch-force-delete | ask | git | Bash 4, PowerShell 1 | bash 4, powershell 1 | 4 | 0 |  |
 | builtin.git.clean | ask | git | Bash 9, PowerShell 2 | bash 9, powershell 2 | 3 | 2 |  |
-| builtin.git.config-program | ask | git, path:write, text:command | Bash 84, PowerShell 20, Write 6 | bash 84, cmd 1, powershell 14 | 162 | 1 |  |
+| builtin.git.config-program | ask | git, path:write, text:command | Bash 84, PowerShell 25, Write 6 | bash 84, cmd 1, powershell 19 | 163 | 1 |  |
 | builtin.git.discard-worktree | ask | git | Bash 13, PowerShell 2 | bash 13, powershell 2 | 14 | 0 |  |
 | builtin.git.force-push | ask | git | Bash 12, PowerShell 5 | bash 13, powershell 4 | 19 | 13 |  |
 | builtin.git.force-push-lease | warn | git | Bash 2, PowerShell 1 | bash 2, powershell 1 | 19 | 1 |  |
 | builtin.git.history-prune | ask | git | Bash 3, PowerShell 2 | bash 3, powershell 2 | 5 | 0 |  |
-| builtin.git.remote-change | ask | git | Bash 27, PowerShell 5 | bash 27, powershell 5 | 162 | 0 |  |
+| builtin.git.remote-change | ask | git | Bash 27, PowerShell 5 | bash 27, powershell 5 | 163 | 0 |  |
 | builtin.git.remote-delete | ask | git | Bash 3, PowerShell 1 | bash 3, powershell 1 | 19 | 0 |  |
 | builtin.git.reset-hard | ask | git | Bash 34, PowerShell 26 | bash 35, cmd 8, powershell 25 | 3 | 3 |  |
 | builtin.git.stash-drop | ask | git | Bash 2, PowerShell 2 | bash 2, powershell 2 | 5 | 0 |  |
@@ -150,10 +150,10 @@ Fixed: no exception can drop the rule.
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
 | builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +11 | Bash 8, PowerShell 3, WebFetch 2, mcp__atlassian__confluence_upload 1, mcp__atlassian__jira_create 1, mcp__fetch__fetch 1, mcp__http__send 1, mcp__web__batch 1, mcp__web__get 1 | bash 8, powershell 3 | 31 | 0 |  |
-| builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +3 | Bash 7, PowerShell 5 | bash 7, cmd 1, powershell 5 | 30 | 0 |  |
+| builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +3 | Bash 7, PowerShell 5 | bash 7, cmd 1, powershell 5 | 31 | 0 |  |
 | builtin.secrets.keychain | ask | security | Bash 7 | bash 7 | 2 | 0 |  |
 | builtin.secrets.read | ask | path:read | Bash 75, Grep 4, PowerShell 25, Read 18, mcp__*__move_file 1, mcp__*__read_file 1, mcp__*__read_multiple_files 1, mcp__*__read_text_file 1 | bash 75, cmd 1, powershell 25 | - | 5 |  |
-| builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 67 | 0 |  |
+| builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 68 | 0 |  |
 
 ### shell
 
@@ -176,18 +176,18 @@ Fixed: no exception can drop the rule.
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
 | builtin.system.accounts | ask | add-localgroupmember, adduser, chage, chpasswd, chsh +21 | Bash 14, PowerShell 8, Write 3 | bash 14, cmd 1, powershell 7 | 10 | 0 |  |
-| builtin.system.agent-hooks | ask | bun, bunx, claude, claude-code, deno +9 | Bash 31, Edit 1, PowerShell 14, Write 13 | bash 31, cmd 4, powershell 11 | 18 | 1 |  |
+| builtin.system.agent-hooks | ask | bun, bunx, claude, claude-code, deno +9 | Bash 31, Edit 1, PowerShell 14, Write 13 | bash 31, cmd 4, powershell 11 | 19 | 1 |  |
 | builtin.system.agent-instructions | ask | path:delete, path:write | Bash 5, PowerShell 2, Write 2 | bash 5, powershell 2 | - | 0 |  |
-| builtin.system.agent-unattended | ask | amp, bun, bunx, claude, claude-code +15 | Bash 14, PowerShell 1 | bash 14, cmd 1, powershell 1 | 25 | 0 |  |
+| builtin.system.agent-unattended | ask | amp, bun, bunx, claude, claude-code +15 | Bash 24, PowerShell 1 | bash 24, cmd 1, powershell 1 | 34 | 0 |  |
 | builtin.system.antivirus-off | ask | aa-teardown, add-mppreference, csrutil, net, sc +6 | Bash 7, PowerShell 11 | bash 7, powershell 11 | 6 | 0 |  |
-| builtin.system.autostart | ask | crontab, new-item, new-itemproperty, reg, register-scheduledtask +5 | Bash 7, PowerShell 6, Write 3 | bash 7, powershell 6 | 12 | 1 |  |
+| builtin.system.autostart | ask | crontab, new-item, new-itemproperty, reg, register-scheduledtask +5 | Bash 7, PowerShell 6, Write 3 | bash 7, powershell 6 | 14 | 1 |  |
 | builtin.system.ci-workflows | ask | path:delete, path:write | Bash 3, PowerShell 2, Write 3 | bash 3, powershell 2 | - | 0 |  |
 | builtin.system.disk | ask | bcdedit, blkdiscard, clear-disk, dd, diskpart +25 | Bash 6, PowerShell 9 | bash 6, powershell 9 | 7 | 0 |  |
 | builtin.system.firewall-off | ask | ip6tables, iptables, netsh, nft, pfctl +4 | Bash 12, PowerShell 6 | bash 12, powershell 6 | 8 | 0 |  |
 | builtin.system.login-files | ask | path:delete, path:write | Bash 9, Edit 2, PowerShell 3, Write 5, mcp__*__move_file 1, mcp__*__write_file 1 | bash 9, powershell 3 | - | 1 |  |
-| builtin.system.mcp-config | ask | amp, bun, bunx, claude, claude-code +23 | Bash 32, Edit 1, PowerShell 13, Write 31 | bash 32, cmd 5, powershell 13 | 28 | 1 |  |
+| builtin.system.mcp-config | ask | amp, bun, bunx, claude, claude-code +23 | Bash 32, Edit 1, PowerShell 13, Write 31 | bash 32, cmd 5, powershell 13 | 37 | 1 |  |
 | builtin.system.python-startup | ask | path:write | Bash 3, PowerShell 1, Write 2 | bash 3, powershell 1 | - | 0 |  |
-| builtin.system.registry-defences | ask | new-item, new-itemproperty, reg, set-itemproperty | Bash 1, PowerShell 3 | bash 1, powershell 3 | 9 | 0 |  |
+| builtin.system.registry-defences | ask | new-item, new-itemproperty, reg, set-itemproperty | Bash 1, PowerShell 3 | bash 1, powershell 3 | 11 | 0 |  |
 | builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 37 | 0 |  |
 | builtin.system.trust-root-cert | ask | caddy, certutil, dotnet, import-certificate, import-pfxcertificate +7 | Bash 8, PowerShell 7 | bash 8, powershell 7 | 9 | 0 |  |
 

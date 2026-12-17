@@ -638,7 +638,7 @@
    "to": "tool:Bash"
   },
   {
-   "cases": 20,
+   "cases": 25,
    "from": "rule:builtin.git.config-program",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -3973,7 +3973,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 14,
+   "cases": 24,
    "from": "rule:builtin.system.agent-unattended",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -5552,22 +5552,22 @@
    "exceptable": true,
    "flag_cases": {
     "Bash": 84,
-    "PowerShell": 20,
+    "PowerShell": 25,
     "Write": 6
    },
    "flag_platforms": {
     "posix": 83,
-    "windows": 41
+    "windows": 46
    },
    "flag_shells": {
     "bash": 84,
     "cmd": 1,
-    "powershell": 14
+    "powershell": 19
    },
    "history": false,
    "id": "builtin.git.config-program",
    "kind": "rule",
-   "near_miss_cases": 162,
+   "near_miss_cases": 163,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -5777,7 +5777,7 @@
    "history": false,
    "id": "builtin.git.remote-change",
    "kind": "rule",
-   "near_miss_cases": 162,
+   "near_miss_cases": 163,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6005,7 +6005,7 @@
    "history": false,
    "id": "builtin.secrets.environment",
    "kind": "rule",
-   "near_miss_cases": 30,
+   "near_miss_cases": 31,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6140,7 +6140,7 @@
    "history": false,
    "id": "builtin.secrets.variable",
    "kind": "rule",
-   "near_miss_cases": 67,
+   "near_miss_cases": 68,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6527,7 +6527,7 @@
    "history": false,
    "id": "builtin.system.agent-hooks",
    "kind": "rule",
-   "near_miss_cases": 18,
+   "near_miss_cases": 19,
    "origin": "builtin",
    "path_ops": [
     "delete",
@@ -6620,22 +6620,22 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 14,
+    "Bash": 24,
     "PowerShell": 1
    },
    "flag_platforms": {
-    "posix": 14,
-    "windows": 15
+    "posix": 24,
+    "windows": 25
    },
    "flag_shells": {
-    "bash": 14,
+    "bash": 24,
     "cmd": 1,
     "powershell": 1
    },
    "history": false,
    "id": "builtin.system.agent-unattended",
    "kind": "rule",
-   "near_miss_cases": 25,
+   "near_miss_cases": 34,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6737,7 +6737,7 @@
    "history": false,
    "id": "builtin.system.autostart",
    "kind": "rule",
-   "near_miss_cases": 12,
+   "near_miss_cases": 14,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -7002,7 +7002,7 @@
    "history": false,
    "id": "builtin.system.mcp-config",
    "kind": "rule",
-   "near_miss_cases": 28,
+   "near_miss_cases": 37,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -7121,7 +7121,7 @@
    "history": false,
    "id": "builtin.system.registry-defences",
    "kind": "rule",
-   "near_miss_cases": 9,
+   "near_miss_cases": 11,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -8453,8 +8453,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1244,
-  "must_not_flag_entries": 951,
+  "must_flag_entries": 1259,
+  "must_not_flag_entries": 966,
   "rules": 56,
   "tools_unwatched": [],
   "tools_watched": [

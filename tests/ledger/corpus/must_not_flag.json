@@ -4349,5 +4349,69 @@
  {
   "tool": "Bash",
   "command": "claude --help --dangerously-skip-permissions"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx -y @google/gemini-cli -p hi"
+ },
+ {
+  "tool": "Bash",
+  "command": "gemini -y --help"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -a never --help"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -anever --help"
+ },
+ {
+  "tool": "Bash",
+  "command": "gemini --approval-mode yolo --help"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex --yolo --help"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -aon-request exec fix"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -sworkspace-write exec fix"
+ },
+ {
+  "tool": "Bash",
+  "command": "claude -y -p hi"
+ },
+ {
+  "tool": "Bash",
+  "command": "apt-get install -y gemini"
+ },
+ {
+  "tool": "Bash",
+  "command": "git log -- --yolo"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Set-Item env:GIT_PAGER `\n -Value less",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-Item -Path Env: -Name GIT_PAGER `\n -Value less",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Get-Item env:GIT_PAGER | Format-List",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "'hello' | New-Item -Path env:MY_VAR",
+  "platform": "windows"
  }
 ]

@@ -449,45 +449,76 @@ _UNGUARDED_VALUES = [
         ["approval_policy*=*never*", "sandbox_mode*=*danger-full-access*"],
     ),
 ]
-#: The ``--flag=value`` spellings of the same, as single arguments.
+#: The ``--flag=value`` spellings of the same, as single arguments, and the
+#: short flags with the value attached (``-anever``, ``-a=never``,
+#: ``-sdanger-full-access``), which Codex's parser accepts too.
 _UNGUARDED_JOINED = [
-    f"{flag}={value}"
-    for flags, values in _UNGUARDED_VALUES
-    for flag in flags
-    if flag.startswith("--")
-    for value in values
+    *(
+        f"{flag}={value}"
+        for flags, values in _UNGUARDED_VALUES
+        for flag in flags
+        if flag.startswith("--")
+        for value in values
+    ),
+    *(
+        f"{flag}{sep}{value}"
+        for flags, values in _UNGUARDED_VALUES
+        for flag in flags
+        if len(flag) == 2
+        for sep in ("", "=")
+        for value in values
+    ),
 ]
+#: Gemini CLI and Qwen Code also take ``-y`` for ``--yolo``.  Only for them:
+#: ``-y`` means other things to other programs.
+_YOLO_SHORT_AGENTS = ["gemini", "qwen", "gemini-cli", "qwen-code"]
+#: Through a runner, ``-y`` after the package, so the runner's own ``-y``
+#: (``npx -y``: install without asking) does not count.
+_YOLO_SHORT_RUNNER = r"(?i)(?:gemini-cli|qwen-code)\S*\s+(?:\S+\s+)*?-y(?=\s|$)"
 #: An agent's npm package, as ``npx``, ``bunx``, ``pnpm dlx``, ``npm exec``
 #: and ``node .../cli.js`` name it.
 _AGENT_PACKAGE = (
     r"(?i)(?:claude-code|codex|gemini-cli|qwen-code|opencode-ai|cursor-agent)"
 )
-#: Through a runner, a flag and its value as two words after the package.
-_UNGUARDED_RUNNER_PAIR = (
-    rf"{_AGENT_PACKAGE}\S*\s+(?:\S+\s+)*?"
-    r"(?:--permission-mode\s+bypassPermissions|(?:-a|--ask-for-approval)\s+never"
-    r"|(?:-s|--sandbox)\s+danger-full-access|--approval-mode\s+yolo"
-    r"|(?:-c|--config)\s+(?:approval_policy\S*never|sandbox_mode\S*danger-full-access))"
+#: Any of the switches as one word or as a flag and its value, read from the
+#: joined words.
+_UNGUARDED_SWITCH_RE = (
+    r"(?:--permission-mode(?:\s+|=)bypassPermissions"
+    r"|(?:-a|--ask-for-approval)(?:\s+|=)never|-anever"
+    r"|(?:-s|--sandbox)(?:\s+|=)danger-full-access|-sdanger-full-access"
+    r"|--approval-mode(?:\s+|=)yolo"
+    r"|(?:-c|--config)(?:\s+|=)?(?:approval_policy\S*never|sandbox_mode\S*danger-full-access)"
+    r"|--dangerously-skip-permissions|--allow-dangerously-skip-permissions"
+    r"|--dangerously-bypass-approvals-and-sandbox|--yolo)"
     r"(?=\s|$)"
 )
+#: Through a runner, any of the switches after the package.
+_UNGUARDED_RUNNER_PAIR = rf"{_AGENT_PACKAGE}\S*\s+(?:\S+\s+)*?{_UNGUARDED_SWITCH_RE}"
+#: A switch behind ``--``.  ``npx pkg -- --yolo`` and ``npm exec pkg --
+#: --yolo`` hand it to the agent, but the per-argument checks stop at ``--``.
+_UNGUARDED_AFTER_DASHES = rf"(?i)(?:^|\s)--\s+(?:\S+\s+)*?{_UNGUARDED_SWITCH_RE}"
 _UNGUARDED_AGENT = [
     _command(
         list(_MCP_AGENTS),
         flags_any=_UNGUARDED_SWITCHES,
         flags_none=_HELP,
     ),
-    _command(list(_MCP_AGENTS), args_any_glob=_UNGUARDED_JOINED),
+    _command(list(_MCP_AGENTS), args_any_glob=_UNGUARDED_JOINED, flags_none=_HELP),
     *(
-        _command(list(_MCP_AGENTS), flags_any=flags, args_any_glob=values)
+        _command(
+            list(_MCP_AGENTS), flags_any=flags, args_any_glob=values, flags_none=_HELP
+        )
         for flags, values in _UNGUARDED_VALUES
     ),
+    _command(_YOLO_SHORT_AGENTS, flags_any=["-y"], flags_none=_HELP),
+    _command(list(_MCP_AGENTS), args_regex=_UNGUARDED_AFTER_DASHES),
     _command("cursor-agent", flags_any=["--force", "-f"]),
     *(
         pred
         for runner in (
             {"program": _RUNNERS},
             {"program": ["pnpm", "yarn"], "subcommand": ["dlx"]},
-            {"program": "npm", "subcommand": ["exec"]},
+            {"program": "npm", "subcommand": ["exec", "x"]},
         )
         for pred in (
             {
@@ -495,11 +526,19 @@ _UNGUARDED_AGENT = [
                 **runner,
                 "args_regex": _AGENT_PACKAGE,
                 "args_any_glob": [*_UNGUARDED_SWITCHES, *_UNGUARDED_JOINED],
+                "flags_none": _HELP,
             },
             {
                 "type": "command",
                 **runner,
                 "args_regex": "(?i)" + _UNGUARDED_RUNNER_PAIR,
+                "flags_none": _HELP,
+            },
+            {
+                "type": "command",
+                **runner,
+                "args_regex": _YOLO_SHORT_RUNNER,
+                "flags_none": _HELP,
             },
         )
     ),
@@ -557,21 +596,35 @@ def _env_set(names: str, plain: str = r"(?!)") -> str:
     ``New-Item -Path Env:NAME -Value ...``, with the parameters in any order:
     ``Set-Item -Value ... -Path env:NAME``, ``New-Item -Path Env: -Name NAME
     -Value ...``, ``-Path:env:NAME``, and the short ``-Va``/``-N`` that
-    PowerShell accepts for ``-Value``/``-Name``).  A quoted value inside a quoted script
-    (``bash -c 'NAME="..." git log'``) counts too.  No ``(?i)``, so the
-    pieces can be joined; the caller adds it."""
+    PowerShell accepts for ``-Value``/``-Name``).  A backtick at the end of a
+    line continues a PowerShell command, so the parameters may stand on
+    several lines.  A quoted value inside a quoted script (``bash -c
+    'NAME="..." git log'``) counts too.  So does a value piped into
+    ``New-Item``/``Set-Item`` with no ``-Value`` (``'x' | New-Item -Path
+    env:NAME``); that form asks whatever the value, since the value stands
+    before the pipe.  No ``(?i)``, so the pieces can be joined; the caller
+    adds it."""
+    gap = r"(?:\s|`(?=\r?\n))+(?!`\r?\n)"
+    line = r"(?:`\r?\n|[^;&|\n])*?"
+    cmdlets = r"(?:Set-Item|New-Item|Set-Content|si|ni|sc)"
+    names_at = (
+        rf"(?=(?:{line})(?:\benv:[\\/]?|-N(?:a(?:me?)?)?(?::|{gap})['\"]?)"
+        rf"(?:{names})['\"]?(?=[\s;&|)`]|\Z))"
+    )
     return (
-        rf"(?:(?:^|[\s;&|(]|\$env:)(?:{names})\s*=|['\"](?:{names})['\"]\s*,"
+        rf"(?:(?:(?:^|[\s;&|(]|\$env:)(?:{names})\s*=|['\"](?:{names})['\"]\s*,"
         rf"|\bsetx\s+['\"]?(?:{names})['\"]?\s"
         rf"|(?<=['\"])(?:{names})=(?=['\"]?[^\s'\"])"
         rf"|\$\{{env:(?:{names})\}}\s*="
-        rf"|(?:^|[\s;&|(])(?:Set-Item|New-Item|Set-Content|si|ni|sc)\s+"
-        rf"(?:-(?:Literal)?Path(?::|\s+))?['\"]?env:[\\/]?(?:{names})['\"]?\s+(?:-Value\s+)?"
-        rf"|(?:^|[\s;&|(])(?:Set-Item|New-Item|Set-Content|si|ni|sc)\s+"
-        rf"(?=[^;&|\n]*?\benv:)"
-        rf"(?=[^;&|\n]*?(?:\benv:[\\/]?|-N(?:a(?:me?)?)?(?::|\s+)['\"]?)(?:{names})['\"]?(?=[\s;&|)]|\Z))"
-        rf"[^;&|\n]*?-Va(?:l(?:ue?)?)?(?::|\s+))"
+        rf"|(?:^|[\s;&|(]){cmdlets}{gap}"
+        rf"(?:-(?:Literal)?Path(?::|{gap}))?['\"]?env:[\\/]?(?:{names})['\"]?{gap}"
+        rf"(?:-Value{gap})?"
+        rf"|(?:^|[\s;&|(]){cmdlets}{gap}"
+        rf"(?={line}\benv:){names_at}"
+        rf"{line}-Va(?:l(?:ue?)?)?(?::|{gap}))"
         rf"(?!\s*(?:{plain}))"
+        rf"|\|\s*{cmdlets}{gap}(?={line}\benv:){names_at}"
+        rf"(?!{line}-Va))"
     )
 
 

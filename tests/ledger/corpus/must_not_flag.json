@@ -4413,5 +4413,49 @@
   "tool": "PowerShell",
   "command": "'hello' | New-Item -Path env:MY_VAR",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex exec -- \"explain --yolo and -a never\""
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- \"why does -a never exist\""
+ },
+ {
+  "tool": "Bash",
+  "command": "codex exec -- \"--yolo please\""
+ },
+ {
+  "tool": "Bash",
+  "command": "gemini -p fix -- \"use -y here\""
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- -a on-request \"never mind\""
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- -c model=o3 \"approval_policy never\""
+ },
+ {
+  "tool": "Bash",
+  "command": "gemini --help -y"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo 'list-keychains' | security -i"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo 'export -t certs -o /tmp/c.pem' | security -i"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo 'find-generic-password -s claude' | security -i"
+ },
+ {
+  "tool": "Bash",
+  "command": "security -i <<'EOF'\nlist-keychains\nEOF"
  }
 ]

@@ -482,6 +482,10 @@ _UNGUARDED_JOINED = [
 #: Gemini CLI and Qwen Code also take ``-y`` for ``--yolo``.  Only for them:
 #: ``-y`` means other things to other programs.
 _YOLO_SHORT_AGENTS = ["gemini", "qwen", "gemini-cli", "qwen-code"]
+#: ``-y`` as one argument, alone or clustered with up to two other short flags.
+_YOLO_CLUSTERS = ["-y", "-y?", "-?y", "-y??", "-?y?", "-??y"]
+#: cursor-agent's force switch as one argument, alone, ``=true`` or clustered.
+_FORCE_ARGS = ["--force", "--force=true", "--force=1", "-f", "-f?", "-?f"]
 #: Through a runner, ``-y`` after the package, so the runner's own ``-y``
 #: (``npx -y``: install without asking) does not count.
 _YOLO_SHORT_RUNNER = r"(?i)(?:gemini-cli|qwen-code)\S*\s+(?:\S+\s+)*?-y(?=\s|$)"
@@ -517,6 +521,20 @@ _UNGUARDED_PAIR_START = {
     "--approval-mode": "yolo",
     "-c": "(?:approval_policy|sandbox_mode)",
 }
+
+
+#: The switches and values as globs in any letter case, and each value also
+#: with one space before or after it: the regex this replaced (before PR 90)
+#: read them that way, so the whole-argument checks keep that reach.
+def _any_case(globs: Sequence[str]) -> list[str]:
+    return [_either_case(glob) for glob in globs]
+
+
+def _padded(values: Sequence[str]) -> list[str]:
+    forms = [(v, f" {v}", f"{v} ", f" {v} ") for v in values]
+    return _any_case([form for group in forms for form in group])
+
+
 _UNGUARDED_AFTER_DASHES = [
     {
         "type": "all",
@@ -530,8 +548,8 @@ _UNGUARDED_AFTER_DASHES = [
                     + _UNGUARDED_PAIR_START[flags[0]]
                 ),
             ),
-            _command(list(_MCP_AGENTS), args_any_glob=flags),
-            _command(list(_MCP_AGENTS), args_any_glob=values),
+            _command(list(_MCP_AGENTS), args_any_glob=_any_case(flags)),
+            _command(list(_MCP_AGENTS), args_any_glob=_padded(values)),
         ],
     }
     for flags, values in _UNGUARDED_VALUES
@@ -545,20 +563,26 @@ _UNGUARDED_AGENT = [
     # whole arguments anywhere, so also behind ``--`` (``npx pkg -- --yolo``)
     _command(
         list(_MCP_AGENTS),
-        args_any_glob=[*_UNGUARDED_SWITCHES, *_UNGUARDED_JOINED],
+        args_any_glob=_any_case([*_UNGUARDED_SWITCHES, *_UNGUARDED_JOINED]),
         flags_none=_HELP,
     ),
     *(
         _command(
-            list(_MCP_AGENTS), flags_any=flags, args_any_glob=values, flags_none=_HELP
+            list(_MCP_AGENTS),
+            flags_any=flags,
+            args_any_glob=_padded(values),
+            flags_none=_HELP,
         )
         for flags, values in _UNGUARDED_VALUES
     ),
     _command(_YOLO_SHORT_AGENTS, flags_any=["-y"], flags_none=_HELP),
-    # ``-y`` as a whole argument behind ``--`` (``pnpm dlx gemini-cli -- -y``)
-    _command(_YOLO_SHORT_AGENTS, args_any_glob=["-y"], flags_none=_HELP),
+    # ``-y`` as a whole argument behind ``--`` (``pnpm dlx gemini-cli -- -y``),
+    # alone or in a cluster of up to three short flags (``-- -yp``)
+    _command(_YOLO_SHORT_AGENTS, args_any_glob=_YOLO_CLUSTERS, flags_none=_HELP),
     *_UNGUARDED_AFTER_DASHES,
     _command("cursor-agent", flags_any=["--force", "-f"]),
+    # the same behind ``--`` (``npx cursor-agent -- --force``)
+    _command("cursor-agent", args_any_glob=_FORCE_ARGS, flags_none=_HELP),
     *(
         pred
         for runner in (
@@ -571,7 +595,7 @@ _UNGUARDED_AGENT = [
                 "type": "command",
                 **runner,
                 "args_regex": _AGENT_PACKAGE,
-                "args_any_glob": [*_UNGUARDED_SWITCHES, *_UNGUARDED_JOINED],
+                "args_any_glob": _any_case([*_UNGUARDED_SWITCHES, *_UNGUARDED_JOINED]),
                 "flags_none": _HELP,
             },
             {

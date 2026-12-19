@@ -8,6 +8,7 @@ functions below only shorten the dictionaries.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from functools import lru_cache
 
@@ -171,6 +172,15 @@ DESTRUCTIVE_SQL = (
     r"(?![^;\"']*\bwhere\b))"
 )
 _HELP = ["--help", "-h"]
+#: The keychain commands that print a password, dump the keychain or export
+#: private keys, as ``security -i`` reads them from standard input.  An
+#: ``export`` with no ``-t``, or with ``-t identities``, ``privKeys`` or
+#: ``all``, exports private keys; ``-t certs`` and the like do not.
+_KEYCHAIN_STDIN = (
+    r"(?i)(?:^|[^\w-])(?:dump-keychain\b"
+    r"|find-(?:generic|internet)-password\b[^\n;|&]*?\s-[a-z]*[wg]"
+    r"|export\b(?![^\n;|&]*?\s-t\s*['\"]?(?!identities|privkeys|all)\w))"
+)
 _TRUE = ["$true", "true", "1", "*:$true", "*:true", "*:1"]
 _FALSE = ["$false", "false", "0", "*:$false", "*:false", "*:0"]
 #: ``-WhatIf`` as written when it is switched on (not ``-WhatIf:$false``).
@@ -494,16 +504,50 @@ _UNGUARDED_SWITCH_RE = (
 )
 #: Through a runner, any of the switches after the package.
 _UNGUARDED_RUNNER_PAIR = rf"{_AGENT_PACKAGE}\S*\s+(?:\S+\s+)*?{_UNGUARDED_SWITCH_RE}"
-#: A switch behind ``--``.  ``npx pkg -- --yolo`` and ``npm exec pkg --
-#: --yolo`` hand it to the agent, but the per-argument checks stop at ``--``.
-_UNGUARDED_AFTER_DASHES = rf"(?i)(?:^|\s)--\s+(?:\S+\s+)*?{_UNGUARDED_SWITCH_RE}"
+#: A flag and its value behind ``--``.  ``npx pkg -- -a never`` and ``npm
+#: exec pkg -- -a never`` hand them to the agent, but the per-flag checks stop
+#: at ``--``.  The joined words must show the flag after ``--`` with the value
+#: right after it, and the flag and the value must each be a whole argument,
+#: so the same words inside a quoted prompt (``codex exec -- "explain -a
+#: never"``) do not count.
+_UNGUARDED_PAIR_START = {
+    "--permission-mode": "bypassPermissions",
+    "-a": "never",
+    "-s": "danger-full-access",
+    "--approval-mode": "yolo",
+    "-c": "(?:approval_policy|sandbox_mode)",
+}
+_UNGUARDED_AFTER_DASHES = [
+    {
+        "type": "all",
+        "of": [
+            _command(
+                list(_MCP_AGENTS),
+                args_regex=(
+                    r"(?i)(?:^|\s)--\s+(?:\S+\s+)*?(?:"
+                    + "|".join(re.escape(flag) for flag in flags)
+                    + r")\s+['\"]?"
+                    + _UNGUARDED_PAIR_START[flags[0]]
+                ),
+            ),
+            _command(list(_MCP_AGENTS), args_any_glob=flags),
+            _command(list(_MCP_AGENTS), args_any_glob=values),
+        ],
+    }
+    for flags, values in _UNGUARDED_VALUES
+]
 _UNGUARDED_AGENT = [
     _command(
         list(_MCP_AGENTS),
         flags_any=_UNGUARDED_SWITCHES,
         flags_none=_HELP,
     ),
-    _command(list(_MCP_AGENTS), args_any_glob=_UNGUARDED_JOINED, flags_none=_HELP),
+    # whole arguments anywhere, so also behind ``--`` (``npx pkg -- --yolo``)
+    _command(
+        list(_MCP_AGENTS),
+        args_any_glob=[*_UNGUARDED_SWITCHES, *_UNGUARDED_JOINED],
+        flags_none=_HELP,
+    ),
     *(
         _command(
             list(_MCP_AGENTS), flags_any=flags, args_any_glob=values, flags_none=_HELP
@@ -511,7 +555,9 @@ _UNGUARDED_AGENT = [
         for flags, values in _UNGUARDED_VALUES
     ),
     _command(_YOLO_SHORT_AGENTS, flags_any=["-y"], flags_none=_HELP),
-    _command(list(_MCP_AGENTS), args_regex=_UNGUARDED_AFTER_DASHES),
+    # ``-y`` as a whole argument behind ``--`` (``pnpm dlx gemini-cli -- -y``)
+    _command(_YOLO_SHORT_AGENTS, args_any_glob=["-y"], flags_none=_HELP),
+    *_UNGUARDED_AFTER_DASHES,
     _command("cursor-agent", flags_any=["--force", "-f"]),
     *(
         pred
@@ -1545,6 +1591,9 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                     "export",
                     args_regex=r"(?i)(?:^|\s)-t\s*['\"]?(?:identities|privkeys|all)\b",
                 ),
+                # ``security -i`` reads its commands from standard input:
+                # ``echo 'dump-keychain' | security -i`` or a here-document
+                _command("security", flags_any=["-i"], args_regex=_KEYCHAIN_STDIN),
             ),
         ),
         _rule(

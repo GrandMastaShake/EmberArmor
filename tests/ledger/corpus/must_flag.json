@@ -2396,14 +2396,14 @@
  },
  {
   "tool": "PowerShell",
-  "command": "Remove-Item C:\\Users\\sam –Recurse –Force",
+  "command": "Remove-Item C:\\Users\\sam \u2013Recurse \u2013Force",
   "effect": "deny",
   "rule": "builtin.delete.protected",
   "platform": "windows"
  },
  {
   "tool": "PowerShell",
-  "command": "powershell –Command 'Remove-Item src -Recurse'",
+  "command": "powershell \u2013Command 'Remove-Item src -Recurse'",
   "effect": "ask",
   "rule": "builtin.delete.recursive"
  },
@@ -8574,5 +8574,84 @@
   "effect": "ask",
   "rule": "builtin.git.config-program",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "pnpm dlx @google/gemini-cli@latest -- -y -p fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @google/gemini-cli -- -y",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "bunx @qwen-code/qwen-code -- -y -p fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- -c 'approval_policy = \"never\"' exec fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- --config 'sandbox_mode=\"danger-full-access\"'",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex exec fix -- -s danger-full-access",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "npx @openai/codex -- -a never exec fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo 'dump-keychain' | security -i",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo 'export -t identities -f pkcs12 -o /tmp/k.p12' | security -i",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo 'export -o /tmp/all.pem' | security -i",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain"
+ },
+ {
+  "tool": "Bash",
+  "command": "printf 'find-generic-password -s claude -w\\n' | security -i",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain"
+ },
+ {
+  "tool": "Bash",
+  "command": "security -qi <<< 'dump-keychain -d'",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain"
+ },
+ {
+  "tool": "Bash",
+  "command": "security -i <<'EOF'\nlist-keychains\ndump-keychain\nEOF",
+  "effect": "ask",
+  "rule": "builtin.secrets.keychain"
  }
 ]

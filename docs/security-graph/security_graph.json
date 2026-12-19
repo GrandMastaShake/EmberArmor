@@ -2290,7 +2290,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 7,
+   "cases": 13,
    "from": "rule:builtin.secrets.keychain",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -3973,13 +3973,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 24,
+   "cases": 30,
    "from": "rule:builtin.system.agent-unattended",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 1,
+   "cases": 2,
    "from": "rule:builtin.system.agent-unattended",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -6035,19 +6035,19 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 7
+    "Bash": 13
    },
    "flag_platforms": {
-    "posix": 7,
-    "windows": 2
+    "posix": 13,
+    "windows": 8
    },
    "flag_shells": {
-    "bash": 7
+    "bash": 13
    },
    "history": false,
    "id": "builtin.secrets.keychain",
    "kind": "rule",
-   "near_miss_cases": 2,
+   "near_miss_cases": 8,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6140,7 +6140,7 @@
    "history": false,
    "id": "builtin.secrets.variable",
    "kind": "rule",
-   "near_miss_cases": 68,
+   "near_miss_cases": 71,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6620,22 +6620,22 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 24,
-    "PowerShell": 1
+    "Bash": 30,
+    "PowerShell": 2
    },
    "flag_platforms": {
-    "posix": 24,
-    "windows": 25
+    "posix": 30,
+    "windows": 32
    },
    "flag_shells": {
-    "bash": 24,
+    "bash": 30,
     "cmd": 1,
-    "powershell": 1
+    "powershell": 2
    },
    "history": false,
    "id": "builtin.system.agent-unattended",
    "kind": "rule",
-   "near_miss_cases": 34,
+   "near_miss_cases": 41,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -7002,7 +7002,7 @@
    "history": false,
    "id": "builtin.system.mcp-config",
    "kind": "rule",
-   "near_miss_cases": 37,
+   "near_miss_cases": 44,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -8453,8 +8453,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1259,
-  "must_not_flag_entries": 966,
+  "must_flag_entries": 1272,
+  "must_not_flag_entries": 977,
   "rules": 56,
   "tools_unwatched": [],
   "tools_watched": [

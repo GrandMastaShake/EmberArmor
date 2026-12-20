@@ -7,7 +7,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 - Rules: 56 (ask 53, deny 2, warn 1)
 - Areas: cloud 10, delete 5, gate 4, git 11, secrets 5, shell 4, sql 2, system 15
-- Corpus: 1272 must-flag, 977 must-not-flag entries
+- Corpus: 1286 must-flag, 983 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file +3
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -178,14 +178,14 @@ Fixed: no exception can drop the rule.
 | builtin.system.accounts | ask | add-localgroupmember, adduser, chage, chpasswd, chsh +21 | Bash 14, PowerShell 8, Write 3 | bash 14, cmd 1, powershell 7 | 10 | 0 |  |
 | builtin.system.agent-hooks | ask | bun, bunx, claude, claude-code, deno +9 | Bash 31, Edit 1, PowerShell 14, Write 13 | bash 31, cmd 4, powershell 11 | 19 | 1 |  |
 | builtin.system.agent-instructions | ask | path:delete, path:write | Bash 5, PowerShell 2, Write 2 | bash 5, powershell 2 | - | 0 |  |
-| builtin.system.agent-unattended | ask | amp, bun, bunx, claude, claude-code +15 | Bash 30, PowerShell 2 | bash 30, cmd 1, powershell 2 | 41 | 0 |  |
+| builtin.system.agent-unattended | ask | amp, bun, bunx, claude, claude-code +15 | Bash 43, PowerShell 3 | bash 43, cmd 1, powershell 3 | 47 | 0 |  |
 | builtin.system.antivirus-off | ask | aa-teardown, add-mppreference, csrutil, net, sc +6 | Bash 7, PowerShell 11 | bash 7, powershell 11 | 6 | 0 |  |
 | builtin.system.autostart | ask | crontab, new-item, new-itemproperty, reg, register-scheduledtask +5 | Bash 7, PowerShell 6, Write 3 | bash 7, powershell 6 | 14 | 1 |  |
 | builtin.system.ci-workflows | ask | path:delete, path:write | Bash 3, PowerShell 2, Write 3 | bash 3, powershell 2 | - | 0 |  |
 | builtin.system.disk | ask | bcdedit, blkdiscard, clear-disk, dd, diskpart +25 | Bash 6, PowerShell 9 | bash 6, powershell 9 | 7 | 0 |  |
 | builtin.system.firewall-off | ask | ip6tables, iptables, netsh, nft, pfctl +4 | Bash 12, PowerShell 6 | bash 12, powershell 6 | 8 | 0 |  |
 | builtin.system.login-files | ask | path:delete, path:write | Bash 9, Edit 2, PowerShell 3, Write 5, mcp__*__move_file 1, mcp__*__write_file 1 | bash 9, powershell 3 | - | 1 |  |
-| builtin.system.mcp-config | ask | amp, bun, bunx, claude, claude-code +23 | Bash 32, Edit 1, PowerShell 13, Write 31 | bash 32, cmd 5, powershell 13 | 44 | 1 |  |
+| builtin.system.mcp-config | ask | amp, bun, bunx, claude, claude-code +23 | Bash 32, Edit 1, PowerShell 13, Write 31 | bash 32, cmd 5, powershell 13 | 50 | 1 |  |
 | builtin.system.python-startup | ask | path:write | Bash 3, PowerShell 1, Write 2 | bash 3, powershell 1 | - | 0 |  |
 | builtin.system.registry-defences | ask | new-item, new-itemproperty, reg, set-itemproperty | Bash 1, PowerShell 3 | bash 1, powershell 3 | 11 | 0 |  |
 | builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 37 | 0 |  |

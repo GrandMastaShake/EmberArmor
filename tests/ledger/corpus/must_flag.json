@@ -8653,5 +8653,90 @@
   "command": "security -i <<'EOF'\nlist-keychains\ndump-keychain\nEOF",
   "effect": "ask",
   "rule": "builtin.secrets.keychain"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- -a NEVER exec fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- --ask-for-approval Never",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- -s DANGER-FULL-ACCESS",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @anthropic-ai/claude-code -- --permission-mode bypasspermissions",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- -a=NEVER",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- --YOLO",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- -a 'never '",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -a NEVER exec fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex --ask-for-approval=Never exec fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @google/gemini-cli -- -yp fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @qwen-code/qwen-code -- -dyp fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx cursor-agent -- --force",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx cursor-agent -- -fp fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "npx cursor-agent -- --force",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended",
+  "platform": "windows"
  }
 ]

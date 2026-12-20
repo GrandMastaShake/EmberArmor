@@ -4457,5 +4457,29 @@
  {
   "tool": "Bash",
   "command": "security -i <<'EOF'\nlist-keychains\nEOF"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- \"why does -a NEVER exist\""
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @openai/codex -- -a on-request \"NEVER mind\""
+ },
+ {
+  "tool": "Bash",
+  "command": "npx @google/gemini-cli -- -p fix"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx cursor-agent -- --force=false"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx cursor-agent -- -p fix"
+ },
+ {
+  "tool": "Bash",
+  "command": "codex -a NEVER --help"
  }
 ]

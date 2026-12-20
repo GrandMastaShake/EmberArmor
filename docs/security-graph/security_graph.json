@@ -3973,13 +3973,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 30,
+   "cases": 43,
    "from": "rule:builtin.system.agent-unattended",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 2,
+   "cases": 3,
    "from": "rule:builtin.system.agent-unattended",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -6620,22 +6620,22 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 30,
-    "PowerShell": 2
+    "Bash": 43,
+    "PowerShell": 3
    },
    "flag_platforms": {
-    "posix": 30,
-    "windows": 32
+    "posix": 43,
+    "windows": 46
    },
    "flag_shells": {
-    "bash": 30,
+    "bash": 43,
     "cmd": 1,
-    "powershell": 2
+    "powershell": 3
    },
    "history": false,
    "id": "builtin.system.agent-unattended",
    "kind": "rule",
-   "near_miss_cases": 41,
+   "near_miss_cases": 47,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -7002,7 +7002,7 @@
    "history": false,
    "id": "builtin.system.mcp-config",
    "kind": "rule",
-   "near_miss_cases": 44,
+   "near_miss_cases": 50,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -8453,8 +8453,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1272,
-  "must_not_flag_entries": 977,
+  "must_flag_entries": 1286,
+  "must_not_flag_entries": 983,
   "rules": 56,
   "tools_unwatched": [],
   "tools_watched": [

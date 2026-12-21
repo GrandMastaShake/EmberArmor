@@ -45,8 +45,13 @@ def has_flag(command: SimpleCommand, flag: str) -> bool:
     if is_cmdlet(command):
         wanted = flag.lower()
         names = (arg.partition(":")[0].lower() for arg in args)
+        # ``--`` ends PowerShell's parameters; it is not a shortened name of
+        # every ``--x`` flag (``gemini-cli -y -- fix`` has no ``--help``).
         return any(
-            len(name) > 1 and name[0] == "-" and wanted.startswith(name)
+            len(name) > 1
+            and name != "--"
+            and name[0] == "-"
+            and wanted.startswith(name)
             for name in names
         )
     if flag.startswith("/"):

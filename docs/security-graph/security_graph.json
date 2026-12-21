@@ -2338,6 +2338,11 @@
   {
    "from": "rule:builtin.secrets.environment",
    "kind": "watches",
+   "to": "path:read"
+  },
+  {
+   "from": "rule:builtin.secrets.environment",
+   "kind": "watches",
    "to": "signal:text:command"
   },
   {
@@ -2348,7 +2353,42 @@
   {
    "from": "rule:builtin.secrets.environment",
    "kind": "reaches",
+   "to": "tool:Grep"
+  },
+  {
+   "from": "rule:builtin.secrets.environment",
+   "kind": "reaches",
    "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.secrets.environment",
+   "kind": "reaches",
+   "to": "tool:Read"
+  },
+  {
+   "from": "rule:builtin.secrets.environment",
+   "kind": "reaches",
+   "to": "tool:mcp__*__move_file"
+  },
+  {
+   "from": "rule:builtin.secrets.environment",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_file"
+  },
+  {
+   "from": "rule:builtin.secrets.environment",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_media_file"
+  },
+  {
+   "from": "rule:builtin.secrets.environment",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_multiple_files"
+  },
+  {
+   "from": "rule:builtin.secrets.environment",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_text_file"
   },
   {
    "from": "rule:builtin.secrets.environment",
@@ -2361,7 +2401,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 7,
+   "cases": 10,
    "from": "rule:builtin.secrets.environment",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -2371,6 +2411,12 @@
    "from": "rule:builtin.secrets.environment",
    "kind": "proven_on",
    "to": "tool:PowerShell"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.secrets.environment",
+   "kind": "proven_on",
+   "to": "tool:Read"
   },
   {
    "from": "area:secrets",
@@ -3973,13 +4019,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 43,
+   "cases": 48,
    "from": "rule:builtin.system.agent-unattended",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 3,
+   "cases": 8,
    "from": "rule:builtin.system.agent-unattended",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -5990,15 +6036,16 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 7,
-    "PowerShell": 5
+    "Bash": 10,
+    "PowerShell": 5,
+    "Read": 1
    },
    "flag_platforms": {
-    "posix": 11,
-    "windows": 12
+    "posix": 15,
+    "windows": 16
    },
    "flag_shells": {
-    "bash": 7,
+    "bash": 10,
     "cmd": 1,
     "powershell": 5
    },
@@ -6007,7 +6054,9 @@
    "kind": "rule",
    "near_miss_cases": 31,
    "origin": "builtin",
-   "path_ops": [],
+   "path_ops": [
+    "read"
+   ],
    "programs": [
     "declare",
     "env",
@@ -6019,7 +6068,14 @@
    ],
    "reaches": [
     "Bash",
+    "Grep",
     "PowerShell",
+    "Read",
+    "mcp__*__move_file",
+    "mcp__*__read_file",
+    "mcp__*__read_media_file",
+    "mcp__*__read_multiple_files",
+    "mcp__*__read_text_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
@@ -6527,7 +6583,7 @@
    "history": false,
    "id": "builtin.system.agent-hooks",
    "kind": "rule",
-   "near_miss_cases": 19,
+   "near_miss_cases": 20,
    "origin": "builtin",
    "path_ops": [
     "delete",
@@ -6620,22 +6676,22 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 43,
-    "PowerShell": 3
+    "Bash": 48,
+    "PowerShell": 8
    },
    "flag_platforms": {
-    "posix": 43,
-    "windows": 46
+    "posix": 48,
+    "windows": 56
    },
    "flag_shells": {
-    "bash": 43,
-    "cmd": 1,
-    "powershell": 3
+    "bash": 48,
+    "cmd": 3,
+    "powershell": 8
    },
    "history": false,
    "id": "builtin.system.agent-unattended",
    "kind": "rule",
-   "near_miss_cases": 47,
+   "near_miss_cases": 51,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -7002,7 +7058,7 @@
    "history": false,
    "id": "builtin.system.mcp-config",
    "kind": "rule",
-   "near_miss_cases": 50,
+   "near_miss_cases": 54,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -8453,8 +8509,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1286,
-  "must_not_flag_entries": 983,
+  "must_flag_entries": 1300,
+  "must_not_flag_entries": 989,
   "rules": 56,
   "tools_unwatched": [],
   "tools_watched": [

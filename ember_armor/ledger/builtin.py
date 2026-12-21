@@ -172,6 +172,9 @@ DESTRUCTIVE_SQL = (
     r"(?![^;\"']*\bwhere\b))"
 )
 _HELP = ["--help", "-h"]
+#: A process's environment variables through procfs, its own or another's,
+#: and each thread's copy.
+_PROC_ENVIRON = ["/proc/*/environ", "/proc/*/task/*/environ"]
 #: The keychain commands that print a password, dump the keychain or export
 #: private keys, as ``security -i`` reads them from standard input.  An
 #: ``export`` with no ``-t``, or with ``-t identities``, ``privKeys`` or
@@ -485,7 +488,13 @@ _YOLO_SHORT_AGENTS = ["gemini", "qwen", "gemini-cli", "qwen-code"]
 #: ``-y`` as one argument, alone or clustered with up to two other short flags.
 _YOLO_CLUSTERS = ["-y", "-y?", "-?y", "-y??", "-?y?", "-??y"]
 #: cursor-agent's force switch as one argument, alone, ``=true`` or clustered.
-_FORCE_ARGS = ["--force", "--force=true", "--force=1", "-f", "-f?", "-?f"]
+_FORCE_ARGS = [
+    _either_case(glob)
+    for glob in (
+        "--force", "--force=true", "--force=1", "--force=yes", "--force=on",
+        "-f", "-f?", "-?f", "-f??", "-?f?", "-??f",
+    )
+]  # fmt: skip
 #: Through a runner, ``-y`` after the package, so the runner's own ``-y``
 #: (``npx -y``: install without asking) does not count.
 _YOLO_SHORT_RUNNER = r"(?i)(?:gemini-cli|qwen-code)\S*\s+(?:\S+\s+)*?-y(?=\s|$)"
@@ -608,6 +617,15 @@ _UNGUARDED_AGENT = [
                 "type": "command",
                 **runner,
                 "args_regex": _YOLO_SHORT_RUNNER,
+                "flags_none": _HELP,
+            },
+            # cursor-agent's force switch, where the runner is not unwrapped
+            # (``cmd /c npx cursor-agent --force``)
+            {
+                "type": "command",
+                **runner,
+                "args_regex": r"(?i)(?:^|[\s/@])cursor-agent(?:@\S*)?(?=\s)",
+                "args_any_glob": _FORCE_ARGS,
                 "flags_none": _HELP,
             },
         )
@@ -1633,6 +1651,8 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                 _command("declare", flags_any=["-x", "-p"], args_none_glob=["[!-]*"]),
                 _command(["Get-ChildItem", "Get-Item"], args_any_glob=_ENV_DRIVE),
                 {"type": "text_regex", "field": "command", "pattern": _ALL_VARIABLES},
+                # a process's environment through procfs: ``cat /proc/1/environ``
+                {"type": "path", "op": "read", "glob": _PROC_ENVIRON},
             ),
         ),
         _rule(

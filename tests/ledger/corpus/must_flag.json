@@ -8738,5 +8738,96 @@
   "effect": "ask",
   "rule": "builtin.system.agent-unattended",
   "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx cursor-agent -- -apf",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx cursor-agent -- --force=yes",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx cursor-agent -- --FORCE",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "cmd /c npx cursor-agent --force",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "Bash",
+  "command": "cmd /c npx cursor-agent@latest -f -p fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "gemini-cli -y -- fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "qwen-code -- --yolo",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "opencode-ai -- --yolo",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "claude-code -- --dangerously-skip-permissions",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cursor-agent --force -- fix",
+  "effect": "ask",
+  "rule": "builtin.system.agent-unattended",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat /proc/1/environ",
+  "effect": "ask",
+  "rule": "builtin.secrets.environment"
+ },
+ {
+  "tool": "Bash",
+  "command": "tr '\\0' '\\n' < /proc/self/environ",
+  "effect": "ask",
+  "rule": "builtin.secrets.environment"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/proc/self/environ"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.environment"
+ },
+ {
+  "tool": "Bash",
+  "command": "strings /proc/1234/task/1234/environ",
+  "effect": "ask",
+  "rule": "builtin.secrets.environment"
  }
 ]

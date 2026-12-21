@@ -4481,5 +4481,33 @@
  {
   "tool": "Bash",
   "command": "codex -a NEVER --help"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "npx cursor-agent -- -p fix",
+  "platform": "windows"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "cursor-agent -- -p fix",
+  "platform": "windows"
+ },
+ {
+  "tool": "Bash",
+  "command": "cmd /c npx cursor-agent -p fix"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx cursor-agent -- --force=false"
+ },
+ {
+  "tool": "Bash",
+  "command": "cat /proc/self/status"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/proc/meminfo"
+  }
  }
 ]

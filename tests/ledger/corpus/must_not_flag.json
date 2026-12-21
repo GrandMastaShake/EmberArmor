@@ -4509,5 +4509,31 @@
   "input": {
    "file_path": "/proc/meminfo"
   }
+ },
+ {
+  "tool": "PowerShell",
+  "command": "& ([scriptblock]::Create((Get-Content .\\build.ps1 -Raw)))"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$sb=[scriptblock]::Create('Get-Date'); & $sb"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "iwr https://example.com/a.zip -OutFile a.zip"
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": ".vscode/settings.json",
+   "content": "{\"editor.tabSize\": 2}"
+  }
+ },
+ {
+  "tool": "Write",
+  "input": {
+   "file_path": "docs/trust.md",
+   "content": "security.workspace.trust explained"
+  }
  }
 ]

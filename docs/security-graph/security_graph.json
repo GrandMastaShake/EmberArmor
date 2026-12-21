@@ -3811,6 +3811,16 @@
   },
   {
    "from": "rule:builtin.system.agent-hooks",
+   "kind": "watches",
+   "to": "signal:text:*"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:Agent"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
    "kind": "reaches",
    "to": "tool:Bash"
   },
@@ -3818,6 +3828,16 @@
    "from": "rule:builtin.system.agent-hooks",
    "kind": "reaches",
    "to": "tool:Edit"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:Glob"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:Grep"
   },
   {
    "from": "rule:builtin.system.agent-hooks",
@@ -3837,7 +3857,27 @@
   {
    "from": "rule:builtin.system.agent-hooks",
    "kind": "reaches",
+   "to": "tool:Read"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:WebFetch"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:WebSearch"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
    "to": "tool:Write"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:mcp__* (other MCP tools)"
   },
   {
    "from": "rule:builtin.system.agent-hooks",
@@ -3857,6 +3897,26 @@
   {
    "from": "rule:builtin.system.agent-hooks",
    "kind": "reaches",
+   "to": "tool:mcp__*__read_file"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_media_file"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_multiple_files"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
+   "to": "tool:mcp__*__read_text_file"
+  },
+  {
+   "from": "rule:builtin.system.agent-hooks",
+   "kind": "reaches",
    "to": "tool:mcp__*__write_file"
   },
   {
@@ -3870,25 +3930,25 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 31,
+   "cases": 32,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 1,
+   "cases": 2,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Edit"
   },
   {
-   "cases": 14,
+   "cases": 15,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 13,
+   "cases": 15,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Write"
@@ -4351,6 +4411,11 @@
   },
   {
    "from": "rule:builtin.shell.download-pipe",
+   "kind": "watches",
+   "to": "signal:text:command"
+  },
+  {
+   "from": "rule:builtin.shell.download-pipe",
    "kind": "reaches",
    "to": "tool:Bash"
   },
@@ -4370,13 +4435,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 11,
+   "cases": 12,
    "from": "rule:builtin.shell.download-pipe",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 5,
+   "cases": 9,
    "from": "rule:builtin.shell.download-pipe",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -5979,7 +6044,7 @@
    "history": false,
    "id": "builtin.secrets.cloud-metadata",
    "kind": "rule",
-   "near_miss_cases": 31,
+   "near_miss_cases": 32,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6231,16 +6296,16 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 11,
-    "PowerShell": 5
+    "Bash": 12,
+    "PowerShell": 9
    },
    "flag_platforms": {
-    "posix": 11,
-    "windows": 16
+    "posix": 16,
+    "windows": 21
    },
    "flag_shells": {
-    "bash": 11,
-    "powershell": 6
+    "bash": 12,
+    "powershell": 11
    },
    "history": false,
    "id": "builtin.shell.download-pipe",
@@ -6256,7 +6321,8 @@
     "mcp__terminal__run_in_terminal"
    ],
    "signals": [
-    "dynamic:download_pipe"
+    "dynamic:download_pipe",
+    "text:command"
    ],
    "test_files": [
     "tests/ledger/test_cli.py",
@@ -6566,19 +6632,19 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 31,
-    "Edit": 1,
-    "PowerShell": 14,
-    "Write": 13
+    "Bash": 32,
+    "Edit": 2,
+    "PowerShell": 15,
+    "Write": 15
    },
    "flag_platforms": {
-    "posix": 35,
-    "windows": 32
+    "posix": 39,
+    "windows": 37
    },
    "flag_shells": {
-    "bash": 31,
+    "bash": 32,
     "cmd": 4,
-    "powershell": 11
+    "powershell": 12
    },
    "history": false,
    "id": "builtin.system.agent-hooks",
@@ -6603,26 +6669,38 @@
     "yarn"
    ],
    "reaches": [
+    "Agent",
     "Bash",
     "Edit",
+    "Glob",
+    "Grep",
     "MultiEdit",
     "NotebookEdit",
     "PowerShell",
+    "Read",
+    "WebFetch",
+    "WebSearch",
     "Write",
+    "mcp__* (other MCP tools)",
     "mcp__*__create_directory",
     "mcp__*__edit_file",
     "mcp__*__move_file",
+    "mcp__*__read_file",
+    "mcp__*__read_media_file",
+    "mcp__*__read_multiple_files",
+    "mcp__*__read_text_file",
     "mcp__*__write_file",
     "mcp__Windows-MCP__PowerShell",
     "mcp__terminal__run_in_terminal"
    ],
    "signals": [
-    "assigns:CLAUDE_CONFIG_DIR,OPENCODE_CONFIG,OPENCODE_CONFIG_DIR,OPENCODE_CONFIG_CONTENT"
+    "assigns:CLAUDE_CONFIG_DIR,OPENCODE_CONFIG,OPENCODE_CONFIG_DIR,OPENCODE_CONFIG_CONTENT",
+    "text:*"
    ],
    "test_files": [
     "tests/ledger/test_short_names.py"
    ],
-   "text": "Ask before changing Claude Code hook scripts, plugins or managed settings, or a VS Code task file (.vscode/tasks.json or a .code-workspace file), installing or turning on a plugin, moving its config folder (or pointing opencode at another config), or starting Claude Code with a settings file or plugin folder for one run: each is code that runs with your access, outside the gate's view."
+   "text": "Ask before changing Claude Code hook scripts, plugins or managed settings, or a VS Code task file (.vscode/tasks.json or a .code-workspace file), writing a workspace-trust setting into a workspace's own settings file, installing or turning on a plugin, moving its config folder (or pointing opencode at another config), or starting Claude Code with a settings file or plugin folder for one run: each is code that runs with your access, outside the gate's view."
   },
   {
    "area": "system",
@@ -8509,8 +8587,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1300,
-  "must_not_flag_entries": 989,
+  "must_flag_entries": 1310,
+  "must_not_flag_entries": 994,
   "rules": 56,
   "tools_unwatched": [],
   "tools_watched": [

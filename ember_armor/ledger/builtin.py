@@ -175,10 +175,33 @@ _HELP = ["--help", "-h"]
 #: PowerShell turning downloaded text into a script block in the same
 #: command: ``[scriptblock]::Create(`` and a download cmdlet or method
 #: anywhere in it, so a variable in between still counts.
-_SCRIPTBLOCK_DOWNLOAD = (
-    r"(?is)(?=.*\[scriptblock\]::create\s*\()"
-    r"(?=.*(?:\b(?:irm|iwr|invoke-restmethod|invoke-webrequest)\b"
-    r"|\.download(?:string|data)(?:async)?\s*\(|\.getstring(?:async)?\s*\())"
+#: A download, as PowerShell and the shells write it: the web cmdlets and
+#: their aliases, curl and wget (also ``.exe``), BITS, and the .NET
+#: ``DownloadString``/``DownloadData``/``DownloadFile``/``GetString`` methods.
+_DOWNLOAD = (
+    r"(?:\b(?:irm|iwr|invoke-restmethod|invoke-webrequest|start-bitstransfer"
+    r"|curl(?:\.exe)?|wget(?:\.exe)?)\b"
+    r"|\.download(?:string|data|file)(?:async)?\s*\(|\.getstring(?:async)?\s*\()"
+)
+#: PowerShell turning text into a script block: the ``[scriptblock]`` type
+#: under either name, and the engine's own ``NewScriptBlock``/``InvokeScript``.
+_SCRIPTBLOCK = (
+    r"(?:\[(?:system\.management\.automation\.)?scriptblock\]::create"
+    r"|\$executioncontext\.invokecommand\.(?:newscriptblock|invokescript))\s*\("
+)
+#: A download turned into a script block in the same command, in any order,
+#: so a variable in between still counts.
+_SCRIPTBLOCK_DOWNLOAD = rf"(?is)\A(?=.*?{_SCRIPTBLOCK})(?=.*?{_DOWNLOAD})"
+#: A download kept in a variable and then run in the same command:
+#: ``$c=irm https://...; iex $c``, ``$c | iex``, a script block made from it,
+#: and the shells' ``c=$(curl ...); eval "$c"`` or ``bash -c "$c"``.
+_DOWNLOAD_VARIABLE_RUN = (
+    rf"(?is)\$(\w+)\s*=\s*[^;\n]{{0,200}}?{_DOWNLOAD}.{{0,500}}?"
+    r"(?:\b(?:iex|invoke-expression)\b[\s(]*\$\1\b"
+    r"|\$\1\s*\|\s*(?:iex|invoke-expression)\b"
+    rf"|{_SCRIPTBLOCK}\s*\$\1\b)"
+    r"|(?:^|[\s;&|(])(\w+)=\$\([^)]{0,300}?\b(?:curl|wget)\b[^)]{0,300}\).{0,500}?"
+    r"(?:\beval|\b(?:bash|sh|zsh|dash|ksh)\s+-c)\s+[\"']?\$\{?\2\b"
 )
 #: A process's environment variables through procfs, its own or another's,
 #: and each thread's copy.
@@ -430,7 +453,10 @@ _WORKSPACE_SETTINGS = [
     f"**/{_either_case(name)}"
     for name in (".vscode/settings.json", ".theia/settings.json", "*.code-workspace")
 ]
-_WORKSPACE_TRUST = r"(?i)security\.workspace\.trust"
+#: The trust settings' key, also with its dots written as JSON escapes
+#: (``security\u002eworkspace\u002etrust``), which a JSON reader decodes to the
+#: same key.
+_WORKSPACE_TRUST = r"(?i)security(?:\.|\\u002e)workspace(?:\.|\\u002e)trust"
 #: ``plugin install`` and the other verbs that add or turn on a plugin, also
 #: under the ``plugins`` spelling and through a package runner or ``node``.
 _PLUGIN_VERBS = r"(?:install|i|update|enable|marketplace\s+add)"
@@ -1945,6 +1971,13 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                     "type": "text_regex",
                     "field": "command",
                     "pattern": _SCRIPTBLOCK_DOWNLOAD,
+                },
+                # a download kept in a variable, then run in the same command
+                # (``$c=irm ...; iex $c``, ``c=$(curl ...); eval "$c"``)
+                {
+                    "type": "text_regex",
+                    "field": "command",
+                    "pattern": _DOWNLOAD_VARIABLE_RUN,
                 },
             ),
         ),

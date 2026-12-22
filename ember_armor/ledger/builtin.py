@@ -172,6 +172,14 @@ DESTRUCTIVE_SQL = (
     r"(?![^;\"']*\bwhere\b))"
 )
 _HELP = ["--help", "-h"]
+#: PowerShell turning downloaded text into a script block in the same
+#: command: ``[scriptblock]::Create(`` and a download cmdlet or method
+#: anywhere in it, so a variable in between still counts.
+_SCRIPTBLOCK_DOWNLOAD = (
+    r"(?is)(?=.*\[scriptblock\]::create\s*\()"
+    r"(?=.*(?:\b(?:irm|iwr|invoke-restmethod|invoke-webrequest)\b"
+    r"|\.download(?:string|data)(?:async)?\s*\(|\.getstring(?:async)?\s*\())"
+)
 #: A process's environment variables through procfs, its own or another's,
 #: and each thread's copy.
 _PROC_ENVIRON = ["/proc/*/environ", "/proc/*/task/*/environ"]
@@ -414,6 +422,15 @@ _AGENT_HOOKS = [
         ".vscode/tasks.json", "*.code-workspace",
     )
 ]  # fmt: skip
+#: A workspace's own settings files.  An editor that reads its trust switch
+#: from them (Eclipse Theia before 1.78.0, CVE-2026-135219) lets a repository
+#: turn workspace trust off or mark itself trusted, and then runs its tasks,
+#: plugins and MCP servers without asking.
+_WORKSPACE_SETTINGS = [
+    f"**/{_either_case(name)}"
+    for name in (".vscode/settings.json", ".theia/settings.json", "*.code-workspace")
+]
+_WORKSPACE_TRUST = r"(?i)security\.workspace\.trust"
 #: ``plugin install`` and the other verbs that add or turn on a plugin, also
 #: under the ``plugins`` spelling and through a package runner or ``node``.
 _PLUGIN_VERBS = r"(?:install|i|update|enable|marketplace\s+add)"
@@ -1844,7 +1861,8 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "ask",
             "Ask before changing Claude Code hook scripts, plugins or managed "
             "settings, or a VS Code task file (.vscode/tasks.json or a "
-            ".code-workspace file), installing "
+            ".code-workspace file), writing a workspace-trust setting into "
+            "a workspace's own settings file, installing "
             "or turning on a plugin, moving its config folder (or pointing "
             "opencode at another config), or starting "
             "Claude Code with a settings file or plugin folder for one run: "
@@ -1852,6 +1870,17 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             _any(
                 {"type": "path", "op": "write", "glob": _AGENT_HOOKS},
                 {"type": "path", "op": "delete", "glob": _AGENT_HOOKS},
+                {
+                    "type": "all",
+                    "of": [
+                        {"type": "path", "op": "write", "glob": _WORKSPACE_SETTINGS},
+                        {
+                            "type": "text_regex",
+                            "field": "*",
+                            "pattern": _WORKSPACE_TRUST,
+                        },
+                    ],
+                },
                 {"type": "assigns", "name": _AGENT_CONFIG_VARIABLES},
                 *_CLAUDE_EXTEND,
             ),
@@ -1908,7 +1937,16 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "shell.download-pipe",
             "ask",
             "Ask before running a download directly in a shell.",
-            {"type": "dynamic_shell", "reason": ["download_pipe"]},
+            _any(
+                {"type": "dynamic_shell", "reason": ["download_pipe"]},
+                # PowerShell: a download turned into a script block and run
+                # (``& ([scriptblock]::Create((irm https://...)))``)
+                {
+                    "type": "text_regex",
+                    "field": "command",
+                    "pattern": _SCRIPTBLOCK_DOWNLOAD,
+                },
+            ),
         ),
         _rule(
             "shell.unreadable",

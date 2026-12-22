@@ -7,7 +7,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 - Rules: 56 (ask 53, deny 2, warn 1)
 - Areas: cloud 10, delete 5, gate 4, git 11, secrets 5, shell 4, sql 2, system 15
-- Corpus: 1300 must-flag, 989 must-not-flag entries
+- Corpus: 1310 must-flag, 994 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file +3
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -149,7 +149,7 @@ Fixed: no exception can drop the rule.
 
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
-| builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +11 | Bash 8, PowerShell 3, WebFetch 2, mcp__atlassian__confluence_upload 1, mcp__atlassian__jira_create 1, mcp__fetch__fetch 1, mcp__http__send 1, mcp__web__batch 1, mcp__web__get 1 | bash 8, powershell 3 | 31 | 0 |  |
+| builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +11 | Bash 8, PowerShell 3, WebFetch 2, mcp__atlassian__confluence_upload 1, mcp__atlassian__jira_create 1, mcp__fetch__fetch 1, mcp__http__send 1, mcp__web__batch 1, mcp__web__get 1 | bash 8, powershell 3 | 32 | 0 |  |
 | builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +4 | Bash 10, PowerShell 5, Read 1 | bash 10, cmd 1, powershell 5 | 31 | 0 |  |
 | builtin.secrets.keychain | ask | security | Bash 13 | bash 13 | 8 | 0 |  |
 | builtin.secrets.read | ask | path:read | Bash 75, Grep 4, PowerShell 25, Read 18, mcp__*__move_file 1, mcp__*__read_file 1, mcp__*__read_multiple_files 1, mcp__*__read_text_file 1 | bash 75, cmd 1, powershell 25 | - | 5 |  |
@@ -159,7 +159,7 @@ Fixed: no exception can drop the rule.
 
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
-| builtin.shell.download-pipe | ask | dynamic:download_pipe | Bash 11, PowerShell 5 | bash 11, powershell 6 | - | 3 |  |
+| builtin.shell.download-pipe | ask | dynamic:download_pipe, text:command | Bash 12, PowerShell 9 | bash 12, powershell 11 | - | 3 |  |
 | builtin.shell.rsync-remote-shell | ask | rsync, text:command | Bash 20, PowerShell 1 | bash 20, powershell 1 | 13 | 0 |  |
 | builtin.shell.unknown-directory | ask | unknown-directory | Bash 1, PowerShell 1 | bash 1, powershell 1 | - | 4 |  |
 | builtin.shell.unreadable | ask | dynamic:parse_error,encoded_command | Bash 4, PowerShell 3 | bash 3, powershell 2 | - | 2 |  |
@@ -176,7 +176,7 @@ Fixed: no exception can drop the rule.
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
 | builtin.system.accounts | ask | add-localgroupmember, adduser, chage, chpasswd, chsh +21 | Bash 14, PowerShell 8, Write 3 | bash 14, cmd 1, powershell 7 | 10 | 0 |  |
-| builtin.system.agent-hooks | ask | bun, bunx, claude, claude-code, deno +9 | Bash 31, Edit 1, PowerShell 14, Write 13 | bash 31, cmd 4, powershell 11 | 20 | 1 |  |
+| builtin.system.agent-hooks | ask | bun, bunx, claude, claude-code, deno +10 | Bash 32, Edit 2, PowerShell 15, Write 15 | bash 32, cmd 4, powershell 12 | 20 | 1 |  |
 | builtin.system.agent-instructions | ask | path:delete, path:write | Bash 5, PowerShell 2, Write 2 | bash 5, powershell 2 | - | 0 |  |
 | builtin.system.agent-unattended | ask | amp, bun, bunx, claude, claude-code +15 | Bash 48, PowerShell 8 | bash 48, cmd 3, powershell 8 | 51 | 0 |  |
 | builtin.system.antivirus-off | ask | aa-teardown, add-mppreference, csrutil, net, sc +6 | Bash 7, PowerShell 11 | bash 7, powershell 11 | 6 | 0 |  |

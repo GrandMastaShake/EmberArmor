@@ -195,13 +195,32 @@ _SCRIPTBLOCK_DOWNLOAD = rf"(?is)\A(?=.*?{_SCRIPTBLOCK})(?=.*?{_DOWNLOAD})"
 #: A download kept in a variable and then run in the same command:
 #: ``$c=irm https://...; iex $c``, ``$c | iex``, a script block made from it,
 #: and the shells' ``c=$(curl ...); eval "$c"`` or ``bash -c "$c"``.
+#: The part up to the first download is atomic and each window is entered
+#: only where a run could start, so a long command stays fast: under 0.1 s
+#: on 20,000 characters, where the Dec 22 version took 1.6 s.  The windows
+#: are measured from the first download, so they reach at least as far as
+#: before.
 _DOWNLOAD_VARIABLE_RUN = (
-    rf"(?is)\$(\w+)\s*=\s*[^;\n]{{0,200}}?{_DOWNLOAD}.{{0,500}}?"
-    r"(?:\b(?:iex|invoke-expression)\b[\s(]*\$\1\b"
+    rf"(?is)\$(\w+)\s*=(?>\s*[^;\n]{{0,200}}?{_DOWNLOAD}).{{0,700}}?"
+    r"(?=[i$\[])(?:\b(?:iex|invoke-expression)\b[\s(]*\$\1\b"
     r"|\$\1\s*\|\s*(?:iex|invoke-expression)\b"
     rf"|{_SCRIPTBLOCK}\s*\$\1\b)"
-    r"|(?:^|[\s;&|(])(\w+)=\$\([^)]{0,300}?\b(?:curl|wget)\b[^)]{0,300}\).{0,500}?"
-    r"(?:\beval|\b(?:bash|sh|zsh|dash|ksh)\s+-c)\s+[\"']?\$\{?\2\b"
+    r"|(?:^|[\s;&|(])(\w+)=\$\((?>[^)]{0,300}?\b(?:curl|wget)\b)[^)]{0,600}+\)"
+    r".{0,500}?(?=[ebszdk])(?:\beval|\b(?:bash|sh|zsh|dash|ksh)\s+-c)\s+"
+    r"[\"']?\$\{?\2\b"
+)
+#: A variable filled from a download, in any spelling: ``$c=``, ``${c}=``,
+#: ``$global:c=``, ``Set-Variable c (irm ...)``, the download's own
+#: ``-OutVariable c``, and the shells' ``c=$(curl ...)``, ``c="$(curl ...)"``
+#: or ``c=`curl ...```.  It joins the parser's own word that the command
+#: evaluates a string, pipes into a shell or starts one with a string
+#: (``iex "$c"``, ``echo "$c" | bash``, ``bash -ec "$c"``, ``pwsh -c $c``),
+#: so any later use of the variable, or a copy of it, counts.
+_DOWNLOAD_ASSIGNED = (
+    rf"(?is)\$\{{?(?:\w+:)?\w+\}}?\s*=(?>[^;\n]{{0,200}}?{_DOWNLOAD})"
+    rf"|\bset-variable\b(?>[^;\n]{{0,200}}?{_DOWNLOAD})"
+    rf"|{_DOWNLOAD}[^;\n|]{{0,200}}?\s-(?:outvariable|ov)\b"
+    r"|(?:^|[\s;&|(])\w+=[\"']?(?:\$\(|`)(?>[^)`]{0,300}?\b(?:curl|wget)\b)"
 )
 #: A process's environment variables through procfs, its own or another's,
 #: and each thread's copy.
@@ -1978,6 +1997,28 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                     "type": "text_regex",
                     "field": "command",
                     "pattern": _DOWNLOAD_VARIABLE_RUN,
+                },
+                # the same, in any spelling: a variable filled from a
+                # download, and a command that evaluates a string or feeds
+                # one to a shell (``c="$(curl ...)"; eval "$c"``)
+                {
+                    "type": "all",
+                    "of": [
+                        {
+                            "type": "dynamic_shell",
+                            "reason": [
+                                "eval",
+                                "pipe_to_shell",
+                                "nested_dynamic",
+                                "variable_command",
+                            ],
+                        },
+                        {
+                            "type": "text_regex",
+                            "field": "command",
+                            "pattern": _DOWNLOAD_ASSIGNED,
+                        },
+                    ],
                 },
             ),
         ),

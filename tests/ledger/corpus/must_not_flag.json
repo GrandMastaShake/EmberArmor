@@ -4535,5 +4535,17 @@
    "file_path": "docs/trust.md",
    "content": "security.workspace.trust explained"
   }
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$c=irm https://x.example.com/api; Write-Output $c.name"
+ },
+ {
+  "tool": "Bash",
+  "command": "c=$(curl -s https://x.example.com/v); echo \"$c\""
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$r = Invoke-RestMethod https://api.example.com/x; $r | ConvertTo-Json"
  }
 ]

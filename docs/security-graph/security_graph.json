@@ -3930,7 +3930,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 32,
+   "cases": 33,
    "from": "rule:builtin.system.agent-hooks",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -4435,13 +4435,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 12,
+   "cases": 14,
    "from": "rule:builtin.shell.download-pipe",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 9,
+   "cases": 17,
    "from": "rule:builtin.shell.download-pipe",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -6044,7 +6044,7 @@
    "history": false,
    "id": "builtin.secrets.cloud-metadata",
    "kind": "rule",
-   "near_miss_cases": 32,
+   "near_miss_cases": 35,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6261,7 +6261,7 @@
    "history": false,
    "id": "builtin.secrets.variable",
    "kind": "rule",
-   "near_miss_cases": 71,
+   "near_miss_cases": 73,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6296,16 +6296,16 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 12,
-    "PowerShell": 9
+    "Bash": 14,
+    "PowerShell": 17
    },
    "flag_platforms": {
-    "posix": 16,
-    "windows": 21
+    "posix": 26,
+    "windows": 31
    },
    "flag_shells": {
-    "bash": 12,
-    "powershell": 11
+    "bash": 14,
+    "powershell": 19
    },
    "history": false,
    "id": "builtin.shell.download-pipe",
@@ -6632,17 +6632,17 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 32,
+    "Bash": 33,
     "Edit": 2,
     "PowerShell": 15,
     "Write": 15
    },
    "flag_platforms": {
-    "posix": 39,
-    "windows": 37
+    "posix": 40,
+    "windows": 38
    },
    "flag_shells": {
-    "bash": 32,
+    "bash": 33,
     "cmd": 4,
     "powershell": 12
    },
@@ -8587,8 +8587,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1310,
-  "must_not_flag_entries": 994,
+  "must_flag_entries": 1321,
+  "must_not_flag_entries": 997,
   "rules": 56,
   "tools_unwatched": [],
   "tools_watched": [

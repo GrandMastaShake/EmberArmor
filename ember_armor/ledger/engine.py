@@ -13,6 +13,7 @@ import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
 from fnmatch import fnmatchcase
+from functools import lru_cache
 
 from ember_armor.ledger.facts import Facts
 from ember_armor.ledger.model import (
@@ -267,6 +268,15 @@ class _Context:
 # ---------------------------------------------------------------------------
 # Leaf predicates
 # ---------------------------------------------------------------------------
+@lru_cache(maxsize=4096)
+def _program_set(programs: tuple[str, ...], fold: bool) -> frozenset[str]:
+    """A rule's program names as the matcher compares them, built once.
+
+    *fold* lower-cases them, as on Windows or in a case-blind shell.
+    """
+    return frozenset(p.lower() if fold else p for p in programs)
+
+
 def _command_matches(command: SimpleCommand, pred: CommandPred, windows: bool) -> bool:
     if pred.shell != "any" and command.shell != pred.shell:
         return False
@@ -278,8 +288,7 @@ def _command_matches(command: SimpleCommand, pred: CommandPred, windows: bool) -
 
     # Windows finds ``GIT`` and ``Git.exe`` as well, whichever shell asks.
     name = program_name(command.argv[0], fold=fold or windows)
-    programs = {p.lower() if windows else norm(p) for p in pred.program}
-    if pred.program and name not in programs:
+    if pred.program and name not in _program_set(pred.program, windows or fold):
         return False
     rest = command.argv[1:]
     if pred.subcommand:

@@ -4547,5 +4547,21 @@
  {
   "tool": "PowerShell",
   "command": "$r = Invoke-RestMethod https://api.example.com/x; $r | ConvertTo-Json"
+ },
+ {
+  "tool": "Bash",
+  "command": "c=$(curl -s https://x.example.com/v); echo \"$c\" | jq ."
+ },
+ {
+  "tool": "PowerShell",
+  "command": "$c=irm https://x.example.com/v; $c | Out-File v.json"
+ },
+ {
+  "tool": "Bash",
+  "command": "v=$(curl -s https://x.example.com/version); test \"$v\" = 1.2 && echo ok"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "irm https://x.example.com/v -OutVariable c; $c.version"
  }
 ]

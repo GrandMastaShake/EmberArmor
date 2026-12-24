@@ -4412,6 +4412,11 @@
   {
    "from": "rule:builtin.shell.download-pipe",
    "kind": "watches",
+   "to": "signal:dynamic:eval,pipe_to_shell,nested_dynamic,variable_command"
+  },
+  {
+   "from": "rule:builtin.shell.download-pipe",
+   "kind": "watches",
    "to": "signal:text:command"
   },
   {
@@ -4435,13 +4440,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 14,
+   "cases": 20,
    "from": "rule:builtin.shell.download-pipe",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 17,
+   "cases": 25,
    "from": "rule:builtin.shell.download-pipe",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -6044,7 +6049,7 @@
    "history": false,
    "id": "builtin.secrets.cloud-metadata",
    "kind": "rule",
-   "near_miss_cases": 35,
+   "near_miss_cases": 39,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6261,7 +6266,7 @@
    "history": false,
    "id": "builtin.secrets.variable",
    "kind": "rule",
-   "near_miss_cases": 73,
+   "near_miss_cases": 75,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6296,16 +6301,16 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 14,
-    "PowerShell": 17
+    "Bash": 20,
+    "PowerShell": 25
    },
    "flag_platforms": {
-    "posix": 26,
-    "windows": 31
+    "posix": 40,
+    "windows": 45
    },
    "flag_shells": {
-    "bash": 14,
-    "powershell": 19
+    "bash": 20,
+    "powershell": 27
    },
    "history": false,
    "id": "builtin.shell.download-pipe",
@@ -6322,6 +6327,7 @@
    ],
    "signals": [
     "dynamic:download_pipe",
+    "dynamic:eval,pipe_to_shell,nested_dynamic,variable_command",
     "text:command"
    ],
    "test_files": [
@@ -8407,6 +8413,11 @@
    "name": "dynamic:download_pipe"
   },
   {
+   "id": "signal:dynamic:eval,pipe_to_shell,nested_dynamic,variable_command",
+   "kind": "signal",
+   "name": "dynamic:eval,pipe_to_shell,nested_dynamic,variable_command"
+  },
+  {
    "id": "signal:dynamic:parse_error,encoded_command",
    "kind": "signal",
    "name": "dynamic:parse_error,encoded_command"
@@ -8587,8 +8598,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1321,
-  "must_not_flag_entries": 997,
+  "must_flag_entries": 1335,
+  "must_not_flag_entries": 1001,
   "rules": 56,
   "tools_unwatched": [],
   "tools_watched": [

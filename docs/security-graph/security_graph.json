@@ -4440,13 +4440,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 20,
+   "cases": 27,
    "from": "rule:builtin.shell.download-pipe",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 25,
+   "cases": 26,
    "from": "rule:builtin.shell.download-pipe",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -5565,7 +5565,7 @@
    "history": false,
    "id": "builtin.gate.rules",
    "kind": "rule",
-   "near_miss_cases": 20,
+   "near_miss_cases": 21,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6049,7 +6049,7 @@
    "history": false,
    "id": "builtin.secrets.cloud-metadata",
    "kind": "rule",
-   "near_miss_cases": 39,
+   "near_miss_cases": 42,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6266,7 +6266,7 @@
    "history": false,
    "id": "builtin.secrets.variable",
    "kind": "rule",
-   "near_miss_cases": 75,
+   "near_miss_cases": 77,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6301,16 +6301,16 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 20,
-    "PowerShell": 25
+    "Bash": 27,
+    "PowerShell": 26
    },
    "flag_platforms": {
-    "posix": 40,
-    "windows": 45
+    "posix": 48,
+    "windows": 53
    },
    "flag_shells": {
-    "bash": 20,
-    "powershell": 27
+    "bash": 27,
+    "powershell": 28
    },
    "history": false,
    "id": "builtin.shell.download-pipe",
@@ -6655,7 +6655,7 @@
    "history": false,
    "id": "builtin.system.agent-hooks",
    "kind": "rule",
-   "near_miss_cases": 20,
+   "near_miss_cases": 21,
    "origin": "builtin",
    "path_ops": [
     "delete",
@@ -6775,7 +6775,7 @@
    "history": false,
    "id": "builtin.system.agent-unattended",
    "kind": "rule",
-   "near_miss_cases": 51,
+   "near_miss_cases": 52,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -7142,7 +7142,7 @@
    "history": false,
    "id": "builtin.system.mcp-config",
    "kind": "rule",
-   "near_miss_cases": 54,
+   "near_miss_cases": 55,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -8598,8 +8598,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1335,
-  "must_not_flag_entries": 1001,
+  "must_flag_entries": 1343,
+  "must_not_flag_entries": 1005,
   "rules": 56,
   "tools_unwatched": [],
   "tools_watched": [

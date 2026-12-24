@@ -206,8 +206,12 @@ _DOWNLOAD_VARIABLE_RUN = (
     r"|\$\1\s*\|\s*(?:iex|invoke-expression)\b"
     rf"|{_SCRIPTBLOCK}\s*\$\1\b)"
     r"|(?:^|[\s;&|(])(\w+)=\$\((?>[^)]{0,300}?\b(?:curl|wget)\b)[^)]{0,600}+\)"
-    r".{0,500}?(?=[ebszdk])(?:\beval|\b(?:bash|sh|zsh|dash|ksh)\s+-c)\s+"
+    r".{0,500}?(?=[ebszdkpnr.])(?:(?:\beval|\b(?:bash|sh|zsh|dash|ksh)\s+-c)\s+"
     r"[\"']?\$\{?\2\b"
+    # an interpreter told to run it, or a shell reading it as a file
+    r"|\b(?:python[23]?|node|perl|ruby|php)\s+(?:-\w+\s+)*-[ce]\s+[\"']?\$\{?\2\b"
+    r"|\b(?:source|\.)\s+/dev/stdin\s+<<<\s*[\"']?\$\{?\2\b"
+    r"|(?:\bsource|(?<![\w.])\.)\s+<\(\s*(?:echo|printf)\b[^)]{0,200}?\$\{?\2\b)"
 )
 #: A variable filled from a download, in any spelling: ``$c=``, ``${c}=``,
 #: ``$global:c=``, ``Set-Variable c (irm ...)``, the download's own
@@ -218,9 +222,13 @@ _DOWNLOAD_VARIABLE_RUN = (
 #: so any later use of the variable, or a copy of it, counts.
 _DOWNLOAD_ASSIGNED = (
     rf"(?is)\$\{{?(?:\w+:)?\w+\}}?\s*=(?>[^;\n]{{0,200}}?{_DOWNLOAD})"
-    rf"|\bset-variable\b(?>[^;\n]{{0,200}}?{_DOWNLOAD})"
+    rf"|\b(?:set|new)-variable\b(?>[^;\n]{{0,200}}?{_DOWNLOAD})"
     rf"|{_DOWNLOAD}[^;\n|]{{0,200}}?\s-(?:outvariable|ov)\b"
     r"|(?:^|[\s;&|(])\w+=[\"']?(?:\$\(|`)(?>[^)`]{0,300}?\b(?:curl|wget)\b)"
+    # httpie and xh as the command inside the substitution
+    r"|(?:^|[\s;&|(])\w+=[\"']?(?:\$\(|`)\s*(?:https?|xh)\s"
+    # ``read c < <(curl ...)``: the shell reads the download into a variable
+    r"|\bread\b[^;\n|]{0,100}<\s*<\(\s*(?:curl|wget|https?|xh)\b"
 )
 #: A process's environment variables through procfs, its own or another's,
 #: and each thread's copy.

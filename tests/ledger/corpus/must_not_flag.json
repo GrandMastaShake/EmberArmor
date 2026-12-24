@@ -4563,5 +4563,21 @@
  {
   "tool": "PowerShell",
   "command": "irm https://x.example.com/v -OutVariable c; $c.version"
+ },
+ {
+  "tool": "Bash",
+  "command": "c=$(curl -s https://x.example.com/v); node -e \"console.log(process.argv[1])\" \"$c\""
+ },
+ {
+  "tool": "Bash",
+  "command": "c=$(cat local.py); python3 -c \"$c\""
+ },
+ {
+  "tool": "Bash",
+  "command": "read -r v < <(curl -s https://x.example.com/version); echo \"$v\""
+ },
+ {
+  "tool": "Bash",
+  "command": "c=$(http GET https://x.example.com/v); echo \"$c\""
  }
 ]

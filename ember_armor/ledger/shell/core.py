@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 MAX_COMMAND_CHARS = 200_000
 #: The directory a command runs in when the command string does not say
@@ -380,10 +381,13 @@ class Guards:
         self._reset(frame)
 
 
+@lru_cache(maxsize=4096)
 def program_name(arg: str, *, fold: bool = True) -> str:
     """Program name without directory and executable suffix.
 
     Lower-cased unless *fold* is false (POSIX shells are case-sensitive).
+    Cached: the rule matcher asks for the same few names once per command
+    per program rule, over a million times on a long command.
     """
     name = arg.replace("\\", "/").rsplit("/", 1)[-1]
     for suffix in _EXE_SUFFIXES:

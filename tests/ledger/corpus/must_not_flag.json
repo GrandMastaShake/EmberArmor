@@ -4579,5 +4579,29 @@
  {
   "tool": "Bash",
   "command": "c=$(http GET https://x.example.com/v); echo \"$c\""
+ },
+ {
+  "tool": "Bash",
+  "command": "c=$(curl -s https://x.example.com/v); python3 -c \"import sys; print(sys.argv[1])\" \"$c\""
+ },
+ {
+  "tool": "Bash",
+  "command": "c=$(curl -s https://x.example.com/v); lua script.lua \"$c\""
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -d \"build done\" https://ntfy.sh/mytopic"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl https://webhook.site/token/abc/requests"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -sSf https://transfer.sh/abc/file.txt -o file.txt"
+ },
+ {
+  "tool": "Bash",
+  "command": "echo \"see ntfy.sh docs\"; curl -d @x.json https://api.github.com"
  }
 ]

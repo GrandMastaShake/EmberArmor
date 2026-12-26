@@ -192,6 +192,35 @@ _SCRIPTBLOCK = (
 #: A download turned into a script block in the same command, in any order,
 #: so a variable in between still counts.
 _SCRIPTBLOCK_DOWNLOAD = rf"(?is)\A(?=.*?{_SCRIPTBLOCK})(?=.*?{_DOWNLOAD})"
+#: Public hosts that keep or pass on whatever is posted to them: notify
+#: topics, request catchers, file drops, Telegram bots, Discord and Slack
+#: webhooks.
+_DROP_HOSTS = (
+    r"(?:\bntfy\.sh|\bwebhook\.site|\btransfer\.sh|\bapi\.telegram\.org"
+    r"|\bdiscord(?:app)?\.com/api/webhooks|\bhooks\.slack\.com"
+    r"|\brequestbin\.\w+|\bpipedream\.net|\b0x0\.st|\bfile\.io"
+    r"|\bbashupload\.com|\btermbin\.com|\bpaste\.rs)"
+)
+#: A local file sent in a request body or form: curl's ``-d @f``,
+#: ``--data-binary @f``, ``-F x=@f``, ``-T f``; wget's ``--post-file``;
+#: PowerShell's ``-InFile``.
+_UPLOAD_FILE = (
+    r"(?:\s(?:-d|--data(?:-binary|-raw|-urlencode)?|--json)(?:\s+|=)['\"]?@"
+    r"|\s(?:-F|--form)(?:\s+|=)['\"]?[^\s=]*=@|\s(?:-T|--upload-file)(?:\s+|=)"
+    r"|\s--(?:post|body)-file(?:\s+|=)|\s-infile\b)"
+)
+#: Both in the same command (no ``;``, ``&``, ``|`` or newline between),
+#: in either order, or netcat sending a file to such a host.
+_DROP_UPLOAD = (
+    rf"(?is){_UPLOAD_FILE}[^;&|\n]{{0,300}}?{_DROP_HOSTS}"
+    rf"|{_DROP_HOSTS}[^;&|\n]{{0,300}}?{_UPLOAD_FILE}"
+    rf"|\b(?:nc|ncat|netcat)\s[^;&|\n]{{0,80}}?{_DROP_HOSTS}[^;&|\n]{{0,80}}<"
+)
+#: Programs that run code given on their command line or standard input.
+_INTERPRETERS = (
+    r"(?:python[23]?(?:\.\d+)?|pypy3?|node|nodejs|deno|bun|perl|ruby|php|lua\w*"
+    r"|tclsh|r?script)"
+)
 #: A download kept in a variable and then run in the same command:
 #: ``$c=irm https://...; iex $c``, ``$c | iex``, a script block made from it,
 #: and the shells' ``c=$(curl ...); eval "$c"`` or ``bash -c "$c"``.
@@ -210,8 +239,21 @@ _DOWNLOAD_VARIABLE_RUN = (
     r"[\"']?\$\{?\2\b"
     # an interpreter told to run it, or a shell reading it as a file
     r"|\b(?:python[23]?|node|perl|ruby|php)\s+(?:-\w+\s+)*-[ce]\s+[\"']?\$\{?\2\b"
-    r"|\b(?:source|\.)\s+/dev/stdin\s+<<<\s*[\"']?\$\{?\2\b"
-    r"|(?:\bsource|(?<![\w.])\.)\s+<\(\s*(?:echo|printf)\b[^)]{0,200}?\$\{?\2\b)"
+    r"|(?:\bsource|(?<![\w.])\.)\s+<\(\s*(?:echo|printf)\b[^)]{0,200}?\$\{?\2\b"
+    r"|\b(?:source|\.)\s+/dev/(?:stdin|fd/0)\s+<<<\s*[\"']?\$\{?\2\b)"
+)
+#: A shell variable run as code by an interpreter, wider than the bound
+#: check above: any flags before ``-c``, ``-e`` or ``-r``, the variable
+#: anywhere in a double-quoted program, more interpreters, awk's
+#: ``system()``, and here-strings.  It joins ``_DOWNLOAD_ASSIGNED`` in the
+#: rule, so it asks only when the same command also fills a variable from a
+#: download.
+_VARIABLE_AS_CODE = (
+    rf"(?is)\b{_INTERPRETERS}\b[^;&|\n\"']{{0,80}}?\s(?:-\w*[cer]|eval)\s+"
+    r"(?:\"(?:\\.|[^\"\\]){0,300}?)?\$\{?[a-z_]\w*"
+    r"|\b[gm]?awk\b[^;&|\n\"']{0,80}?\"(?:\\.|[^\"\\]){0,300}?\$\{?[a-z_]\w*"
+    rf"|\b(?:{_INTERPRETERS}|bash|sh|zsh|dash|ksh)\b[^;&|\n<]{{0,80}}?<<<\s*"
+    r"[\"']?\$\{?[a-z_]\w*"
 )
 #: A variable filled from a download, in any spelling: ``$c=``, ``${c}=``,
 #: ``$global:c=``, ``Set-Variable c (irm ...)``, the download's own
@@ -223,12 +265,19 @@ _DOWNLOAD_VARIABLE_RUN = (
 _DOWNLOAD_ASSIGNED = (
     rf"(?is)\$\{{?(?:\w+:)?\w+\}}?\s*=(?>[^;\n]{{0,200}}?{_DOWNLOAD})"
     rf"|\b(?:set|new)-variable\b(?>[^;\n]{{0,200}}?{_DOWNLOAD})"
+    # PowerShell's short names for them: nv, sv, set
+    r"|(?:^|[;\n{(|&]\s*)(?:nv|sv|set)\s+(?:-\w+\s+)*['\"]?\w+['\"]?"
+    rf"(?>[^;\n]{{0,200}}?{_DOWNLOAD})"
     rf"|{_DOWNLOAD}[^;\n|]{{0,200}}?\s-(?:outvariable|ov)\b"
     r"|(?:^|[\s;&|(])\w+=[\"']?(?:\$\(|`)(?>[^)`]{0,300}?\b(?:curl|wget)\b)"
     # httpie and xh as the command inside the substitution
     r"|(?:^|[\s;&|(])\w+=[\"']?(?:\$\(|`)\s*(?:https?|xh)\s"
     # ``read c < <(curl ...)``: the shell reads the download into a variable
     r"|\bread\b[^;\n|]{0,100}<\s*<\(\s*(?:curl|wget|https?|xh)\b"
+    # mapfile and readarray, a here-string of the download, aria2c and fetch
+    r"|\b(?:read|mapfile|readarray)\b[^;\n|]{0,100}"
+    r"(?:<\s*<\(|<<<\s*[\"']?\$\()\s*(?:curl|wget|https?|xh|aria2c|fetch)\b"
+    r"|(?:^|[\s;&|(])\w+=[\"']?(?:\$\(|`)\s*(?:aria2c|fetch)\s"
 )
 #: A process's environment variables through procfs, its own or another's,
 #: and each thread's copy.
@@ -1987,6 +2036,14 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
         ),
         # -- shell input the gate cannot vouch for ---------------------------
         _rule(
+            "shell.upload-drop-host",
+            "ask",
+            "Ask before uploading a local file to a public drop or webhook "
+            "host (ntfy.sh, webhook.site, transfer.sh, Telegram bots, Discord "
+            "webhooks): anyone with the address can read what arrives.",
+            {"type": "text_regex", "field": "command", "pattern": _DROP_UPLOAD},
+        ),
+        _rule(
             "shell.download-pipe",
             "ask",
             "Ask before running a download directly in a shell.",
@@ -2025,6 +2082,23 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                             "type": "text_regex",
                             "field": "command",
                             "pattern": _DOWNLOAD_ASSIGNED,
+                        },
+                    ],
+                },
+                # a downloaded variable run as code by an interpreter
+                # (``c=$(curl ...); python3 -Ic "$c"``, ``bun -e "$c"``)
+                {
+                    "type": "all",
+                    "of": [
+                        {
+                            "type": "text_regex",
+                            "field": "command",
+                            "pattern": _DOWNLOAD_ASSIGNED,
+                        },
+                        {
+                            "type": "text_regex",
+                            "field": "command",
+                            "pattern": _VARIABLE_AS_CODE,
                         },
                     ],
                 },

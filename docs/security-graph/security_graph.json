@@ -4402,6 +4402,48 @@
   {
    "from": "area:shell",
    "kind": "contains",
+   "to": "rule:builtin.shell.upload-drop-host"
+  },
+  {
+   "from": "rule:builtin.shell.upload-drop-host",
+   "kind": "watches",
+   "to": "signal:text:command"
+  },
+  {
+   "from": "rule:builtin.shell.upload-drop-host",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.shell.upload-drop-host",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.shell.upload-drop-host",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.shell.upload-drop-host",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 6,
+   "from": "rule:builtin.shell.upload-drop-host",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.shell.upload-drop-host",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "area:shell",
+   "kind": "contains",
    "to": "rule:builtin.shell.download-pipe"
   },
   {
@@ -4440,13 +4482,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 27,
+   "cases": 38,
    "from": "rule:builtin.shell.download-pipe",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 26,
+   "cases": 28,
    "from": "rule:builtin.shell.download-pipe",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -4798,7 +4840,7 @@
   {
    "id": "area:shell",
    "kind": "area",
-   "rules": 4
+   "rules": 5
   },
   {
    "id": "area:sql",
@@ -5565,7 +5607,7 @@
    "history": false,
    "id": "builtin.gate.rules",
    "kind": "rule",
-   "near_miss_cases": 21,
+   "near_miss_cases": 22,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6049,7 +6091,7 @@
    "history": false,
    "id": "builtin.secrets.cloud-metadata",
    "kind": "rule",
-   "near_miss_cases": 42,
+   "near_miss_cases": 48,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6266,7 +6308,7 @@
    "history": false,
    "id": "builtin.secrets.variable",
    "kind": "rule",
-   "near_miss_cases": 77,
+   "near_miss_cases": 78,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6301,16 +6343,16 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 27,
-    "PowerShell": 26
+    "Bash": 38,
+    "PowerShell": 28
    },
    "flag_platforms": {
-    "posix": 48,
-    "windows": 53
+    "posix": 61,
+    "windows": 66
    },
    "flag_shells": {
-    "bash": 27,
-    "powershell": 28
+    "bash": 38,
+    "powershell": 30
    },
    "history": false,
    "id": "builtin.shell.download-pipe",
@@ -6454,6 +6496,42 @@
     "tests/ledger/test_replay.py"
    ],
    "text": "Ask before running a shell command the gate could not read in full: the other rules could not be checked against it."
+  },
+  {
+   "area": "shell",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
+    "Bash": 6,
+    "PowerShell": 1
+   },
+   "flag_platforms": {
+    "posix": 7,
+    "windows": 7
+   },
+   "flag_shells": {
+    "bash": 6,
+    "powershell": 1
+   },
+   "history": false,
+   "id": "builtin.shell.upload-drop-host",
+   "kind": "rule",
+   "near_miss_cases": 0,
+   "origin": "builtin",
+   "path_ops": [],
+   "programs": [],
+   "reaches": [
+    "Bash",
+    "PowerShell",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [
+    "text:command"
+   ],
+   "test_files": [],
+   "text": "Ask before uploading a local file to a public drop or webhook host (ntfy.sh, webhook.site, transfer.sh, Telegram bots, Discord webhooks): anyone with the address can read what arrives."
   },
   {
    "area": "sql",
@@ -8585,22 +8663,22 @@
    "gate": 4,
    "git": 11,
    "secrets": 5,
-   "shell": 4,
+   "shell": 5,
    "sql": 2,
    "system": 15
   },
   "corpus_problems": [],
   "effects": {
-   "ask": 53,
+   "ask": 54,
    "deny": 2,
    "warn": 1
   },
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1343,
-  "must_not_flag_entries": 1005,
-  "rules": 56,
+  "must_flag_entries": 1363,
+  "must_not_flag_entries": 1011,
+  "rules": 57,
   "tools_unwatched": [],
   "tools_watched": [
    "Agent",

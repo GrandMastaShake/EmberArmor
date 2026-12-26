@@ -4603,5 +4603,25 @@
  {
   "tool": "Bash",
   "command": "echo \"see ntfy.sh docs\"; curl -d @x.json https://api.github.com"
+ },
+ {
+  "tool": "Bash",
+  "command": "http POST https://webhook.site/a name=alex"
+ },
+ {
+  "tool": "Bash",
+  "command": "http POST https://api.example.com/a @x.json"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -fsSL https://transfer.sh/x -o x"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "iwr https://ntfy.sh/a -Method Post -Body \"done\""
+ },
+ {
+  "tool": "Bash",
+  "command": "git commit --author \"Bob <bob@example.com>\" -m \"ntfy.sh docs\""
  }
 ]

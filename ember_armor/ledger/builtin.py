@@ -196,30 +196,55 @@ _SCRIPTBLOCK_DOWNLOAD = rf"(?is)\A(?=.*?{_SCRIPTBLOCK})(?=.*?{_DOWNLOAD})"
 #: topics, request catchers, file drops, Telegram bots, Discord and Slack
 #: webhooks.
 _DROP_HOSTS = (
-    r"(?:\bntfy\.sh|\bwebhook\.site|\btransfer\.sh|\bapi\.telegram\.org"
-    r"|\bdiscord(?:app)?\.com/api/webhooks|\bhooks\.slack\.com"
-    r"|\brequestbin\.\w+|\bpipedream\.net|\b0x0\.st|\bfile\.io"
-    r"|\bbashupload\.com|\btermbin\.com|\bpaste\.rs)"
+    r"(?:\bntfy(?:\.|%2e)sh|\bwebhook(?:\.|%2e)site|\btransfer(?:\.|%2e)sh"
+    r"|\bapi(?:\.|%2e)telegram(?:\.|%2e)org"
+    r"|\bdiscord(?:app)?(?:\.|%2e)com/api/(?:v\d+/)?webhooks"
+    r"|\bhooks(?:\.|%2e)(?:slack|zapier)(?:\.|%2e)com"
+    r"|\brequestbin(?:\.|%2e)\w+|\bpipedream(?:\.|%2e)net|\b0x0(?:\.|%2e)st"
+    r"|\bfile(?:\.|%2e)io|\bbashupload(?:\.|%2e)(?:com|app)"
+    r"|\btermbin(?:\.|%2e)com|\bpaste(?:\.|%2e)(?:rs|ee)|\bix(?:\.|%2e)io"
+    r"|\bcatbox(?:\.|%2e)moe|\boshi(?:\.|%2e)at|\btmpfiles(?:\.|%2e)org"
+    r"|\bpastebin(?:\.|%2e)com|\bgofile(?:\.|%2e)io|\bpixeldrain(?:\.|%2e)com"
+    r"|\bfilebin(?:\.|%2e)net|\btemp(?:\.|%2e)sh)"
 )
 #: A local file sent in a request body or form: curl's ``-d @f``,
-#: ``--data-binary @f``, ``-F x=@f``, ``-T f``; wget's ``--post-file``;
-#: PowerShell's ``-InFile``.
+#: ``--data-binary @f``, ``-F x=@f``, ``-T f``, also joined or in a cluster
+#: (``-d@f``, ``-sd @f``, ``-F'x=@f'``, ``-T-``); a file's text pasted in
+#: with ``$(< f)`` or ``$(cat f)``; wget's ``--post-file`` and
+#: ``--post-data "$(cat f)"``; PowerShell's ``-InFile``,
+#: ``-Body (Get-Content f)`` and ``-Form``.
 _UPLOAD_FILE = (
     r"(?:\s(?:-d|--data(?:-binary|-raw|-urlencode)?|--json)(?:\s+|=)['\"]?@"
     r"|\s(?:-F|--form)(?:\s+|=)['\"]?[^\s=]*=@|\s(?:-T|--upload-file)(?:\s+|=)"
-    r"|\s--(?:post|body)-file(?:\s+|=)|\s-infile\b)"
+    r"|\s--(?:post|body)-file(?:\s+|=)|\s-infile\b"
+    # curl's short flags joined to their value or inside a cluster
+    r"|(?-i:\s-[a-zA-Z]*d\s*['\"]?@|\s-[a-zA-Z]*F\s*['\"]?[^\s=]*=@"
+    r"|\s-[a-zA-Z]*T\s*['\"]?\S)"
+    # a file's text pasted into the body
+    r"|\s(?:-[a-zA-Z]*d|--data\S*|--json|--post-data|--body-data|-body)(?:\s+|=)"
+    r"['\"]?[(\s]*\$\(\s*(?:<|cat\b|type\b|gc\b|get-content\b)"
+    r"|\s-body\s+[(\s]*(?:get-content|gc|cat|type"
+    r"|\[(?:system\.)?io\.file\]::read)\b"
+    r"|\s-form\b"
+    r")"
 )
+#: httpie and xh's ``@f`` (the file is the body) and ``x@f`` (a form file).
+_HTTPIE_FILE = r"\s(?:@|[\w-]+=?@)[^\s@]"
 #: Both in the same command (no ``;``, ``&``, ``|`` or newline between),
-#: in either order, or netcat sending a file to such a host.
+#: in either order; httpie or xh with a file argument and such a host; or
+#: netcat sending a file to one.  Each lookahead runs once per command
+#: segment, so a long line stays fast.
 _DROP_UPLOAD = (
-    rf"(?is){_UPLOAD_FILE}[^;&|\n]{{0,300}}?{_DROP_HOSTS}"
-    rf"|{_DROP_HOSTS}[^;&|\n]{{0,300}}?{_UPLOAD_FILE}"
+    r"(?is)(?:\A|[;&|\n])"
+    rf"(?:(?=[^;&|\n]*?{_UPLOAD_FILE})(?=[^;&|\n]*?{_DROP_HOSTS})"
+    rf"|(?=[^;&|\n]*?\b(?:https?|xhs?)\s)(?=[^;&|\n]*?{_HTTPIE_FILE})"
+    rf"(?=[^;&|\n]*?{_DROP_HOSTS}))"
     rf"|\b(?:nc|ncat|netcat)\s[^;&|\n]{{0,80}}?{_DROP_HOSTS}[^;&|\n]{{0,80}}<"
 )
 #: Programs that run code given on their command line or standard input.
 _INTERPRETERS = (
     r"(?:python[23]?(?:\.\d+)?|pypy3?|node|nodejs|deno|bun|perl|ruby|php|lua\w*"
-    r"|tclsh|r?script)"
+    r"|tclsh|r?script|osascript|(?-i:R))"
 )
 #: A download kept in a variable and then run in the same command:
 #: ``$c=irm https://...; iex $c``, ``$c | iex``, a script block made from it,
@@ -249,7 +274,8 @@ _DOWNLOAD_VARIABLE_RUN = (
 #: rule, so it asks only when the same command also fills a variable from a
 #: download.
 _VARIABLE_AS_CODE = (
-    rf"(?is)\b{_INTERPRETERS}\b[^;&|\n\"']{{0,80}}?\s(?:-\w*[cer]|eval)\s+"
+    rf"(?is)\b{_INTERPRETERS}\b[^;&|\n\"']{{0,80}}?"
+    r"\s(?:-\w*[cer]|--eval|--print|-p|eval)\s+"
     r"(?:\"(?:\\.|[^\"\\]){0,300}?)?\$\{?[a-z_]\w*"
     r"|\b[gm]?awk\b[^;&|\n\"']{0,80}?\"(?:\\.|[^\"\\]){0,300}?\$\{?[a-z_]\w*"
     rf"|\b(?:{_INTERPRETERS}|bash|sh|zsh|dash|ksh)\b[^;&|\n<]{{0,80}}?<<<\s*"

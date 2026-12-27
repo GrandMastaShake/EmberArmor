@@ -7,7 +7,7 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 - Rules: 57 (ask 54, deny 2, warn 1)
 - Areas: cloud 10, delete 5, gate 4, git 11, secrets 5, shell 5, sql 2, system 15
-- Corpus: 1363 must-flag, 1011 must-not-flag entries
+- Corpus: 1382 must-flag, 1016 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file +3
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -135,12 +135,12 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.git.branch-force-delete | ask | git | Bash 4, PowerShell 1 | bash 4, powershell 1 | 4 | 0 |  |
 | builtin.git.clean | ask | git | Bash 9, PowerShell 2 | bash 9, powershell 2 | 3 | 2 |  |
-| builtin.git.config-program | ask | git, path:write, text:command | Bash 84, PowerShell 25, Write 6 | bash 84, cmd 1, powershell 19 | 163 | 1 |  |
+| builtin.git.config-program | ask | git, path:write, text:command | Bash 84, PowerShell 25, Write 6 | bash 84, cmd 1, powershell 19 | 164 | 1 |  |
 | builtin.git.discard-worktree | ask | git | Bash 13, PowerShell 2 | bash 13, powershell 2 | 14 | 0 |  |
 | builtin.git.force-push | ask | git | Bash 12, PowerShell 5 | bash 13, powershell 4 | 19 | 13 |  |
 | builtin.git.force-push-lease | warn | git | Bash 2, PowerShell 1 | bash 2, powershell 1 | 19 | 1 |  |
 | builtin.git.history-prune | ask | git | Bash 3, PowerShell 2 | bash 3, powershell 2 | 5 | 0 |  |
-| builtin.git.remote-change | ask | git | Bash 27, PowerShell 5 | bash 27, powershell 5 | 163 | 0 |  |
+| builtin.git.remote-change | ask | git | Bash 27, PowerShell 5 | bash 27, powershell 5 | 164 | 0 |  |
 | builtin.git.remote-delete | ask | git | Bash 3, PowerShell 1 | bash 3, powershell 1 | 19 | 0 |  |
 | builtin.git.reset-hard | ask | git | Bash 34, PowerShell 26 | bash 35, cmd 8, powershell 25 | 3 | 3 |  |
 | builtin.git.stash-drop | ask | git | Bash 2, PowerShell 2 | bash 2, powershell 2 | 5 | 0 |  |
@@ -149,7 +149,7 @@ Fixed: no exception can drop the rule.
 
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
-| builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +11 | Bash 8, PowerShell 3, WebFetch 2, mcp__atlassian__confluence_upload 1, mcp__atlassian__jira_create 1, mcp__fetch__fetch 1, mcp__http__send 1, mcp__web__batch 1, mcp__web__get 1 | bash 8, powershell 3 | 48 | 0 |  |
+| builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +11 | Bash 8, PowerShell 3, WebFetch 2, mcp__atlassian__confluence_upload 1, mcp__atlassian__jira_create 1, mcp__fetch__fetch 1, mcp__http__send 1, mcp__web__batch 1, mcp__web__get 1 | bash 8, powershell 3 | 52 | 0 |  |
 | builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +4 | Bash 10, PowerShell 5, Read 1 | bash 10, cmd 1, powershell 5 | 31 | 0 |  |
 | builtin.secrets.keychain | ask | security | Bash 13 | bash 13 | 8 | 0 |  |
 | builtin.secrets.read | ask | path:read | Bash 75, Grep 4, PowerShell 25, Read 18, mcp__*__move_file 1, mcp__*__read_file 1, mcp__*__read_multiple_files 1, mcp__*__read_text_file 1 | bash 75, cmd 1, powershell 25 | - | 5 |  |
@@ -159,11 +159,11 @@ Fixed: no exception can drop the rule.
 
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
-| builtin.shell.download-pipe | ask | dynamic:download_pipe, dynamic:eval,pipe_to_shell,nested_dynamic,variable_command, text:command | Bash 38, PowerShell 28 | bash 38, powershell 30 | - | 3 |  |
+| builtin.shell.download-pipe | ask | dynamic:download_pipe, dynamic:eval,pipe_to_shell,nested_dynamic,variable_command, text:command | Bash 41, PowerShell 28 | bash 41, powershell 30 | - | 3 |  |
 | builtin.shell.rsync-remote-shell | ask | rsync, text:command | Bash 20, PowerShell 1 | bash 20, powershell 1 | 13 | 0 |  |
 | builtin.shell.unknown-directory | ask | unknown-directory | Bash 1, PowerShell 1 | bash 1, powershell 1 | - | 4 |  |
 | builtin.shell.unreadable | ask | dynamic:parse_error,encoded_command | Bash 4, PowerShell 3 | bash 3, powershell 2 | - | 2 |  |
-| builtin.shell.upload-drop-host | ask | text:command | Bash 6, PowerShell 1 | bash 6, powershell 1 | - | 0 |  |
+| builtin.shell.upload-drop-host | ask | text:command | Bash 20, PowerShell 3 | bash 20, powershell 3 | - | 0 |  |
 
 ### sql
 

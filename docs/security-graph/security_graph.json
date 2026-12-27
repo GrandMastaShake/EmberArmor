@@ -4430,13 +4430,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 6,
+   "cases": 20,
    "from": "rule:builtin.shell.upload-drop-host",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 1,
+   "cases": 3,
    "from": "rule:builtin.shell.upload-drop-host",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -4482,7 +4482,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 38,
+   "cases": 41,
    "from": "rule:builtin.shell.download-pipe",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -5725,7 +5725,7 @@
    "history": false,
    "id": "builtin.git.config-program",
    "kind": "rule",
-   "near_miss_cases": 163,
+   "near_miss_cases": 164,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -5935,7 +5935,7 @@
    "history": false,
    "id": "builtin.git.remote-change",
    "kind": "rule",
-   "near_miss_cases": 163,
+   "near_miss_cases": 164,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6091,7 +6091,7 @@
    "history": false,
    "id": "builtin.secrets.cloud-metadata",
    "kind": "rule",
-   "near_miss_cases": 48,
+   "near_miss_cases": 52,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6343,15 +6343,15 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 38,
+    "Bash": 41,
     "PowerShell": 28
    },
    "flag_platforms": {
-    "posix": 61,
-    "windows": 66
+    "posix": 64,
+    "windows": 69
    },
    "flag_shells": {
-    "bash": 38,
+    "bash": 41,
     "powershell": 30
    },
    "history": false,
@@ -6503,16 +6503,16 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 6,
-    "PowerShell": 1
+    "Bash": 20,
+    "PowerShell": 3
    },
    "flag_platforms": {
-    "posix": 7,
-    "windows": 7
+    "posix": 23,
+    "windows": 23
    },
    "flag_shells": {
-    "bash": 6,
-    "powershell": 1
+    "bash": 20,
+    "powershell": 3
    },
    "history": false,
    "id": "builtin.shell.upload-drop-host",
@@ -8676,8 +8676,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1363,
-  "must_not_flag_entries": 1011,
+  "must_flag_entries": 1382,
+  "must_not_flag_entries": 1016,
   "rules": 57,
   "tools_unwatched": [],
   "tools_watched": [

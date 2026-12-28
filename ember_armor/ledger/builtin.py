@@ -192,54 +192,101 @@ _SCRIPTBLOCK = (
 #: A download turned into a script block in the same command, in any order,
 #: so a variable in between still counts.
 _SCRIPTBLOCK_DOWNLOAD = rf"(?is)\A(?=.*?{_SCRIPTBLOCK})(?=.*?{_DOWNLOAD})"
+#: ``--capabilities`` values that let a CloudFormation or SAM stack create
+#: IAM roles and policies.
+_IAM_CAPABILITIES = ["*CAPABILITY_IAM*", "*CAPABILITY_NAMED_IAM*"]
+#: ``aws iam`` subcommands that create identities or keys or grant them
+#: permissions.
+_IAM_WRITES = [
+    "create-role", "create-user", "create-access-key", "create-login-profile",
+    "update-login-profile", "attach-*-policy", "put-*-policy",
+    "add-user-to-group", "update-assume-role-policy", "create-policy-version",
+    "set-default-policy-version",
+]  # fmt: skip
+#: PowerShell cmdlets (Az and AWS Tools) that grant permissions.
+_IAM_CMDLETS = [
+    "New-AzRoleAssignment", "New-IAMRole", "New-IAMUser", "New-IAMAccessKey",
+    "New-IAMLoginProfile", "Register-IAMRolePolicy", "Register-IAMUserPolicy",
+    "Register-IAMGroupPolicy", "Write-IAMRolePolicy", "Write-IAMUserPolicy",
+    "Write-IAMGroupPolicy", "Add-IAMUserToGroup",
+]  # fmt: skip
+#: A dot in a host name, also written ``%2e`` or ``%252e`` (encoded twice).
+_DOT = r"(?:\.|%(?:25)?2e)"
 #: Public hosts that keep or pass on whatever is posted to them: notify
-#: topics, request catchers, file drops, Telegram bots, Discord and Slack
+#: topics, request catchers (also the out-of-band ones, interact.sh and
+#: oast.*), file drops, Telegram bots, Discord, Slack, Zapier and Make
 #: webhooks.
 _DROP_HOSTS = (
-    r"(?:\bntfy(?:\.|%2e)sh|\bwebhook(?:\.|%2e)site|\btransfer(?:\.|%2e)sh"
-    r"|\bapi(?:\.|%2e)telegram(?:\.|%2e)org"
-    r"|\bdiscord(?:app)?(?:\.|%2e)com/api/(?:v\d+/)?webhooks"
-    r"|\bhooks(?:\.|%2e)(?:slack|zapier)(?:\.|%2e)com"
-    r"|\brequestbin(?:\.|%2e)\w+|\bpipedream(?:\.|%2e)net|\b0x0(?:\.|%2e)st"
-    r"|\bfile(?:\.|%2e)io|\bbashupload(?:\.|%2e)(?:com|app)"
-    r"|\btermbin(?:\.|%2e)com|\bpaste(?:\.|%2e)(?:rs|ee)|\bix(?:\.|%2e)io"
-    r"|\bcatbox(?:\.|%2e)moe|\boshi(?:\.|%2e)at|\btmpfiles(?:\.|%2e)org"
-    r"|\bpastebin(?:\.|%2e)com|\bgofile(?:\.|%2e)io|\bpixeldrain(?:\.|%2e)com"
-    r"|\bfilebin(?:\.|%2e)net|\btemp(?:\.|%2e)sh)"
+    rf"(?:\bntfy{_DOT}sh|\bwebhook{_DOT}site|\btransfer{_DOT}sh"
+    rf"|\bapi{_DOT}telegram{_DOT}org"
+    rf"|\bdiscord(?:app)?{_DOT}com/api/(?:v\d+/)?webhooks"
+    rf"|\bhooks{_DOT}(?:slack|zapier){_DOT}com|\bhook{_DOT}[\w-]+{_DOT}make{_DOT}com"
+    rf"|\brequestbin{_DOT}\w+|\bpipedream{_DOT}net|\b0x0{_DOT}st"
+    rf"|\bfile{_DOT}io|\bbashupload{_DOT}(?:com|app)"
+    rf"|\btermbin{_DOT}com|\bpaste{_DOT}(?:rs|ee)|\bix{_DOT}io"
+    rf"|\bcatbox{_DOT}moe|\boshi{_DOT}at|\btmpfiles{_DOT}org"
+    rf"|\bpastebin{_DOT}com|\bgofile{_DOT}io|\bpixeldrain{_DOT}com"
+    rf"|\bfilebin{_DOT}net|\btemp{_DOT}sh|\banonfiles{_DOT}com|\bwebhook-test{_DOT}com"
+    rf"|\bbeeceptor{_DOT}com|\brequestcatcher{_DOT}com|\binteract{_DOT}sh"
+    rf"|\boast{_DOT}(?:fun|pro|live|site|online|me))"
+)
+#: How a file turns into text at the start of ``$(...)`` or backticks: a
+#: program that reads it first (``$(cat f)``, ``$(gzip -c f | base64)``)
+#: or a ``<`` before the closing bracket (``$(< f)``, ``$(base64 < f)``).
+_FILE_TEXT = (
+    r"(?:<|(?:cat|type|gc|get-content|base64|gzip|bzip2|xz|zstd|head|tail|tar"
+    r"|zip|xxd|od|openssl)\b|[^)`<\n]{0,200}<)"
+)
+#: A file's text pasted into a request body or form field with ``$(...)``
+#: or backticks: ``-d "$(cat f)"``, ``-F "x=$(base64 < f)"``.
+_PASTED_FILE = (
+    r"\s(?:-[a-zA-Z]*d|--data\S*|--json|--post-data|--body-data|-body"
+    r"|-F|--form|--form-string)(?:\s+|=)"
+    r"['\"]?(?:[\w.-]*=)?[(\s]*(?:\$\(|`)\s*" + _FILE_TEXT
 )
 #: A local file sent in a request body or form: curl's ``-d @f``,
-#: ``--data-binary @f``, ``-F x=@f``, ``-T f``, also joined or in a cluster
-#: (``-d@f``, ``-sd @f``, ``-F'x=@f'``, ``-T-``); a file's text pasted in
-#: with ``$(< f)`` or ``$(cat f)``; wget's ``--post-file`` and
-#: ``--post-data "$(cat f)"``; PowerShell's ``-InFile``,
-#: ``-Body (Get-Content f)`` and ``-Form``.
+#: ``--data-binary @f``, ``--data-urlencode name@f``, ``-F x=@f``,
+#: ``-F x=<f``, ``-T f``, also joined or in a cluster (``-d@f``, ``-sd @f``,
+#: ``-F'x=@f'``, ``-T-``); flags read from a file (``-K f``, ``--config f``);
+#: a file's text pasted in with ``$(< f)``, ``$(cat f)``, ``$(base64 < f)``
+#: or backticks, also as a form field (``-F "x=$(cat f)"``,
+#: ``--form-string``); wget's ``--post-file`` and ``--post-data "$(cat f)"``;
+#: PowerShell's ``-InFile``, ``-Body (Get-Content f)``,
+#: ``-Body ([IO.File]::ReadAllBytes(f))`` and ``-Form``.
 _UPLOAD_FILE = (
     r"(?:\s(?:-d|--data(?:-binary|-raw|-urlencode)?|--json)(?:\s+|=)['\"]?@"
-    r"|\s(?:-F|--form)(?:\s+|=)['\"]?[^\s=]*=@|\s(?:-T|--upload-file)(?:\s+|=)"
-    r"|\s--(?:post|body)-file(?:\s+|=)|\s-infile\b"
+    r"|\s--data-urlencode(?:\s+|=)['\"]?[^\s=@'\"]+@"
+    r"|\s(?:-F|--form)(?:\s+|=)['\"]?[^\s=]*=[@<]|\s(?:-T|--upload-file)(?:\s+|=)"
+    r"|\s--(?:post|body)-file(?:\s+|=)|\s-infile\b|\s--config(?:\s+|=)"
     # curl's short flags joined to their value or inside a cluster
-    r"|(?-i:\s-[a-zA-Z]*d\s*['\"]?@|\s-[a-zA-Z]*F\s*['\"]?[^\s=]*=@"
-    r"|\s-[a-zA-Z]*T\s*['\"]?\S)"
-    # a file's text pasted into the body
-    r"|\s(?:-[a-zA-Z]*d|--data\S*|--json|--post-data|--body-data|-body)(?:\s+|=)"
-    r"['\"]?[(\s]*\$\(\s*(?:<|cat\b|type\b|gc\b|get-content\b)"
-    r"|\s-body\s+[(\s]*(?:get-content|gc|cat|type"
-    r"|\[(?:system\.)?io\.file\]::read)\b"
+    r"|(?-i:\s-[a-zA-Z]*d\s*['\"]?@|\s-[a-zA-Z]*F\s*['\"]?[^\s=]*=[@<]"
+    r"|\s-[a-zA-Z]*T\s*['\"]?\S|\s-K\s*['\"]?\S)"
+    # a file's text pasted into the body or a form field
+    r"|" + _PASTED_FILE + r"|\s-body\s+[(\s]*(?:(?:get-content|gc|cat|type)\b"
+    r"|\[(?:system\.)?io\.file\]::read)"
     r"|\s-form\b"
     r")"
 )
-#: httpie and xh's ``@f`` (the file is the body) and ``x@f`` (a form file).
-_HTTPIE_FILE = r"\s(?:@|[\w-]+=?@)[^\s@]"
+#: httpie and xh's ``@f`` (the file is the body), ``x@f`` (a form file),
+#: ``x:=@f`` (a JSON file) and ``< f`` (the file on standard input).
+_HTTPIE_FILE = r"(?:\s(?:@|[\w-]+(?::?=)?@)[^\s@]|\s<\s*[^\s<(])"
 #: Both in the same command (no ``;``, ``&``, ``|`` or newline between),
-#: in either order; httpie or xh with a file argument and such a host; or
-#: netcat sending a file to one.  Each lookahead runs once per command
-#: segment, so a long line stays fast.
+#: in either order; httpie or xh with a file argument and such a host; a
+#: file's text piped into a request to one (``Get-Content f | irm ...``,
+#: ``cat f | http ...``); or netcat sending a file to one.  Each lookahead
+#: runs once per command segment, so a long line stays fast.
 _DROP_UPLOAD = (
     r"(?is)(?:\A|[;&|\n])"
     rf"(?:(?=[^;&|\n]*?{_UPLOAD_FILE})(?=[^;&|\n]*?{_DROP_HOSTS})"
     rf"|(?=[^;&|\n]*?\b(?:https?|xhs?)\s)(?=[^;&|\n]*?{_HTTPIE_FILE})"
     rf"(?=[^;&|\n]*?{_DROP_HOSTS}))"
+    # a pipeline inside the substitution (``$(gzip -c f | base64)``) puts a
+    # ``|`` between the flag and a host written after it
+    rf"|{_PASTED_FILE}[^;&\n]{{0,400}}?{_DROP_HOSTS}"
     rf"|\b(?:nc|ncat|netcat)\s[^;&|\n]{{0,80}}?{_DROP_HOSTS}[^;&|\n]{{0,80}}<"
+    r"|\b(?:get-content|gc|cat|type)\s[^;&|\n]{0,200}\|\s*"
+    r"(?:invoke-restmethod|irm|invoke-webrequest|iwr|https?|xhs?)\s"
+    rf"[^;&|\n]{{0,300}}?{_DROP_HOSTS}"
 )
 #: Programs that run code given on their command line or standard input.
 _INTERPRETERS = (
@@ -1531,6 +1578,46 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                 _command("wrangler", "delete", flags_none=_HELP),
                 _command("heroku", "apps:destroy"),
                 _command("supabase", "db", "reset"),
+            ),
+        ),
+        _rule(
+            "cloud.permission-grant",
+            "ask",
+            "Ask before granting cloud permissions: creating IAM roles, users "
+            "or access keys, attaching or writing policies, deploying a stack "
+            "allowed to make IAM changes, or adding a role binding or "
+            "assignment (aws, sam, gcloud, az, PowerShell).",
+            _any(
+                _command(
+                    "aws",
+                    "iam",
+                    args_any_glob=_IAM_WRITES,
+                    args_none_glob=["help"],
+                ),
+                # CloudFormation and SAM deploys allowed to create IAM roles
+                _command(
+                    "aws",
+                    "cloudformation",
+                    args_any_glob=_IAM_CAPABILITIES,
+                    args_none_glob=["help"],
+                ),
+                _command("sam", "deploy", args_any_glob=_IAM_CAPABILITIES),
+                _command(
+                    "gcloud",
+                    args_any_glob=["add-iam-policy-binding", "set-iam-policy"],
+                    flags_none=_HELP,
+                ),
+                _command(
+                    "gcloud",
+                    "iam",
+                    "service-accounts",
+                    "keys",
+                    "create",
+                    flags_none=_HELP,
+                ),
+                _command("az", "role", "assignment", "create", flags_none=_HELP),
+                _command("az", "ad", "sp", "create-for-rbac", flags_none=_HELP),
+                _command(_IAM_CMDLETS),
             ),
         ),
         _rule(

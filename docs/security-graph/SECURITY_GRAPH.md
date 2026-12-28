@@ -5,9 +5,9 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 ## At a glance
 
-- Rules: 57 (ask 54, deny 2, warn 1)
-- Areas: cloud 10, delete 5, gate 4, git 11, secrets 5, shell 5, sql 2, system 15
-- Corpus: 1382 must-flag, 1016 must-not-flag entries
+- Rules: 58 (ask 55, deny 2, warn 1)
+- Areas: cloud 11, delete 5, gate 4, git 11, secrets 5, shell 5, sql 2, system 15
+- Corpus: 1427 must-flag, 1043 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file +3
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -18,7 +18,7 @@ Edge labels count rules. The dashed box is what no rule looks at.
 
 ```mermaid
 flowchart LR
-  A_cloud["cloud (10)"]
+  A_cloud["cloud (11)"]
   A_delete["delete (5)"]
   A_gate["gate (4)"]
   A_git["git (11)"]
@@ -30,7 +30,7 @@ flowchart LR
   G_write["file write tools: Edit, MultiEdit, NotebookEdit, Write, mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__write_file"]
   G_read["file read tools: Grep, Read, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file"]
   G_none["not watched: -"]
-  A_cloud -- 10 --> G_shell
+  A_cloud -- 11 --> G_shell
   A_delete -- 5 --> G_shell
   A_gate -- 2 --> G_read
   A_gate -- 4 --> G_shell
@@ -106,7 +106,8 @@ Fixed: no exception can drop the rule.
 | builtin.cloud.gh-repo-delete | ask | gh | Bash 1, PowerShell 1 | bash 1, powershell 1 | 4 | 0 |  |
 | builtin.cloud.kubectl-delete | ask | kubectl, oc | Bash 5, PowerShell 1 | bash 5, powershell 1 | 1 | 0 |  |
 | builtin.cloud.npm-unpublish | ask | npm, pnpm | Bash 1, PowerShell 2 | bash 1, powershell 2 | 3 | 0 |  |
-| builtin.cloud.resource-delete | ask | aws, az, cdk, cdktf, fly +8 | Bash 14, PowerShell 1 | bash 14, powershell 1 | 12 | 0 |  |
+| builtin.cloud.permission-grant | ask | add-iamusertogroup, aws, az, gcloud, new-azroleassignment +11 | Bash 15, PowerShell 3 | bash 15, powershell 3 | 11 | 0 |  |
+| builtin.cloud.resource-delete | ask | aws, az, cdk, cdktf, fly +8 | Bash 14, PowerShell 1 | bash 14, powershell 1 | 22 | 0 |  |
 | builtin.cloud.terraform-destroy | ask | terraform, terragrunt, tofu | Bash 7, PowerShell 2 | bash 7, powershell 2 | 4 | 0 |  |
 | builtin.cloud.vercel-remove | ask | vc, vercel | Bash 10, PowerShell 3 | bash 10, powershell 3 | 3 | 0 |  |
 
@@ -135,12 +136,12 @@ Fixed: no exception can drop the rule.
 |---|---|---|---|---|---|---|---|
 | builtin.git.branch-force-delete | ask | git | Bash 4, PowerShell 1 | bash 4, powershell 1 | 4 | 0 |  |
 | builtin.git.clean | ask | git | Bash 9, PowerShell 2 | bash 9, powershell 2 | 3 | 2 |  |
-| builtin.git.config-program | ask | git, path:write, text:command | Bash 84, PowerShell 25, Write 6 | bash 84, cmd 1, powershell 19 | 164 | 1 |  |
+| builtin.git.config-program | ask | git, path:write, text:command | Bash 84, PowerShell 25, Write 6 | bash 84, cmd 1, powershell 19 | 165 | 1 |  |
 | builtin.git.discard-worktree | ask | git | Bash 13, PowerShell 2 | bash 13, powershell 2 | 14 | 0 |  |
 | builtin.git.force-push | ask | git | Bash 12, PowerShell 5 | bash 13, powershell 4 | 19 | 13 |  |
 | builtin.git.force-push-lease | warn | git | Bash 2, PowerShell 1 | bash 2, powershell 1 | 19 | 1 |  |
 | builtin.git.history-prune | ask | git | Bash 3, PowerShell 2 | bash 3, powershell 2 | 5 | 0 |  |
-| builtin.git.remote-change | ask | git | Bash 27, PowerShell 5 | bash 27, powershell 5 | 164 | 0 |  |
+| builtin.git.remote-change | ask | git | Bash 27, PowerShell 5 | bash 27, powershell 5 | 165 | 0 |  |
 | builtin.git.remote-delete | ask | git | Bash 3, PowerShell 1 | bash 3, powershell 1 | 19 | 0 |  |
 | builtin.git.reset-hard | ask | git | Bash 34, PowerShell 26 | bash 35, cmd 8, powershell 25 | 3 | 3 |  |
 | builtin.git.stash-drop | ask | git | Bash 2, PowerShell 2 | bash 2, powershell 2 | 5 | 0 |  |
@@ -149,7 +150,7 @@ Fixed: no exception can drop the rule.
 
 | Rule | Effect | Watches | Cases | Shells | Near | Tests | Fixed |
 |---|---|---|---|---|---|---|---|
-| builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +11 | Bash 8, PowerShell 3, WebFetch 2, mcp__atlassian__confluence_upload 1, mcp__atlassian__jira_create 1, mcp__fetch__fetch 1, mcp__http__send 1, mcp__web__batch 1, mcp__web__get 1 | bash 8, powershell 3 | 52 | 0 |  |
+| builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +11 | Bash 8, PowerShell 3, WebFetch 2, mcp__atlassian__confluence_upload 1, mcp__atlassian__jira_create 1, mcp__fetch__fetch 1, mcp__http__send 1, mcp__web__batch 1, mcp__web__get 1 | bash 8, powershell 3 | 65 | 0 |  |
 | builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +4 | Bash 10, PowerShell 5, Read 1 | bash 10, cmd 1, powershell 5 | 31 | 0 |  |
 | builtin.secrets.keychain | ask | security | Bash 13 | bash 13 | 8 | 0 |  |
 | builtin.secrets.read | ask | path:read | Bash 75, Grep 4, PowerShell 25, Read 18, mcp__*__move_file 1, mcp__*__read_file 1, mcp__*__read_multiple_files 1, mcp__*__read_text_file 1 | bash 75, cmd 1, powershell 25 | - | 5 |  |
@@ -163,7 +164,7 @@ Fixed: no exception can drop the rule.
 | builtin.shell.rsync-remote-shell | ask | rsync, text:command | Bash 20, PowerShell 1 | bash 20, powershell 1 | 13 | 0 |  |
 | builtin.shell.unknown-directory | ask | unknown-directory | Bash 1, PowerShell 1 | bash 1, powershell 1 | - | 4 |  |
 | builtin.shell.unreadable | ask | dynamic:parse_error,encoded_command | Bash 4, PowerShell 3 | bash 3, powershell 2 | - | 2 |  |
-| builtin.shell.upload-drop-host | ask | text:command | Bash 20, PowerShell 3 | bash 20, powershell 3 | - | 0 |  |
+| builtin.shell.upload-drop-host | ask | text:command | Bash 43, PowerShell 6 | bash 43, powershell 6 | - | 0 |  |
 
 ### sql
 
@@ -186,7 +187,7 @@ Fixed: no exception can drop the rule.
 | builtin.system.disk | ask | bcdedit, blkdiscard, clear-disk, dd, diskpart +25 | Bash 6, PowerShell 9 | bash 6, powershell 9 | 7 | 0 |  |
 | builtin.system.firewall-off | ask | ip6tables, iptables, netsh, nft, pfctl +4 | Bash 12, PowerShell 6 | bash 12, powershell 6 | 8 | 0 |  |
 | builtin.system.login-files | ask | path:delete, path:write | Bash 9, Edit 2, PowerShell 3, Write 5, mcp__*__move_file 1, mcp__*__write_file 1 | bash 9, powershell 3 | - | 1 |  |
-| builtin.system.mcp-config | ask | amp, bun, bunx, claude, claude-code +23 | Bash 32, Edit 1, PowerShell 13, Write 31 | bash 32, cmd 5, powershell 13 | 55 | 1 |  |
+| builtin.system.mcp-config | ask | amp, bun, bunx, claude, claude-code +23 | Bash 33, Edit 1, PowerShell 13, Write 31 | bash 33, cmd 5, powershell 13 | 55 | 1 |  |
 | builtin.system.python-startup | ask | path:write | Bash 3, PowerShell 1, Write 2 | bash 3, powershell 1 | - | 0 |  |
 | builtin.system.registry-defences | ask | new-item, new-itemproperty, reg, set-itemproperty | Bash 1, PowerShell 3 | bash 1, powershell 3 | 11 | 0 |  |
 | builtin.system.registry-delete | ask | clear-item, clear-itemproperty, reg, remove-item, remove-itemproperty | Bash 3, PowerShell 6 | bash 3, powershell 6 | 37 | 0 |  |

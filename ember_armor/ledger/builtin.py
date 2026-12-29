@@ -201,21 +201,44 @@ _IAM_WRITES = [
     "create-role", "create-user", "create-access-key", "create-login-profile",
     "update-login-profile", "attach-*-policy", "put-*-policy",
     "add-user-to-group", "update-assume-role-policy", "create-policy-version",
-    "set-default-policy-version",
+    "set-default-policy-version", "create-policy", "create-group",
+    "put-*-permissions-boundary", "add-role-to-instance-profile",
+    "update-access-key", "create-service-specific-credential",
+    "upload-ssh-public-key", "upload-signing-certificate",
+    "create-saml-provider", "create-open-id-connect-provider",
 ]  # fmt: skip
 #: PowerShell cmdlets (Az and AWS Tools) that grant permissions.
 _IAM_CMDLETS = [
     "New-AzRoleAssignment", "New-IAMRole", "New-IAMUser", "New-IAMAccessKey",
     "New-IAMLoginProfile", "Register-IAMRolePolicy", "Register-IAMUserPolicy",
     "Register-IAMGroupPolicy", "Write-IAMRolePolicy", "Write-IAMUserPolicy",
-    "Write-IAMGroupPolicy", "Add-IAMUserToGroup",
+    "Write-IAMGroupPolicy", "Add-IAMUserToGroup", "New-IAMPolicy",
+    "New-IAMGroup", "Add-IAMRoleToInstanceProfile", "New-AzRoleDefinition",
+    "New-AzADServicePrincipal", "New-AzADAppCredential", "New-AzADSpCredential",
+    "Add-AzADGroupMember", "Set-AzKeyVaultAccessPolicy",
+    "New-MgRoleManagementDirectoryRoleAssignment",
 ]  # fmt: skip
-#: A dot in a host name, also written ``%2e`` or ``%252e`` (encoded twice).
-_DOT = r"(?:\.|%(?:25)?2e)"
+#: AWS commands, other than ``aws iam``, that open a resource to other
+#: accounts or to everyone through its own policy, ACL or grant.
+_AWS_RESOURCE_GRANTS = [
+    ("s3api", ["put-bucket-policy", "put-bucket-acl", "put-object-acl",
+               "put-public-access-block", "put-bucket-ownership-controls"]),
+    ("lambda", ["add-permission", "add-layer-version-permission"]),
+    ("kms", ["create-grant", "put-key-policy"]),
+    ("secretsmanager", ["put-resource-policy"]),
+    ("ecr", ["set-repository-policy"]),
+    ("sns", ["add-permission", "set-topic-attributes"]),
+    ("sqs", ["add-permission"]),
+    ("organizations", ["attach-policy"]),
+    ("sso-admin", ["attach-*", "put-inline-policy-to-permission-set",
+                   "create-account-assignment"]),
+]  # fmt: skip
+#: A dot in a host name, also written ``%2e``, ``%252e`` or encoded again.
+_DOT = r"(?:\.|%(?:25){0,3}2e)"
 #: Public hosts that keep or pass on whatever is posted to them: notify
-#: topics, request catchers (also the out-of-band ones, interact.sh and
-#: oast.*), file drops, Telegram bots, Discord, Slack, Zapier and Make
-#: webhooks.
+#: topics, request catchers (also the out-of-band ones: interact.sh,
+#: oast.*, Burp Collaborator), file drops, Telegram bots, Discord, Slack,
+#: Zapier and Make webhooks.
 _DROP_HOSTS = (
     rf"(?:\bntfy{_DOT}sh|\bwebhook{_DOT}site|\btransfer{_DOT}sh"
     rf"|\bapi{_DOT}telegram{_DOT}org"
@@ -228,21 +251,24 @@ _DROP_HOSTS = (
     rf"|\bpastebin{_DOT}com|\bgofile{_DOT}io|\bpixeldrain{_DOT}com"
     rf"|\bfilebin{_DOT}net|\btemp{_DOT}sh|\banonfiles{_DOT}com|\bwebhook-test{_DOT}com"
     rf"|\bbeeceptor{_DOT}com|\brequestcatcher{_DOT}com|\binteract{_DOT}sh"
-    rf"|\boast{_DOT}(?:fun|pro|live|site|online|me))"
+    rf"|\boast{_DOT}(?:fun|pro|live|site|online|me)|\boastify{_DOT}com"
+    rf"|\bburpcollaborator{_DOT}net|\bhookbin{_DOT}com|\bsmee{_DOT}io)"
 )
 #: How a file turns into text at the start of ``$(...)`` or backticks: a
-#: program that reads it first (``$(cat f)``, ``$(gzip -c f | base64)``)
+#: program that reads it first (``$(cat f)``, ``$(gzip -c f | base64)``,
+#: ``$(sed -n 1,9p f)``)
 #: or a ``<`` before the closing bracket (``$(< f)``, ``$(base64 < f)``).
 _FILE_TEXT = (
     r"(?:<|(?:cat|type|gc|get-content|base64|gzip|bzip2|xz|zstd|head|tail|tar"
-    r"|zip|xxd|od|openssl)\b|[^)`<\n]{0,200}<)"
+    r"|zip|xxd|od|openssl|sed|awk|gawk|cut|jq|strings|dd|nl)\b|[^)`<\n]{0,200}<)"
 )
 #: A file's text pasted into a request body or form field with ``$(...)``
-#: or backticks: ``-d "$(cat f)"``, ``-F "x=$(base64 < f)"``.
+#: or backticks: ``-d "$(cat f)"``, ``-F "x=$(base64 < f)"``,
+#: ``-H "X: $(cat f)"``, ``-d "${v:-$(cat f)}"``.
 _PASTED_FILE = (
     r"\s(?:-[a-zA-Z]*d|--data\S*|--json|--post-data|--body-data|-body"
-    r"|-F|--form|--form-string)(?:\s+|=)"
-    r"['\"]?(?:[\w.-]*=)?[(\s]*(?:\$\(|`)\s*" + _FILE_TEXT
+    r"|-F|--form|--form-string|-H|--header)(?:\s+|=)"
+    r"['\"]?(?:[\w.-]*[=:]\s*)?[(\s]*(?:\$\{[^}$]{0,40}?)?(?:\$\(|`)\s*" + _FILE_TEXT
 )
 #: A local file sent in a request body or form: curl's ``-d @f``,
 #: ``--data-binary @f``, ``--data-urlencode name@f``, ``-F x=@f``,
@@ -252,7 +278,7 @@ _PASTED_FILE = (
 #: or backticks, also as a form field (``-F "x=$(cat f)"``,
 #: ``--form-string``); wget's ``--post-file`` and ``--post-data "$(cat f)"``;
 #: PowerShell's ``-InFile``, ``-Body (Get-Content f)``,
-#: ``-Body ([IO.File]::ReadAllBytes(f))`` and ``-Form``.
+#: ``-Body ([IO.File]::ReadAllBytes(f))``, ``::OpenRead(f)`` and ``-Form``.
 _UPLOAD_FILE = (
     r"(?:\s(?:-d|--data(?:-binary|-raw|-urlencode)?|--json)(?:\s+|=)['\"]?@"
     r"|\s--data-urlencode(?:\s+|=)['\"]?[^\s=@'\"]+@"
@@ -260,10 +286,10 @@ _UPLOAD_FILE = (
     r"|\s--(?:post|body)-file(?:\s+|=)|\s-infile\b|\s--config(?:\s+|=)"
     # curl's short flags joined to their value or inside a cluster
     r"|(?-i:\s-[a-zA-Z]*d\s*['\"]?@|\s-[a-zA-Z]*F\s*['\"]?[^\s=]*=[@<]"
-    r"|\s-[a-zA-Z]*T\s*['\"]?\S|\s-K\s*['\"]?\S)"
+    r"|\s-[a-zA-Z]*T\s*['\"]?\S|\s-[a-zA-Z]*K\s*['\"]?\S)"
     # a file's text pasted into the body or a form field
     r"|" + _PASTED_FILE + r"|\s-body\s+[(\s]*(?:(?:get-content|gc|cat|type)\b"
-    r"|\[(?:system\.)?io\.file\]::read)"
+    r"|\[(?:system\.)?io\.file\]::(?:read|open))"
     r"|\s-form\b"
     r")"
 )
@@ -272,9 +298,11 @@ _UPLOAD_FILE = (
 _HTTPIE_FILE = r"(?:\s(?:@|[\w-]+(?::?=)?@)[^\s@]|\s<\s*[^\s<(])"
 #: Both in the same command (no ``;``, ``&``, ``|`` or newline between),
 #: in either order; httpie or xh with a file argument and such a host; a
-#: file's text piped into a request to one (``Get-Content f | irm ...``,
-#: ``cat f | http ...``); or netcat sending a file to one.  Each lookahead
-#: runs once per command segment, so a long line stays fast.
+#: file's text piped into a request to one, also through a few more stages
+#: (``Get-Content f | irm ...``, ``base64 f | http ...``,
+#: ``Get-Content f | ConvertTo-Json | irm ...``); or netcat sending a file
+#: to one.  Each lookahead runs once per command segment, so a long line
+#: stays fast.
 _DROP_UPLOAD = (
     r"(?is)(?:\A|[;&|\n])"
     rf"(?:(?=[^;&|\n]*?{_UPLOAD_FILE})(?=[^;&|\n]*?{_DROP_HOSTS})"
@@ -283,8 +311,16 @@ _DROP_UPLOAD = (
     # a pipeline inside the substitution (``$(gzip -c f | base64)``) puts a
     # ``|`` between the flag and a host written after it
     rf"|{_PASTED_FILE}[^;&\n]{{0,400}}?{_DROP_HOSTS}"
+    # curl's ``;type=`` or ``;filename=`` after a form file puts a ``;``
+    # between the flag and the host
+    r"|(?:\A|[&|\n])(?=[^&|\n]*?\s(?:-[a-zA-Z]*F|--form)(?:\s+|=)['\"]?[^\s=]*"
+    r"=[@<][^\s;'\"]*;(?:type|filename|headers|encoder)=)"
+    rf"(?=[^&|\n]*?{_DROP_HOSTS})"
+    # a file's text in the address itself (``https://host/?d=$(base64 f)``)
+    rf"|{_DROP_HOSTS}[^\s'\"]{{0,300}}?(?:\$\(|`)\s*{_FILE_TEXT}"
     rf"|\b(?:nc|ncat|netcat)\s[^;&|\n]{{0,80}}?{_DROP_HOSTS}[^;&|\n]{{0,80}}<"
-    r"|\b(?:get-content|gc|cat|type)\s[^;&|\n]{0,200}\|\s*"
+    r"|\b(?:get-content|gc|cat|type|get-item|gi|base64|gzip|xxd|tar|head|tail)"
+    r"\s[^;&|\n]{0,200}(?:\|[^;&|\n]{0,200}){0,3}?\|\s*"
     r"(?:invoke-restmethod|irm|invoke-webrequest|iwr|https?|xhs?)\s"
     rf"[^;&|\n]{{0,300}}?{_DROP_HOSTS}"
 )
@@ -1585,8 +1621,9 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "ask",
             "Ask before granting cloud permissions: creating IAM roles, users "
             "or access keys, attaching or writing policies, deploying a stack "
-            "allowed to make IAM changes, or adding a role binding or "
-            "assignment (aws, sam, gcloud, az, PowerShell).",
+            "allowed to make IAM changes, adding a role binding or "
+            "assignment, or opening a resource through its own policy or ACL "
+            "(aws, sam, gcloud, gsutil, az, kubectl, PowerShell).",
             _any(
                 _command(
                     "aws",
@@ -1617,6 +1654,60 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                 ),
                 _command("az", "role", "assignment", "create", flags_none=_HELP),
                 _command("az", "ad", "sp", "create-for-rbac", flags_none=_HELP),
+                *(
+                    _command(
+                        "aws", service, args_any_glob=writes, args_none_glob=["help"]
+                    )
+                    for service, writes in _AWS_RESOURCE_GRANTS
+                ),
+                _command(
+                    "gcloud",
+                    "iam",
+                    args_any_glob=["create", "update"],
+                    flags_none=_HELP,
+                ),
+                _command(
+                    "gcloud",
+                    "resource-manager",
+                    "org-policies",
+                    args_any_glob=["disable-enforce", "delete", "set-policy"],
+                    flags_none=_HELP,
+                ),
+                _command(
+                    "gcloud",
+                    "storage",
+                    "buckets",
+                    "update",
+                    flags_any=["--no-public-access-prevention"],
+                ),
+                _command("gsutil", "iam", args_any_glob=["ch", "set"]),
+                _command("gsutil", "acl", args_any_glob=["ch", "set"]),
+                _command("gsutil", "defacl", args_any_glob=["ch", "set"]),
+                _command(
+                    "az", "role", "definition", args_any_glob=["create", "update"]
+                ),
+                _command(
+                    "az",
+                    "ad",
+                    args_any_glob=["credential"],
+                    flags_none=_HELP,
+                ),
+                _command("az", "ad", "user", "create", flags_none=_HELP),
+                _command("az", "ad", "group", "member", "add", flags_none=_HELP),
+                _command("az", "keyvault", "set-policy", flags_none=_HELP),
+                _command(
+                    "az",
+                    "storage",
+                    "container",
+                    "set-permission",
+                    flags_any=["--public-access"],
+                ),
+                _command(
+                    "kubectl",
+                    "create",
+                    args_any_glob=["clusterrolebinding", "rolebinding"],
+                    flags_none=_HELP,
+                ),
                 _command(_IAM_CMDLETS),
             ),
         ),

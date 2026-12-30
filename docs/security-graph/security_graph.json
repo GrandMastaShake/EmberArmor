@@ -1530,7 +1530,17 @@
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
+   "to": "program:add-azadapppermission"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
    "to": "program:add-azadgroupmember"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:add-azureaddirectoryrolemember"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1541,6 +1551,16 @@
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
    "to": "program:add-iamusertogroup"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:add-lmpermission"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:add-msolrolemember"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1556,6 +1576,11 @@
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
    "to": "program:gcloud"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:grant-ec2securitygroupingress"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1585,12 +1610,22 @@
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
+   "to": "program:new-azaduser"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
    "to": "program:new-azroleassignment"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
    "to": "program:new-azroledefinition"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:new-azureadserviceapproleassignment"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1625,7 +1660,37 @@
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
+   "to": "program:new-kmsgrant"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:new-mgdirectoryrolememberbyref"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:new-mggroupmember"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
    "to": "program:new-mgrolemanagementdirectoryroleassignment"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:new-mgserviceprincipalapproleassignment"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:new-mguserapproleassignment"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:oc"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1655,6 +1720,21 @@
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
+   "to": "program:set-azroledefinition"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:set-azstoragecontaineracl"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:set-s3acl"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
    "to": "program:write-iamgrouppolicy"
   },
   {
@@ -1666,6 +1746,11 @@
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
    "to": "program:write-iamuserpolicy"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:write-s3bucketpolicy"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1688,13 +1773,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 48,
+   "cases": 87,
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 9,
+   "cases": 22,
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -4607,16 +4692,22 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 56,
+   "cases": 85,
    "from": "rule:builtin.shell.upload-drop-host",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 9,
+   "cases": 15,
    "from": "rule:builtin.shell.upload-drop-host",
    "kind": "proven_on",
    "to": "tool:PowerShell"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.shell.upload-drop-host",
+   "kind": "proven_on",
+   "to": "tool:cmd"
   },
   {
    "from": "area:shell",
@@ -5049,7 +5140,7 @@
    "history": false,
    "id": "builtin.cloud.aws-s3-delete",
    "kind": "rule",
-   "near_miss_cases": 7,
+   "near_miss_cases": 9,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5297,52 +5388,69 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 48,
-    "PowerShell": 9
+    "Bash": 87,
+    "PowerShell": 22
    },
    "flag_platforms": {
-    "posix": 57,
-    "windows": 57
+    "posix": 109,
+    "windows": 109
    },
    "flag_shells": {
-    "bash": 48,
-    "powershell": 9
+    "bash": 87,
+    "powershell": 22
    },
    "history": false,
    "id": "builtin.cloud.permission-grant",
    "kind": "rule",
-   "near_miss_cases": 25,
+   "near_miss_cases": 63,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
+    "add-azadapppermission",
     "add-azadgroupmember",
+    "add-azureaddirectoryrolemember",
     "add-iamroletoinstanceprofile",
     "add-iamusertogroup",
+    "add-lmpermission",
+    "add-msolrolemember",
     "aws",
     "az",
     "gcloud",
+    "grant-ec2securitygroupingress",
     "gsutil",
     "kubectl",
     "new-azadappcredential",
     "new-azadserviceprincipal",
     "new-azadspcredential",
+    "new-azaduser",
     "new-azroleassignment",
     "new-azroledefinition",
+    "new-azureadserviceapproleassignment",
     "new-iamaccesskey",
     "new-iamgroup",
     "new-iamloginprofile",
     "new-iampolicy",
     "new-iamrole",
     "new-iamuser",
+    "new-kmsgrant",
+    "new-mgdirectoryrolememberbyref",
+    "new-mggroupmember",
     "new-mgrolemanagementdirectoryroleassignment",
+    "new-mgserviceprincipalapproleassignment",
+    "new-mguserapproleassignment",
+    "oc",
     "register-iamgrouppolicy",
     "register-iamrolepolicy",
     "register-iamuserpolicy",
     "sam",
     "set-azkeyvaultaccesspolicy",
+    "set-azroledefinition",
+    "set-azstoragecontaineracl",
+    "set-s3acl",
     "write-iamgrouppolicy",
     "write-iamrolepolicy",
-    "write-iamuserpolicy"
+    "write-iamuserpolicy",
+    "write-s3bucketpolicy"
    ],
    "reaches": [
     "Bash",
@@ -5374,7 +5482,7 @@
    "history": false,
    "id": "builtin.cloud.resource-delete",
    "kind": "rule",
-   "near_miss_cases": 33,
+   "near_miss_cases": 53,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6331,7 +6439,7 @@
    "history": false,
    "id": "builtin.secrets.cloud-metadata",
    "kind": "rule",
-   "near_miss_cases": 69,
+   "near_miss_cases": 79,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6743,16 +6851,17 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 56,
-    "PowerShell": 9
+    "Bash": 85,
+    "PowerShell": 15,
+    "cmd": 1
    },
    "flag_platforms": {
-    "posix": 65,
-    "windows": 65
+    "posix": 101,
+    "windows": 101
    },
    "flag_shells": {
-    "bash": 56,
-    "powershell": 9
+    "bash": 85,
+    "powershell": 14
    },
    "history": false,
    "id": "builtin.shell.upload-drop-host",
@@ -7736,9 +7845,19 @@
    "name": "aa-teardown"
   },
   {
+   "id": "program:add-azadapppermission",
+   "kind": "program",
+   "name": "add-azadapppermission"
+  },
+  {
    "id": "program:add-azadgroupmember",
    "kind": "program",
    "name": "add-azadgroupmember"
+  },
+  {
+   "id": "program:add-azureaddirectoryrolemember",
+   "kind": "program",
+   "name": "add-azureaddirectoryrolemember"
   },
   {
    "id": "program:add-iamroletoinstanceprofile",
@@ -7751,6 +7870,11 @@
    "name": "add-iamusertogroup"
   },
   {
+   "id": "program:add-lmpermission",
+   "kind": "program",
+   "name": "add-lmpermission"
+  },
+  {
    "id": "program:add-localgroupmember",
    "kind": "program",
    "name": "add-localgroupmember"
@@ -7759,6 +7883,11 @@
    "id": "program:add-mppreference",
    "kind": "program",
    "name": "add-mppreference"
+  },
+  {
+   "id": "program:add-msolrolemember",
+   "kind": "program",
+   "name": "add-msolrolemember"
   },
   {
    "id": "program:adduser",
@@ -8076,6 +8205,11 @@
    "name": "gpasswd"
   },
   {
+   "id": "program:grant-ec2securitygroupingress",
+   "kind": "program",
+   "name": "grant-ec2securitygroupingress"
+  },
+  {
    "id": "program:groupadd",
    "kind": "program",
    "name": "groupadd"
@@ -8296,6 +8430,11 @@
    "name": "new-azadspcredential"
   },
   {
+   "id": "program:new-azaduser",
+   "kind": "program",
+   "name": "new-azaduser"
+  },
+  {
    "id": "program:new-azroleassignment",
    "kind": "program",
    "name": "new-azroleassignment"
@@ -8304,6 +8443,11 @@
    "id": "program:new-azroledefinition",
    "kind": "program",
    "name": "new-azroledefinition"
+  },
+  {
+   "id": "program:new-azureadserviceapproleassignment",
+   "kind": "program",
+   "name": "new-azureadserviceapproleassignment"
   },
   {
    "id": "program:new-iamaccesskey",
@@ -8346,6 +8490,11 @@
    "name": "new-itemproperty"
   },
   {
+   "id": "program:new-kmsgrant",
+   "kind": "program",
+   "name": "new-kmsgrant"
+  },
+  {
    "id": "program:new-localgroup",
    "kind": "program",
    "name": "new-localgroup"
@@ -8356,9 +8505,29 @@
    "name": "new-localuser"
   },
   {
+   "id": "program:new-mgdirectoryrolememberbyref",
+   "kind": "program",
+   "name": "new-mgdirectoryrolememberbyref"
+  },
+  {
+   "id": "program:new-mggroupmember",
+   "kind": "program",
+   "name": "new-mggroupmember"
+  },
+  {
    "id": "program:new-mgrolemanagementdirectoryroleassignment",
    "kind": "program",
    "name": "new-mgrolemanagementdirectoryroleassignment"
+  },
+  {
+   "id": "program:new-mgserviceprincipalapproleassignment",
+   "kind": "program",
+   "name": "new-mgserviceprincipalapproleassignment"
+  },
+  {
+   "id": "program:new-mguserapproleassignment",
+   "kind": "program",
+   "name": "new-mguserapproleassignment"
   },
   {
    "id": "program:newusers",
@@ -8571,6 +8740,16 @@
    "name": "set-azkeyvaultaccesspolicy"
   },
   {
+   "id": "program:set-azroledefinition",
+   "kind": "program",
+   "name": "set-azroledefinition"
+  },
+  {
+   "id": "program:set-azstoragecontaineracl",
+   "kind": "program",
+   "name": "set-azstoragecontaineracl"
+  },
+  {
    "id": "program:set-itemproperty",
    "kind": "program",
    "name": "set-itemproperty"
@@ -8589,6 +8768,11 @@
    "id": "program:set-netfirewallprofile",
    "kind": "program",
    "name": "set-netfirewallprofile"
+  },
+  {
+   "id": "program:set-s3acl",
+   "kind": "program",
+   "name": "set-s3acl"
   },
   {
    "id": "program:set-scheduledtask",
@@ -8799,6 +8983,11 @@
    "id": "program:write-output",
    "kind": "program",
    "name": "write-output"
+  },
+  {
+   "id": "program:write-s3bucketpolicy",
+   "kind": "program",
+   "name": "write-s3bucketpolicy"
   },
   {
    "id": "program:write-verbose",
@@ -9031,8 +9220,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1482,
-  "must_not_flag_entries": 1063,
+  "must_flag_entries": 1570,
+  "must_not_flag_entries": 1108,
   "rules": 58,
   "tools_unwatched": [],
   "tools_watched": [

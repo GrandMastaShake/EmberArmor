@@ -1530,6 +1530,16 @@
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
+   "to": "program:add-azadgroupmember"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:add-iamroletoinstanceprofile"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
    "to": "program:add-iamusertogroup"
   },
   {
@@ -1550,7 +1560,37 @@
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
+   "to": "program:gsutil"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:kubectl"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:new-azadappcredential"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:new-azadserviceprincipal"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:new-azadspcredential"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
    "to": "program:new-azroleassignment"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:new-azroledefinition"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1560,7 +1600,17 @@
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
+   "to": "program:new-iamgroup"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
    "to": "program:new-iamloginprofile"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:new-iampolicy"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1571,6 +1621,11 @@
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
    "to": "program:new-iamuser"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:new-mgrolemanagementdirectoryroleassignment"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1591,6 +1646,11 @@
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
    "to": "program:sam"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:set-azkeyvaultaccesspolicy"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1628,13 +1688,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 15,
+   "cases": 48,
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 3,
+   "cases": 9,
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -4547,13 +4607,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 43,
+   "cases": 56,
    "from": "rule:builtin.shell.upload-drop-host",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 6,
+   "cases": 9,
    "from": "rule:builtin.shell.upload-drop-host",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -5237,37 +5297,49 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 15,
-    "PowerShell": 3
+    "Bash": 48,
+    "PowerShell": 9
    },
    "flag_platforms": {
-    "posix": 18,
-    "windows": 18
+    "posix": 57,
+    "windows": 57
    },
    "flag_shells": {
-    "bash": 15,
-    "powershell": 3
+    "bash": 48,
+    "powershell": 9
    },
    "history": false,
    "id": "builtin.cloud.permission-grant",
    "kind": "rule",
-   "near_miss_cases": 11,
+   "near_miss_cases": 25,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
+    "add-azadgroupmember",
+    "add-iamroletoinstanceprofile",
     "add-iamusertogroup",
     "aws",
     "az",
     "gcloud",
+    "gsutil",
+    "kubectl",
+    "new-azadappcredential",
+    "new-azadserviceprincipal",
+    "new-azadspcredential",
     "new-azroleassignment",
+    "new-azroledefinition",
     "new-iamaccesskey",
+    "new-iamgroup",
     "new-iamloginprofile",
+    "new-iampolicy",
     "new-iamrole",
     "new-iamuser",
+    "new-mgrolemanagementdirectoryroleassignment",
     "register-iamgrouppolicy",
     "register-iamrolepolicy",
     "register-iamuserpolicy",
     "sam",
+    "set-azkeyvaultaccesspolicy",
     "write-iamgrouppolicy",
     "write-iamrolepolicy",
     "write-iamuserpolicy"
@@ -5280,7 +5352,7 @@
    ],
    "signals": [],
    "test_files": [],
-   "text": "Ask before granting cloud permissions: creating IAM roles, users or access keys, attaching or writing policies, deploying a stack allowed to make IAM changes, or adding a role binding or assignment (aws, sam, gcloud, az, PowerShell)."
+   "text": "Ask before granting cloud permissions: creating IAM roles, users or access keys, attaching or writing policies, deploying a stack allowed to make IAM changes, adding a role binding or assignment, or opening a resource through its own policy or ACL (aws, sam, gcloud, gsutil, az, kubectl, PowerShell)."
   },
   {
    "area": "cloud",
@@ -5302,7 +5374,7 @@
    "history": false,
    "id": "builtin.cloud.resource-delete",
    "kind": "rule",
-   "near_miss_cases": 22,
+   "near_miss_cases": 33,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -5893,7 +5965,7 @@
    "history": false,
    "id": "builtin.git.config-program",
    "kind": "rule",
-   "near_miss_cases": 165,
+   "near_miss_cases": 166,
    "origin": "builtin",
    "path_ops": [
     "write"
@@ -6103,7 +6175,7 @@
    "history": false,
    "id": "builtin.git.remote-change",
    "kind": "rule",
-   "near_miss_cases": 165,
+   "near_miss_cases": 166,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6259,7 +6331,7 @@
    "history": false,
    "id": "builtin.secrets.cloud-metadata",
    "kind": "rule",
-   "near_miss_cases": 65,
+   "near_miss_cases": 69,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6671,16 +6743,16 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 43,
-    "PowerShell": 6
+    "Bash": 56,
+    "PowerShell": 9
    },
    "flag_platforms": {
-    "posix": 49,
-    "windows": 49
+    "posix": 65,
+    "windows": 65
    },
    "flag_shells": {
-    "bash": 43,
-    "powershell": 6
+    "bash": 56,
+    "powershell": 9
    },
    "history": false,
    "id": "builtin.shell.upload-drop-host",
@@ -7664,6 +7736,16 @@
    "name": "aa-teardown"
   },
   {
+   "id": "program:add-azadgroupmember",
+   "kind": "program",
+   "name": "add-azadgroupmember"
+  },
+  {
+   "id": "program:add-iamroletoinstanceprofile",
+   "kind": "program",
+   "name": "add-iamroletoinstanceprofile"
+  },
+  {
    "id": "program:add-iamusertogroup",
    "kind": "program",
    "name": "add-iamusertogroup"
@@ -8199,9 +8281,29 @@
    "name": "netsh"
   },
   {
+   "id": "program:new-azadappcredential",
+   "kind": "program",
+   "name": "new-azadappcredential"
+  },
+  {
+   "id": "program:new-azadserviceprincipal",
+   "kind": "program",
+   "name": "new-azadserviceprincipal"
+  },
+  {
+   "id": "program:new-azadspcredential",
+   "kind": "program",
+   "name": "new-azadspcredential"
+  },
+  {
    "id": "program:new-azroleassignment",
    "kind": "program",
    "name": "new-azroleassignment"
+  },
+  {
+   "id": "program:new-azroledefinition",
+   "kind": "program",
+   "name": "new-azroledefinition"
   },
   {
    "id": "program:new-iamaccesskey",
@@ -8209,9 +8311,19 @@
    "name": "new-iamaccesskey"
   },
   {
+   "id": "program:new-iamgroup",
+   "kind": "program",
+   "name": "new-iamgroup"
+  },
+  {
    "id": "program:new-iamloginprofile",
    "kind": "program",
    "name": "new-iamloginprofile"
+  },
+  {
+   "id": "program:new-iampolicy",
+   "kind": "program",
+   "name": "new-iampolicy"
   },
   {
    "id": "program:new-iamrole",
@@ -8242,6 +8354,11 @@
    "id": "program:new-localuser",
    "kind": "program",
    "name": "new-localuser"
+  },
+  {
+   "id": "program:new-mgrolemanagementdirectoryroleassignment",
+   "kind": "program",
+   "name": "new-mgrolemanagementdirectoryroleassignment"
   },
   {
    "id": "program:newusers",
@@ -8447,6 +8564,11 @@
    "id": "program:set",
    "kind": "program",
    "name": "set"
+  },
+  {
+   "id": "program:set-azkeyvaultaccesspolicy",
+   "kind": "program",
+   "name": "set-azkeyvaultaccesspolicy"
   },
   {
    "id": "program:set-itemproperty",
@@ -8909,8 +9031,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1427,
-  "must_not_flag_entries": 1043,
+  "must_flag_entries": 1482,
+  "must_not_flag_entries": 1063,
   "rules": 58,
   "tools_unwatched": [],
   "tools_watched": [

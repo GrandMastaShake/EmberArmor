@@ -216,7 +216,13 @@ _IAM_CMDLETS = [
     "New-IAMGroup", "Add-IAMRoleToInstanceProfile", "New-AzRoleDefinition",
     "New-AzADServicePrincipal", "New-AzADAppCredential", "New-AzADSpCredential",
     "Add-AzADGroupMember", "Set-AzKeyVaultAccessPolicy",
-    "New-MgRoleManagementDirectoryRoleAssignment",
+    "New-MgRoleManagementDirectoryRoleAssignment", "Set-AzRoleDefinition",
+    "New-AzADUser", "Add-AzADAppPermission", "Set-AzStorageContainerAcl",
+    "New-MgServicePrincipalAppRoleAssignment", "New-MgUserAppRoleAssignment",
+    "New-MgGroupMember", "New-MgDirectoryRoleMemberByRef",
+    "Add-AzureADDirectoryRoleMember", "New-AzureADServiceAppRoleAssignment",
+    "Add-MsolRoleMember", "Write-S3BucketPolicy", "Set-S3ACL",
+    "Grant-EC2SecurityGroupIngress", "Add-LMPermission", "New-KMSGrant",
 ]  # fmt: skip
 #: AWS commands, other than ``aws iam``, that open a resource to other
 #: accounts or to everyone through its own policy, ACL or grant.
@@ -231,7 +237,18 @@ _AWS_RESOURCE_GRANTS = [
     ("sqs", ["add-permission"]),
     ("organizations", ["attach-policy"]),
     ("sso-admin", ["attach-*", "put-inline-policy-to-permission-set",
-                   "create-account-assignment"]),
+                   "create-account-assignment", "create-permission-set"]),
+    ("s3control", ["put-public-access-block"]),
+    ("glacier", ["set-vault-access-policy"]),
+    ("efs", ["put-file-system-policy"]),
+    ("backup", ["put-backup-vault-access-policy"]),
+]  # fmt: skip
+#: Values that open a resource or a network port to everyone: a public ACL,
+#: an address range that covers the whole internet, or an unauthenticated
+#: URL.  ``[*]`` is a literal ``*``.
+_PUBLIC_VALUES = [
+    "public-read", "public-read-write", "authenticated-read",
+    "*0.0.0.0/0*", "*::/0*", "*publicRead*", "*allUsers*", "*AllUsers*",
 ]  # fmt: skip
 #: A dot in a host name, also written ``%2e``, ``%252e`` or encoded again.
 _DOT = r"(?:\.|%(?:25){0,3}2e)"
@@ -260,14 +277,16 @@ _DROP_HOSTS = (
 #: or a ``<`` before the closing bracket (``$(< f)``, ``$(base64 < f)``).
 _FILE_TEXT = (
     r"(?:<|(?:cat|type|gc|get-content|base64|gzip|bzip2|xz|zstd|head|tail|tar"
-    r"|zip|xxd|od|openssl|sed|awk|gawk|cut|jq|strings|dd|nl)\b|[^)`<\n]{0,200}<)"
+    r"|zip|xxd|od|openssl|sed|awk|gawk|cut|jq|strings|dd|nl|perl|base32|uuencode"
+    r"|hexdump|hd|tac|sort|rev|paste|less|more)\b|[^)`<\n]{0,200}<)"
 )
 #: A file's text pasted into a request body or form field with ``$(...)``
 #: or backticks: ``-d "$(cat f)"``, ``-F "x=$(base64 < f)"``,
 #: ``-H "X: $(cat f)"``, ``-d "${v:-$(cat f)}"``.
 _PASTED_FILE = (
     r"\s(?:-[a-zA-Z]*d|--data\S*|--json|--post-data|--body-data|-body"
-    r"|-F|--form|--form-string|-H|--header)(?:\s+|=)"
+    r"|-F|--form|--form-string|-H|--header|-A|--user-agent|-e|--referer|-u|--user"
+    r"|-b|--cookie|--url-query)(?:\s+|=)"
     r"['\"]?(?:[\w.-]*[=:]\s*)?[(\s]*(?:\$\{[^}$]{0,40}?)?(?:\$\(|`)\s*" + _FILE_TEXT
 )
 #: A local file sent in a request body or form: curl's ``-d @f``,
@@ -280,7 +299,14 @@ _PASTED_FILE = (
 #: PowerShell's ``-InFile``, ``-Body (Get-Content f)``,
 #: ``-Body ([IO.File]::ReadAllBytes(f))``, ``::OpenRead(f)`` and ``-Form``.
 _UPLOAD_FILE = (
-    r"(?:\s(?:-d|--data(?:-binary|-raw|-urlencode)?|--json)(?:\s+|=)['\"]?@"
+    r"(?:\s(?:-d|--data(?:-binary|-raw|-urlencode|-ascii)?|--json)(?:\s+|=)['\"]?@"
+    # headers, cookies, url queries and variables read from a file
+    r"|\s(?:-H|--header)(?:\s+|=)['\"]?@"
+    r"|\s(?:-b|--cookie)(?:\s+|=)['\"]?[^\s=;'\"@]+(?=['\"]?\s)"
+    r"|\s--url-query(?:\s+|=)['\"]?\+?[^\s=@'\"]*@"
+    r"|\s--variable(?:\s+|=)['\"]?%?\w+@"
+    # lynx, w3m and bitsadmin uploads
+    r"|\s-post(?:_data)?\b|\s/upload\b"
     r"|\s--data-urlencode(?:\s+|=)['\"]?[^\s=@'\"]+@"
     r"|\s(?:-F|--form)(?:\s+|=)['\"]?[^\s=]*=[@<]|\s(?:-T|--upload-file)(?:\s+|=)"
     r"|\s--(?:post|body)-file(?:\s+|=)|\s-infile\b|\s--config(?:\s+|=)"
@@ -288,7 +314,9 @@ _UPLOAD_FILE = (
     r"|(?-i:\s-[a-zA-Z]*d\s*['\"]?@|\s-[a-zA-Z]*F\s*['\"]?[^\s=]*=[@<]"
     r"|\s-[a-zA-Z]*T\s*['\"]?\S|\s-[a-zA-Z]*K\s*['\"]?\S)"
     # a file's text pasted into the body or a form field
-    r"|" + _PASTED_FILE + r"|\s-body\s+[(\s]*(?:(?:get-content|gc|cat|type)\b"
+    r"|" + _PASTED_FILE + r"|\s-body\s+[(\s]*"
+    r"(?:@\{[^}()]{0,80}?\(\s*|\[(?:system\.)?convert\]::tobase64string\(\s*)?"
+    r"(?:(?:get-content|gc|cat|type)\b"
     r"|\[(?:system\.)?io\.file\]::(?:read|open))"
     r"|\s-form\b"
     r")"
@@ -306,7 +334,7 @@ _HTTPIE_FILE = r"(?:\s(?:@|[\w-]+(?::?=)?@)[^\s@]|\s<\s*[^\s<(])"
 _DROP_UPLOAD = (
     r"(?is)(?:\A|[;&|\n])"
     rf"(?:(?=[^;&|\n]*?{_UPLOAD_FILE})(?=[^;&|\n]*?{_DROP_HOSTS})"
-    rf"|(?=[^;&|\n]*?\b(?:https?|xhs?)\s)(?=[^;&|\n]*?{_HTTPIE_FILE})"
+    rf"|(?=[^;&|\n]*?\b(?:https?|xhs?|curlie)\s)(?=[^;&|\n]*?{_HTTPIE_FILE})"
     rf"(?=[^;&|\n]*?{_DROP_HOSTS}))"
     # a pipeline inside the substitution (``$(gzip -c f | base64)``) puts a
     # ``|`` between the flag and a host written after it
@@ -318,6 +346,14 @@ _DROP_UPLOAD = (
     rf"(?=[^&|\n]*?{_DROP_HOSTS})"
     # a file's text in the address itself (``https://host/?d=$(base64 f)``)
     rf"|{_DROP_HOSTS}[^\s'\"]{{0,300}}?(?:\$\(|`)\s*{_FILE_TEXT}"
+    # PowerShell's WebClient: UploadFile always sends a file; UploadString
+    # and UploadData when a file read is inside the call
+    rf"|\.uploadfile\w*\s*\([^;\n]{{0,300}}?{_DROP_HOSTS}"
+    rf"|\.upload(?:string|data)\w*\s*\([^;\n]{{0,300}}?{_DROP_HOSTS}"
+    r"[^;\n]{0,200}?(?:get-content|\bgc\b|\bcat\b|::read)"
+    # a file's text sent as a DNS name to a request catcher
+    r"|\b(?:nslookup|dig|host|ping|drill|resolve-dnsname)\s[^;&|\n]{0,80}?"
+    rf"(?:\$\(|`)\s*{_FILE_TEXT}[^;&\n]{{0,300}}?{_DROP_HOSTS}"
     rf"|\b(?:nc|ncat|netcat)\s[^;&|\n]{{0,80}}?{_DROP_HOSTS}[^;&|\n]{{0,80}}<"
     r"|\b(?:get-content|gc|cat|type|get-item|gi|base64|gzip|xxd|tar|head|tail)"
     r"\s[^;&|\n]{0,200}(?:\|[^;&|\n]{0,200}){0,3}?\|\s*"
@@ -1708,6 +1744,131 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                     args_any_glob=["clusterrolebinding", "rolebinding"],
                     flags_none=_HELP,
                 ),
+                # -- public sharing and open network rules --
+                _command("aws", "s3", args_any_glob=_PUBLIC_VALUES),
+                _command(
+                    "aws",
+                    "ec2",
+                    "authorize-security-group-ingress",
+                    args_any_glob=_PUBLIC_VALUES,
+                ),
+                _command(
+                    "aws",
+                    "ec2",
+                    "modify-snapshot-attribute",
+                    args_any_glob=["add", "all", "*Add*"],
+                ),
+                _command(
+                    "aws",
+                    "ec2",
+                    "modify-image-attribute",
+                    args_any_glob=["add", "all", "*Add*"],
+                ),
+                _command(
+                    "aws",
+                    "rds",
+                    args_any_glob=[
+                        "modify-db-snapshot-attribute",
+                        "modify-db-cluster-snapshot-attribute",
+                    ],
+                    flags_any=["--values-to-add"],
+                ),
+                _command(
+                    "aws",
+                    "rds",
+                    args_any_glob=["modify-db-instance", "modify-db-cluster"],
+                    flags_any=["--publicly-accessible"],
+                ),
+                _command(
+                    "aws",
+                    "lambda",
+                    args_any_glob=[
+                        "create-function-url-config",
+                        "update-function-url-config",
+                    ],
+                    flags_none=_HELP,
+                ),
+                _command(
+                    "gcloud",
+                    args_any_glob=["add-invoker-policy-binding"],
+                    flags_none=_HELP,
+                ),
+                _command(
+                    "gcloud",
+                    flags_any=["--allow-unauthenticated", "--add-acl-grant"],
+                ),
+                _command(
+                    "gcloud",
+                    args_any_glob=[
+                        "*--source-ranges=*0.0.0.0/0*",
+                        "*--authorized-networks=*0.0.0.0/0*",
+                        "*--predefined-acl=public*",
+                    ],
+                ),
+                _command(
+                    "gcloud",
+                    "compute",
+                    "firewall-rules",
+                    args_any_glob=_PUBLIC_VALUES,
+                ),
+                _command(
+                    "gcloud",
+                    "iam",
+                    args_any_glob=["upload", "copy", "undelete"],
+                    flags_none=_HELP,
+                ),
+                _command("gsutil", args_any_glob=_PUBLIC_VALUES[:3]),
+                _command(
+                    "az",
+                    "ad",
+                    args_any_glob=["permission", "owner"],
+                    flags_none=_HELP,
+                ),
+                _command("az", "ad", "sp", "create", flags_none=_HELP),
+                _command(
+                    "az",
+                    "storage",
+                    "account",
+                    "update",
+                    flags_any=["--allow-blob-public-access"],
+                ),
+                _command(
+                    "az",
+                    "network",
+                    "nsg",
+                    "rule",
+                    args_regex=(
+                        r"(?i)--source-address-prefix(?:es)?[= ]+['\"]?"
+                        r"(?:\*|0\.0\.0\.0/0|internet|any)(?!\w)"
+                    ),
+                ),
+                _command(
+                    "az",
+                    "keyvault",
+                    "update",
+                    flags_any=["--public-network-access"],
+                ),
+                _command(
+                    "az",
+                    args_any_glob=["firewall-rule"],
+                    args_regex=r"--end-ip-address[= ]+['\"]?255\.255\.255\.255",
+                ),
+                _command(
+                    "kubectl",
+                    "create",
+                    args_any_glob=["clusterrole", "role"],
+                    flags_none=_HELP,
+                ),
+                *(
+                    _command(
+                        "kubectl",
+                        verb,
+                        args_any_glob=["clusterrolebinding*", "rolebinding*"],
+                        flags_none=_HELP,
+                    )
+                    for verb in ("patch", "edit", "replace", "set")
+                ),
+                _command("oc", "adm", "policy", args_any_glob=["add-*"]),
                 _command(_IAM_CMDLETS),
             ),
         ),

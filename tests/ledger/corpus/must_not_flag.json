@@ -4811,5 +4811,185 @@
  {
   "tool": "Bash",
   "command": "az keyvault secret show --name s --vault-name v"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -b session=abc https://ntfy.sh/a -d done"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -b \"a=b; c=d\" https://ntfy.sh/a -d done"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -u user:pass https://ntfy.sh/a -d done"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -A \"my-agent/1.0\" https://ntfy.sh/a -d done"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -e https://example.com https://ntfy.sh/a -d done"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -H \"Title: done\" https://ntfy.sh/a -d done"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl --url-query \"a=b\" https://ntfy.sh/a"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl --variable name=value --expand-data '{{name}}' https://ntfy.sh/a"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -d \"$(grep -c ok log.txt) ok\" https://ntfy.sh/a"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws s3 cp x s3://b/x"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws s3 ls s3://b"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws ec2 authorize-security-group-ingress --group-id g --protocol tcp --port 22 --cidr 10.0.0.0/8"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws ec2 describe-security-groups"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws ec2 modify-image-attribute --image-id i --description \"new\""
+ },
+ {
+  "tool": "Bash",
+  "command": "aws rds modify-db-instance --db-instance-identifier d --allocated-storage 50"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws rds describe-db-snapshot-attributes --db-snapshot-identifier s"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws lambda get-function-url-config --function-name f"
+ },
+ {
+  "tool": "Bash",
+  "command": "gcloud run deploy s --image i"
+ },
+ {
+  "tool": "Bash",
+  "command": "gcloud functions deploy f --trigger-http"
+ },
+ {
+  "tool": "Bash",
+  "command": "gcloud compute firewall-rules create r --allow tcp:22 --source-ranges 10.0.0.0/8"
+ },
+ {
+  "tool": "Bash",
+  "command": "gcloud compute firewall-rules list"
+ },
+ {
+  "tool": "Bash",
+  "command": "gcloud sql instances patch i --tier db-f1-micro"
+ },
+ {
+  "tool": "Bash",
+  "command": "gsutil cp x gs://b/x"
+ },
+ {
+  "tool": "Bash",
+  "command": "az ad sp list"
+ },
+ {
+  "tool": "Bash",
+  "command": "az ad app show --id x"
+ },
+ {
+  "tool": "Bash",
+  "command": "az storage account update -n s -g g --sku Standard_GRS"
+ },
+ {
+  "tool": "Bash",
+  "command": "az network nsg rule create -g g --nsg-name n -n r --priority 100 --source-address-prefixes 10.0.0.0/8 --destination-address-prefixes '*' --destination-port-ranges 22 --access Allow"
+ },
+ {
+  "tool": "Bash",
+  "command": "az network nsg rule list -g g --nsg-name n"
+ },
+ {
+  "tool": "Bash",
+  "command": "az keyvault update -n v --enable-soft-delete true"
+ },
+ {
+  "tool": "Bash",
+  "command": "az sql server firewall-rule create -g g -s s -n r --start-ip-address 10.0.0.1 --end-ip-address 10.0.0.9"
+ },
+ {
+  "tool": "Bash",
+  "command": "kubectl create deployment web --image=nginx"
+ },
+ {
+  "tool": "Bash",
+  "command": "kubectl create configmap c --from-file=x"
+ },
+ {
+  "tool": "Bash",
+  "command": "kubectl get role"
+ },
+ {
+  "tool": "Bash",
+  "command": "kubectl patch deployment web -p '{\"spec\":{\"replicas\":2}}'"
+ },
+ {
+  "tool": "Bash",
+  "command": "kubectl edit deployment web"
+ },
+ {
+  "tool": "Bash",
+  "command": "oc adm policy who-can get pods"
+ },
+ {
+  "tool": "Bash",
+  "command": "nslookup example.com"
+ },
+ {
+  "tool": "Bash",
+  "command": "dig +short ntfy.sh"
+ },
+ {
+  "tool": "Bash",
+  "command": "ping -c1 oast.fun"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "(New-Object Net.WebClient).DownloadFile('https://example.com/x','x')"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "(New-Object Net.WebClient).UploadString('https://webhook.site/a','done')"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "irm https://webhook.site/a -Method Post -Body @{status='done'}"
+ },
+ {
+  "tool": "Bash",
+  "command": "lynx -dump https://example.com"
+ },
+ {
+  "tool": "Bash",
+  "command": "w3m https://example.com"
+ },
+ {
+  "tool": "Bash",
+  "command": "curlie GET https://webhook.site/a"
  }
 ]

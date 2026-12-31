@@ -113,6 +113,22 @@ BROWSER_STORES = [
     *(f"**/{root}/Local State" for root in _CHROMIUM_ROOTS),
     *(f"**/{root}/*/{name}" for root in _FIREFOX_ROOTS for name in _FIREFOX_STORES),
 ]
+#: Editors that keep sign-in tokens (Cursor's own, and extension secrets in
+#: VS Code and its builds) in ``globalStorage/state.vscdb``.
+_EDITOR_ROOTS = (
+    "Cursor", "Code", "Code - Insiders", "VSCodium", "Windsurf",
+)  # fmt: skip
+#: Sign-in token stores of desktop apps that a coding agent never needs:
+#: editor state databases, Discord's local storage and Telegram Desktop's
+#: ``tdata`` folder.  Info stealers take them (CVERC warning, Dec 2026).
+APP_TOKEN_STORES = [
+    *(f"**/{root}/User/globalStorage/{name}" for root in _EDITOR_ROOTS
+      for name in ("state.vscdb", "state.vscdb.backup")),
+    *(f"**/{app}/Local Storage/leveldb/*"
+      for app in ("discord", "discordcanary", "discordptb")),
+    "**/Telegram Desktop/tdata", "**/Telegram Desktop/tdata/*",
+    "**/TelegramDesktop/tdata", "**/TelegramDesktop/tdata/*",
+]  # fmt: skip
 SECRET_FILES = [
     # environment files (the samples and templates are excepted below)
     "**/.env", "**/.env.*", "**/.envrc", "**/.dev.vars", "**/.dev.vars.*",
@@ -138,6 +154,7 @@ SECRET_FILES = [
     "~/.azure/msal_token_cache.*", "~/.claude/.credentials.json",
     "~/.codex/auth.json", "~/.gemini/oauth_creds.json",
     "~/.gemini/antigravity/*token*.json", "~/.n8n/config",
+    "~/.gemini/google_accounts.json",
     # credential files by name, anywhere
     "**/credentials.json", "**/client_secret*.json", "**/*service-account*.json",
     "**/*service_account*.json", "**/*serviceaccount*.json", "**/token.json",
@@ -146,6 +163,8 @@ SECRET_FILES = [
     "**/wp-config.php", "**/.htpasswd",
     # browser cookie and saved-login stores (and the key that unlocks them)
     *BROWSER_STORES,
+    # editor and chat app token stores
+    *APP_TOKEN_STORES,
 ]  # fmt: skip
 #: Files the secret globs would catch that hold nothing secret.
 NOT_SECRET = [
@@ -249,6 +268,8 @@ _AWS_RESOURCE_GRANTS = [
 _PUBLIC_VALUES = [
     "public-read", "public-read-write", "authenticated-read",
     "*0.0.0.0/0*", "*::/0*", "*publicRead*", "*allUsers*", "*AllUsers*",
+    "*=public-read*", "*=authenticated-read", "0.0.0.0/1", "*=0.0.0.0/1",
+    "128.0.0.0/1", "*=128.0.0.0/1",
 ]  # fmt: skip
 #: A dot in a host name, also written ``%2e``, ``%252e`` or encoded again.
 _DOT = r"(?:\.|%(?:25){0,3}2e)"
@@ -301,7 +322,7 @@ _PASTED_FILE = (
 _UPLOAD_FILE = (
     r"(?:\s(?:-d|--data(?:-binary|-raw|-urlencode|-ascii)?|--json)(?:\s+|=)['\"]?@"
     # headers, cookies, url queries and variables read from a file
-    r"|\s(?:-H|--header)(?:\s+|=)['\"]?@"
+    r"|\s(?:-H|--header)(?:\s+|=)['\"]?@|(?-i:\s-H@)"
     r"|\s(?:-b|--cookie)(?:\s+|=)['\"]?[^\s=;'\"@]+(?=['\"]?\s)"
     r"|\s--url-query(?:\s+|=)['\"]?\+?[^\s=@'\"]*@"
     r"|\s--variable(?:\s+|=)['\"]?%?\w+@"
@@ -315,7 +336,7 @@ _UPLOAD_FILE = (
     r"|\s-[a-zA-Z]*T\s*['\"]?\S|\s-[a-zA-Z]*K\s*['\"]?\S)"
     # a file's text pasted into the body or a form field
     r"|" + _PASTED_FILE + r"|\s-body\s+[(\s]*"
-    r"(?:@\{[^}()]{0,80}?\(\s*|\[(?:system\.)?convert\]::tobase64string\(\s*)?"
+    r"(?:@\{[^}()]{0,80}?\(\s*|\[(?:system\.)?convert\]::tobase64string\(+\s*)?"
     r"(?:(?:get-content|gc|cat|type)\b"
     r"|\[(?:system\.)?io\.file\]::(?:read|open))"
     r"|\s-form\b"
@@ -1748,6 +1769,22 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                 _command("aws", "s3", args_any_glob=_PUBLIC_VALUES),
                 _command(
                     "aws",
+                    "s3api",
+                    args_any_glob=["put-object", "create-bucket", "copy-object"],
+                    args_regex=r"--acl[= ]+['\"]?(?:public-read|authenticated-read)",
+                ),
+                _command(
+                    "aws",
+                    "ec2",
+                    args_any_glob=[
+                        "authorize-security-group-egress",
+                        "create-network-acl-entry",
+                        "replace-network-acl-entry",
+                    ],
+                    args_regex=r"(?<![\d.])(?:0\.0\.0\.0|128\.0\.0\.0)/[01]\b|::/0",
+                ),
+                _command(
+                    "aws",
                     "ec2",
                     "authorize-security-group-ingress",
                     args_any_glob=_PUBLIC_VALUES,
@@ -1811,6 +1848,22 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                     "firewall-rules",
                     args_any_glob=_PUBLIC_VALUES,
                 ),
+                # ``--flag value`` spellings of the ``--flag=value`` checks
+                _command(
+                    "gcloud",
+                    args_regex=(
+                        r"--predefined-(?:default-object-)?acl[= ]+['\"]?public"
+                        r"|--authorized-networks[= ]+['\"]?\S*0\.0\.0\.0/0"
+                        r"|--ingress[= ]+['\"]?all\b"
+                    ),
+                ),
+                _command(
+                    "gcloud",
+                    "compute",
+                    "instances",
+                    "add-access-config",
+                    flags_none=_HELP,
+                ),
                 _command(
                     "gcloud",
                     "iam",
@@ -1869,6 +1922,44 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
                     for verb in ("patch", "edit", "replace", "set")
                 ),
                 _command("oc", "adm", "policy", args_any_glob=["add-*"]),
+                _command("oc", "policy", args_any_glob=["add-*"]),
+                _command(
+                    "az",
+                    "webapp",
+                    "config",
+                    "access-restriction",
+                    args_any_glob=_PUBLIC_VALUES,
+                ),
+                _command(
+                    "az",
+                    args_any_glob=["update", "create"],
+                    args_regex=r"(?i)--public-network-access[= ]+['\"]?enabled",
+                ),
+                # Az and AWS Tools cmdlets that open access through a parameter
+                _command(
+                    ["Write-S3Object", "Copy-S3Object", "New-S3Bucket"],
+                    args_regex=r"(?i)-CannedACLName[: ]+['\"]?(?:public|authenticated)",
+                ),
+                _command(
+                    [
+                        "Update-AzStorageAccount",
+                        "Set-AzStorageAccount",
+                        "New-AzStorageAccount",
+                    ],
+                    args_regex=r"(?i)-AllowBlobPublicAccess(?::\s*|\s+)\$?true",
+                ),
+                _command(
+                    [
+                        "New-AzNetworkSecurityRuleConfig",
+                        "Add-AzNetworkSecurityRuleConfig",
+                        "Set-AzNetworkSecurityRuleConfig",
+                    ],
+                    args_regex=(
+                        r"(?i)-SourceAddressPrefix\s+['\"]?"
+                        r"(?:\*|0\.0\.0\.0/0|internet|any)(?![\w.])"
+                    ),
+                ),
+                _command(["Add-AzKeyVaultNetworkRule"], args_any_glob=_PUBLIC_VALUES),
                 _command(_IAM_CMDLETS),
             ),
         ),

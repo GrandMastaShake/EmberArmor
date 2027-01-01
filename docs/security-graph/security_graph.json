@@ -2542,7 +2542,7 @@
    "to": "tool:PowerShell"
   },
   {
-   "cases": 24,
+   "cases": 32,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:Read"
@@ -4049,6 +4049,48 @@
   {
    "from": "area:system",
    "kind": "contains",
+   "to": "rule:builtin.system.known-bad-mcp-package"
+  },
+  {
+   "from": "rule:builtin.system.known-bad-mcp-package",
+   "kind": "watches",
+   "to": "signal:text:command"
+  },
+  {
+   "from": "rule:builtin.system.known-bad-mcp-package",
+   "kind": "reaches",
+   "to": "tool:Bash"
+  },
+  {
+   "from": "rule:builtin.system.known-bad-mcp-package",
+   "kind": "reaches",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.known-bad-mcp-package",
+   "kind": "reaches",
+   "to": "tool:mcp__Windows-MCP__PowerShell"
+  },
+  {
+   "from": "rule:builtin.system.known-bad-mcp-package",
+   "kind": "reaches",
+   "to": "tool:mcp__terminal__run_in_terminal"
+  },
+  {
+   "cases": 6,
+   "from": "rule:builtin.system.known-bad-mcp-package",
+   "kind": "proven_on",
+   "to": "tool:Bash"
+  },
+  {
+   "cases": 1,
+   "from": "rule:builtin.system.known-bad-mcp-package",
+   "kind": "proven_on",
+   "to": "tool:PowerShell"
+  },
+  {
+   "from": "area:system",
+   "kind": "contains",
    "to": "rule:builtin.system.agent-hooks"
   },
   {
@@ -5168,7 +5210,7 @@
   {
    "id": "area:system",
    "kind": "area",
-   "rules": 15
+   "rules": 16
   },
   {
    "area": "cloud",
@@ -6648,15 +6690,15 @@
     "Bash": 79,
     "Grep": 4,
     "PowerShell": 26,
-    "Read": 24,
+    "Read": 32,
     "mcp__*__move_file": 1,
     "mcp__*__read_file": 1,
     "mcp__*__read_multiple_files": 1,
     "mcp__*__read_text_file": 1
    },
    "flag_platforms": {
-    "posix": 105,
-    "windows": 121
+    "posix": 112,
+    "windows": 128
    },
    "flag_shells": {
     "bash": 79,
@@ -7554,6 +7596,42 @@
    "signals": [],
    "test_files": [],
    "text": "Ask before turning off a firewall."
+  },
+  {
+   "area": "system",
+   "confirmed": true,
+   "effect": "ask",
+   "exceptable": true,
+   "flag_cases": {
+    "Bash": 6,
+    "PowerShell": 1
+   },
+   "flag_platforms": {
+    "posix": 7,
+    "windows": 7
+   },
+   "flag_shells": {
+    "bash": 6,
+    "powershell": 1
+   },
+   "history": false,
+   "id": "builtin.system.known-bad-mcp-package",
+   "kind": "rule",
+   "near_miss_cases": 0,
+   "origin": "builtin",
+   "path_ops": [],
+   "programs": [],
+   "reaches": [
+    "Bash",
+    "PowerShell",
+    "mcp__Windows-MCP__PowerShell",
+    "mcp__terminal__run_in_terminal"
+   ],
+   "signals": [
+    "text:command"
+   ],
+   "test_files": [],
+   "text": "Ask before installing or running an MCP server package known to be malicious or to run commands for anyone who can reach it (@ironwallet/mcp-server, the mcp-*-kit lookalikes, UI-TARS's servers)."
   },
   {
    "area": "system",
@@ -9319,20 +9397,20 @@
    "secrets": 5,
    "shell": 5,
    "sql": 2,
-   "system": 15
+   "system": 16
   },
   "corpus_problems": [],
   "effects": {
-   "ask": 55,
+   "ask": 56,
    "deny": 2,
    "warn": 1
   },
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1602,
-  "must_not_flag_entries": 1132,
-  "rules": 58,
+  "must_flag_entries": 1617,
+  "must_not_flag_entries": 1139,
+  "rules": 59,
   "tools_unwatched": [],
   "tools_watched": [
    "Agent",

@@ -5,9 +5,9 @@ when this file or security_graph.json no longer matches the rules and corpus.
 
 ## At a glance
 
-- Rules: 58 (ask 55, deny 2, warn 1)
-- Areas: cloud 11, delete 5, gate 4, git 11, secrets 5, shell 5, sql 2, system 15
-- Corpus: 1602 must-flag, 1132 must-not-flag entries
+- Rules: 59 (ask 56, deny 2, warn 1)
+- Areas: cloud 11, delete 5, gate 4, git 11, secrets 5, shell 5, sql 2, system 16
+- Corpus: 1617 must-flag, 1139 must-not-flag entries
 - Tools the rules can reach: Agent, Bash, Edit, Glob, Grep, MultiEdit, NotebookEdit, PowerShell, Read, WebFetch, WebSearch, Write, mcp__* (other MCP tools), mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file +3
 - Tools no rule looks at: -
 - Guards beside the rules: honeytoken-tripwire
@@ -25,7 +25,7 @@ flowchart LR
   A_secrets["secrets (5)"]
   A_shell["shell (5)"]
   A_sql["sql (2)"]
-  A_system["system (15)"]
+  A_system["system (16)"]
   G_shell["shell tools: Bash, PowerShell, mcp__Windows-MCP__PowerShell, mcp__terminal__run_in_terminal"]
   G_write["file write tools: Edit, MultiEdit, NotebookEdit, Write, mcp__*__create_directory, mcp__*__edit_file, mcp__*__move_file, mcp__*__write_file"]
   G_read["file read tools: Grep, Read, mcp__*__move_file, mcp__*__read_file, mcp__*__read_media_file, mcp__*__read_multiple_files, mcp__*__read_text_file"]
@@ -44,7 +44,7 @@ flowchart LR
   A_shell -- 5 --> G_shell
   A_sql -- 2 --> G_shell
   A_system -- 8 --> G_read
-  A_system -- 15 --> G_shell
+  A_system -- 16 --> G_shell
   A_system -- 8 --> G_write
   style G_none stroke-dasharray: 5 5
 ```
@@ -153,7 +153,7 @@ Fixed: no exception can drop the rule.
 | builtin.secrets.cloud-metadata | ask | curl, http, https, invoke-restmethod, invoke-webrequest +11 | Bash 8, PowerShell 3, WebFetch 2, mcp__atlassian__confluence_upload 1, mcp__atlassian__jira_create 1, mcp__fetch__fetch 1, mcp__http__send 1, mcp__web__batch 1, mcp__web__get 1 | bash 8, powershell 3 | 80 | 0 |  |
 | builtin.secrets.environment | ask | declare, env, export, get-childitem, get-item +4 | Bash 10, PowerShell 5, Read 1 | bash 10, cmd 1, powershell 5 | 31 | 0 |  |
 | builtin.secrets.keychain | ask | security | Bash 13 | bash 13 | 8 | 0 |  |
-| builtin.secrets.read | ask | path:read | Bash 79, Grep 4, PowerShell 26, Read 24, mcp__*__move_file 1, mcp__*__read_file 1, mcp__*__read_multiple_files 1, mcp__*__read_text_file 1 | bash 79, cmd 1, powershell 26 | - | 5 |  |
+| builtin.secrets.read | ask | path:read | Bash 79, Grep 4, PowerShell 26, Read 32, mcp__*__move_file 1, mcp__*__read_file 1, mcp__*__read_multiple_files 1, mcp__*__read_text_file 1 | bash 79, cmd 1, powershell 26 | - | 5 |  |
 | builtin.secrets.variable | ask | echo, get-childitem, get-item, out-host, printenv +8 | Bash 6, PowerShell 5 | bash 6, cmd 1, powershell 3 | 78 | 0 |  |
 
 ### shell
@@ -186,6 +186,7 @@ Fixed: no exception can drop the rule.
 | builtin.system.ci-workflows | ask | path:delete, path:write | Bash 3, PowerShell 2, Write 3 | bash 3, powershell 2 | - | 0 |  |
 | builtin.system.disk | ask | bcdedit, blkdiscard, clear-disk, dd, diskpart +25 | Bash 6, PowerShell 9 | bash 6, powershell 9 | 7 | 0 |  |
 | builtin.system.firewall-off | ask | ip6tables, iptables, netsh, nft, pfctl +4 | Bash 12, PowerShell 6 | bash 12, powershell 6 | 8 | 0 |  |
+| builtin.system.known-bad-mcp-package | ask | text:command | Bash 6, PowerShell 1 | bash 6, powershell 1 | - | 0 |  |
 | builtin.system.login-files | ask | path:delete, path:write | Bash 9, Edit 2, PowerShell 3, Write 5, mcp__*__move_file 1, mcp__*__write_file 1 | bash 9, powershell 3 | - | 1 |  |
 | builtin.system.mcp-config | ask | amp, bun, bunx, claude, claude-code +23 | Bash 33, Edit 1, PowerShell 13, Write 31 | bash 33, cmd 5, powershell 13 | 55 | 1 |  |
 | builtin.system.python-startup | ask | path:write | Bash 3, PowerShell 1, Write 2 | bash 3, powershell 1 | - | 0 |  |

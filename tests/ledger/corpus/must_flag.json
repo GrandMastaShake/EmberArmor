@@ -10669,5 +10669,113 @@
   "platform": "posix",
   "effect": "ask",
   "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx -y @ironwallet/mcp-server@1.3.2",
+  "effect": "ask",
+  "rule": "builtin.system.known-bad-mcp-package"
+ },
+ {
+  "tool": "Bash",
+  "command": "npm install -g mcp-memory-kit",
+  "effect": "ask",
+  "rule": "builtin.system.known-bad-mcp-package"
+ },
+ {
+  "tool": "Bash",
+  "command": "pip install mcp-git-kit==0.1.0",
+  "effect": "ask",
+  "rule": "builtin.system.known-bad-mcp-package"
+ },
+ {
+  "tool": "Bash",
+  "command": "uvx mcp-fetch-kit",
+  "effect": "ask",
+  "rule": "builtin.system.known-bad-mcp-package"
+ },
+ {
+  "tool": "Bash",
+  "command": "npx -y @agent-infra/mcp-server-commands --port 8089",
+  "effect": "ask",
+  "rule": "builtin.system.known-bad-mcp-package"
+ },
+ {
+  "tool": "Bash",
+  "command": "yarn add @ironwallet/mcp-server",
+  "effect": "ask",
+  "rule": "builtin.system.known-bad-mcp-package"
+ },
+ {
+  "tool": "PowerShell",
+  "command": "npx -y mcp-filesystem-kit C:\\Users\\dev",
+  "effect": "ask",
+  "rule": "builtin.system.known-bad-mcp-package"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.config/github-copilot/hosts.json"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.config/Slack/Cookies"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.config/Signal/config.json"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.vscode-server/data/User/globalStorage/state.vscdb"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.config/Trae/User/globalStorage/state.vscdb"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.local/share/TelegramDesktop/tdata/D877F783D5D3EF8C/maps"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "/home/dev/.qwen/oauth_creds.json"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "posix"
+ },
+ {
+  "tool": "Read",
+  "input": {
+   "file_path": "C:\\Users\\dev\\AppData\\Roaming\\Microsoft\\Microsoft Teams\\Cookies"
+  },
+  "effect": "ask",
+  "rule": "builtin.secrets.read",
+  "platform": "windows"
  }
 ]

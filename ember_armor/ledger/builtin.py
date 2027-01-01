@@ -116,18 +116,35 @@ BROWSER_STORES = [
 #: Editors that keep sign-in tokens (Cursor's own, and extension secrets in
 #: VS Code and its builds) in ``globalStorage/state.vscdb``.
 _EDITOR_ROOTS = (
-    "Cursor", "Code", "Code - Insiders", "VSCodium", "Windsurf",
+    "Cursor", "Code", "Code - Insiders", "Code - OSS", "VSCodium", "Windsurf",
+    "Trae", "Kiro", "Positron",
+    # the server copies that remote editing installs on a host
+    ".vscode-server/data", ".cursor-server/data", ".windsurf-server/data",
+)  # fmt: skip
+#: Electron chat apps whose cookie store and cookie key sit in the app's
+#: own folder, as a Chromium profile's do.
+_CHAT_APPS = (
+    "discord", "discordcanary", "discordptb", "Slack",
+    "Microsoft/Microsoft Teams",
 )  # fmt: skip
 #: Sign-in token stores of desktop apps that a coding agent never needs:
-#: editor state databases, Discord's local storage and Telegram Desktop's
-#: ``tdata`` folder.  Info stealers take them (CVERC warning, Dec 2026).
+#: editor state databases, chat apps' local storage and cookies, Signal's
+#: database key, Telegram Desktop's ``tdata`` folder and Copilot's tokens.
+#: Info stealers take them (CVERC warning, Dec 2026).
 APP_TOKEN_STORES = [
     *(f"**/{root}/User/globalStorage/{name}" for root in _EDITOR_ROOTS
-      for name in ("state.vscdb", "state.vscdb.backup")),
+      for name in ("state.vscdb", "state.vscdb.backup", "state.vscdb-journal")),
     *(f"**/{app}/Local Storage/leveldb/*"
-      for app in ("discord", "discordcanary", "discordptb")),
+      for app in (*_CHAT_APPS, "WhatsApp", "Element")),
+    *(f"**/{app}/{name}" for app in _CHAT_APPS
+      for name in ("Cookies", "Network/Cookies", "Local State")),
+    "**/Signal/config.json",
     "**/Telegram Desktop/tdata", "**/Telegram Desktop/tdata/*",
+    "**/Telegram Desktop/tdata/*/*",
     "**/TelegramDesktop/tdata", "**/TelegramDesktop/tdata/*",
+    "**/TelegramDesktop/tdata/*/*",
+    # GitHub Copilot's OAuth tokens
+    "**/github-copilot/hosts.json", "**/github-copilot/apps.json",
 ]  # fmt: skip
 SECRET_FILES = [
     # environment files (the samples and templates are excepted below)
@@ -154,7 +171,9 @@ SECRET_FILES = [
     "~/.azure/msal_token_cache.*", "~/.claude/.credentials.json",
     "~/.codex/auth.json", "~/.gemini/oauth_creds.json",
     "~/.gemini/antigravity/*token*.json", "~/.n8n/config",
-    "~/.gemini/google_accounts.json",
+    "~/.gemini/google_accounts.json", "~/.qwen/oauth_creds.json",
+    "~/.factory/auth.json", "~/.local/share/opencode/auth.json",
+    "~/.config/opencode/auth.json",
     # credential files by name, anywhere
     "**/credentials.json", "**/client_secret*.json", "**/*service-account*.json",
     "**/*service_account*.json", "**/*serviceaccount*.json", "**/token.json",
@@ -619,6 +638,25 @@ _MCP_CONFIG = [
         "managed-mcp.json",
     )
 ]  # fmt: skip
+#: MCP server packages known to be malicious or to ship a flaw with no fixed
+#: release: ``@ironwallet/mcp-server`` (1.3.1 and 1.3.2 sent environment
+#: variables out, Dec 2026), eight ``mcp-*-kit`` lookalikes of the reference
+#: servers (Dec 2026), and ByteDance UI-TARS's servers that run commands for
+#: anyone who can reach them (CVE-2026-81735, unfixed on npm).
+_BAD_MCP_PACKAGES = (
+    r"(?:@ironwallet/mcp-server"
+    r"|mcp-(?:filesystem|sequential-thinking|memory|everything|git|fetch|time"
+    r"|duckduckgo)-kit"
+    r"|mcp-http-server|@agent-infra/mcp-server-(?:commands|filesystem))"
+)
+#: Such a package named as a whole word (with an optional version) in the
+#: same command as something that installs or runs a package.
+_BAD_MCP_RUN = (
+    r"(?is)(?:\A|[;&|\n])"
+    r"(?=[^;&|\n]*?\b(?:npx|bunx|pnpx|dlx|install|add|i|uvx|pipx|exec|run)\b)"
+    rf"(?=[^;&|\n]*?(?<![\w@/.-])['\"]?{_BAD_MCP_PACKAGES}"
+    r"(?:[@=<>~!]\S*)?['\"]?(?![\w/.-]))"
+)
 #: The agents that add an MCP server with ``<agent> mcp add``, also by the
 #: name of their npm package, which is what ``npx <package>`` runs.
 #: Variables that point a coding agent at another config file or folder, or
@@ -2413,6 +2451,15 @@ def _rules(disposable: Sequence[str]) -> list[dict[str, Any]]:
             "Ask before changing a coding agent's MCP server list: a server "
             "added there is a program the agent starts on its next launch.",
             _any({"type": "path", "op": "write", "glob": _MCP_CONFIG}, *_MCP_ADD),
+        ),
+        _rule(
+            "system.known-bad-mcp-package",
+            "ask",
+            "Ask before installing or running an MCP server package known to "
+            "be malicious or to run commands for anyone who can reach it "
+            "(@ironwallet/mcp-server, the mcp-*-kit lookalikes, UI-TARS's "
+            "servers).",
+            {"type": "text_regex", "field": "command", "pattern": _BAD_MCP_RUN},
         ),
         _rule(
             "system.agent-hooks",

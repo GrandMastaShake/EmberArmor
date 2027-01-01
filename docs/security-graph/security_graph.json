@@ -1540,6 +1540,16 @@
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
+   "to": "program:add-azkeyvaultnetworkrule"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:add-aznetworksecurityruleconfig"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
    "to": "program:add-azureaddirectoryrolemember"
   },
   {
@@ -1571,6 +1581,11 @@
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
    "to": "program:az"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:copy-s3object"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1615,12 +1630,22 @@
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
+   "to": "program:new-aznetworksecurityruleconfig"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
    "to": "program:new-azroleassignment"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
    "to": "program:new-azroledefinition"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:new-azstorageaccount"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1690,6 +1715,11 @@
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
+   "to": "program:new-s3bucket"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
    "to": "program:oc"
   },
   {
@@ -1720,7 +1750,17 @@
   {
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
+   "to": "program:set-aznetworksecurityruleconfig"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
    "to": "program:set-azroledefinition"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:set-azstorageaccount"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1731,6 +1771,11 @@
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "watches",
    "to": "program:set-s3acl"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:update-azstorageaccount"
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
@@ -1754,6 +1799,11 @@
   },
   {
    "from": "rule:builtin.cloud.permission-grant",
+   "kind": "watches",
+   "to": "program:write-s3object"
+  },
+  {
+   "from": "rule:builtin.cloud.permission-grant",
    "kind": "reaches",
    "to": "tool:Bash"
   },
@@ -1773,13 +1823,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 87,
+   "cases": 100,
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 22,
+   "cases": 28,
    "from": "rule:builtin.cloud.permission-grant",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -2474,7 +2524,7 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 75,
+   "cases": 79,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:Bash"
@@ -2486,13 +2536,13 @@
    "to": "tool:Grep"
   },
   {
-   "cases": 25,
+   "cases": 26,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:PowerShell"
   },
   {
-   "cases": 18,
+   "cases": 24,
    "from": "rule:builtin.secrets.read",
    "kind": "proven_on",
    "to": "tool:Read"
@@ -4692,13 +4742,13 @@
    "to": "tool:mcp__terminal__run_in_terminal"
   },
   {
-   "cases": 85,
+   "cases": 86,
    "from": "rule:builtin.shell.upload-drop-host",
    "kind": "proven_on",
    "to": "tool:Bash"
   },
   {
-   "cases": 15,
+   "cases": 16,
    "from": "rule:builtin.shell.upload-drop-host",
    "kind": "proven_on",
    "to": "tool:PowerShell"
@@ -5388,26 +5438,28 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 87,
-    "PowerShell": 22
+    "Bash": 100,
+    "PowerShell": 28
    },
    "flag_platforms": {
-    "posix": 109,
-    "windows": 109
+    "posix": 128,
+    "windows": 128
    },
    "flag_shells": {
-    "bash": 87,
-    "powershell": 22
+    "bash": 100,
+    "powershell": 28
    },
    "history": false,
    "id": "builtin.cloud.permission-grant",
    "kind": "rule",
-   "near_miss_cases": 63,
+   "near_miss_cases": 82,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
     "add-azadapppermission",
     "add-azadgroupmember",
+    "add-azkeyvaultnetworkrule",
+    "add-aznetworksecurityruleconfig",
     "add-azureaddirectoryrolemember",
     "add-iamroletoinstanceprofile",
     "add-iamusertogroup",
@@ -5415,6 +5467,7 @@
     "add-msolrolemember",
     "aws",
     "az",
+    "copy-s3object",
     "gcloud",
     "grant-ec2securitygroupingress",
     "gsutil",
@@ -5423,8 +5476,10 @@
     "new-azadserviceprincipal",
     "new-azadspcredential",
     "new-azaduser",
+    "new-aznetworksecurityruleconfig",
     "new-azroleassignment",
     "new-azroledefinition",
+    "new-azstorageaccount",
     "new-azureadserviceapproleassignment",
     "new-iamaccesskey",
     "new-iamgroup",
@@ -5438,19 +5493,24 @@
     "new-mgrolemanagementdirectoryroleassignment",
     "new-mgserviceprincipalapproleassignment",
     "new-mguserapproleassignment",
+    "new-s3bucket",
     "oc",
     "register-iamgrouppolicy",
     "register-iamrolepolicy",
     "register-iamuserpolicy",
     "sam",
     "set-azkeyvaultaccesspolicy",
+    "set-aznetworksecurityruleconfig",
     "set-azroledefinition",
+    "set-azstorageaccount",
     "set-azstoragecontaineracl",
     "set-s3acl",
+    "update-azstorageaccount",
     "write-iamgrouppolicy",
     "write-iamrolepolicy",
     "write-iamuserpolicy",
-    "write-s3bucketpolicy"
+    "write-s3bucketpolicy",
+    "write-s3object"
    ],
    "reaches": [
     "Bash",
@@ -5482,7 +5542,7 @@
    "history": false,
    "id": "builtin.cloud.resource-delete",
    "kind": "rule",
-   "near_miss_cases": 53,
+   "near_miss_cases": 67,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6439,7 +6499,7 @@
    "history": false,
    "id": "builtin.secrets.cloud-metadata",
    "kind": "rule",
-   "near_miss_cases": 79,
+   "near_miss_cases": 80,
    "origin": "builtin",
    "path_ops": [],
    "programs": [
@@ -6585,23 +6645,23 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 75,
+    "Bash": 79,
     "Grep": 4,
-    "PowerShell": 25,
-    "Read": 18,
+    "PowerShell": 26,
+    "Read": 24,
     "mcp__*__move_file": 1,
     "mcp__*__read_file": 1,
     "mcp__*__read_multiple_files": 1,
     "mcp__*__read_text_file": 1
    },
    "flag_platforms": {
-    "posix": 98,
-    "windows": 111
+    "posix": 105,
+    "windows": 121
    },
    "flag_shells": {
-    "bash": 75,
+    "bash": 79,
     "cmd": 1,
-    "powershell": 25
+    "powershell": 26
    },
    "history": false,
    "id": "builtin.secrets.read",
@@ -6851,17 +6911,17 @@
    "effect": "ask",
    "exceptable": true,
    "flag_cases": {
-    "Bash": 85,
-    "PowerShell": 15,
+    "Bash": 86,
+    "PowerShell": 16,
     "cmd": 1
    },
    "flag_platforms": {
-    "posix": 101,
-    "windows": 101
+    "posix": 103,
+    "windows": 103
    },
    "flag_shells": {
-    "bash": 85,
-    "powershell": 14
+    "bash": 86,
+    "powershell": 15
    },
    "history": false,
    "id": "builtin.shell.upload-drop-host",
@@ -7855,6 +7915,16 @@
    "name": "add-azadgroupmember"
   },
   {
+   "id": "program:add-azkeyvaultnetworkrule",
+   "kind": "program",
+   "name": "add-azkeyvaultnetworkrule"
+  },
+  {
+   "id": "program:add-aznetworksecurityruleconfig",
+   "kind": "program",
+   "name": "add-aznetworksecurityruleconfig"
+  },
+  {
    "id": "program:add-azureaddirectoryrolemember",
    "kind": "program",
    "name": "add-azureaddirectoryrolemember"
@@ -8028,6 +8098,11 @@
    "id": "program:codium",
    "kind": "program",
    "name": "codium"
+  },
+  {
+   "id": "program:copy-s3object",
+   "kind": "program",
+   "name": "copy-s3object"
   },
   {
    "id": "program:crontab",
@@ -8435,6 +8510,11 @@
    "name": "new-azaduser"
   },
   {
+   "id": "program:new-aznetworksecurityruleconfig",
+   "kind": "program",
+   "name": "new-aznetworksecurityruleconfig"
+  },
+  {
    "id": "program:new-azroleassignment",
    "kind": "program",
    "name": "new-azroleassignment"
@@ -8443,6 +8523,11 @@
    "id": "program:new-azroledefinition",
    "kind": "program",
    "name": "new-azroledefinition"
+  },
+  {
+   "id": "program:new-azstorageaccount",
+   "kind": "program",
+   "name": "new-azstorageaccount"
   },
   {
    "id": "program:new-azureadserviceapproleassignment",
@@ -8528,6 +8613,11 @@
    "id": "program:new-mguserapproleassignment",
    "kind": "program",
    "name": "new-mguserapproleassignment"
+  },
+  {
+   "id": "program:new-s3bucket",
+   "kind": "program",
+   "name": "new-s3bucket"
   },
   {
    "id": "program:newusers",
@@ -8740,9 +8830,19 @@
    "name": "set-azkeyvaultaccesspolicy"
   },
   {
+   "id": "program:set-aznetworksecurityruleconfig",
+   "kind": "program",
+   "name": "set-aznetworksecurityruleconfig"
+  },
+  {
    "id": "program:set-azroledefinition",
    "kind": "program",
    "name": "set-azroledefinition"
+  },
+  {
+   "id": "program:set-azstorageaccount",
+   "kind": "program",
+   "name": "set-azstorageaccount"
   },
   {
    "id": "program:set-azstoragecontaineracl",
@@ -8885,6 +8985,11 @@
    "name": "ufw"
   },
   {
+   "id": "program:update-azstorageaccount",
+   "kind": "program",
+   "name": "update-azstorageaccount"
+  },
+  {
    "id": "program:update-ca-certificates",
    "kind": "program",
    "name": "update-ca-certificates"
@@ -8988,6 +9093,11 @@
    "id": "program:write-s3bucketpolicy",
    "kind": "program",
    "name": "write-s3bucketpolicy"
+  },
+  {
+   "id": "program:write-s3object",
+   "kind": "program",
+   "name": "write-s3object"
   },
   {
    "id": "program:write-verbose",
@@ -9220,8 +9330,8 @@
   "guards": [
    "honeytoken-tripwire"
   ],
-  "must_flag_entries": 1570,
-  "must_not_flag_entries": 1108,
+  "must_flag_entries": 1602,
+  "must_not_flag_entries": 1132,
   "rules": 58,
   "tools_unwatched": [],
   "tools_watched": [
